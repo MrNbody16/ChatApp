@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.scm.scm"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.scm.scm"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "0.1-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
