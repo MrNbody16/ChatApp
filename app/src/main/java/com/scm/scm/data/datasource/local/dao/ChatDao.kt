@@ -3,6 +3,7 @@ package com.scm.scm.data.datasource.local.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.model.ChatEntity
@@ -12,16 +13,16 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ChatDao {
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(chat : ChatEntity)
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(vararg chats : ChatEntity)
 
-    @Update
+    @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(chat : ChatEntity)
 
-    @Update
+    @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(vararg chats : ChatEntity)
 
     @Delete
@@ -31,7 +32,7 @@ interface ChatDao {
     suspend fun delete(vararg chat : ChatEntity)
 
     @Query("SELECT * FROM chats")
-    suspend fun getAllChats() : Flow<List<ChatEntity>>
+    fun getAllChats() : Flow<List<ChatEntity>>
 
     @Query("SELECT * FROM chats WHERE chatName LIKE :searchQuery")
     fun searchChatNamesByFlow(searchQuery : String) : Flow<List<ChatEntity>>
@@ -40,7 +41,7 @@ interface ChatDao {
         SELECT m.* , c.* 
         FROM last_messages AS m 
         INNER JOIN chats AS c 
-        ON m.chatId = c.chatId
+        ON m.last_msg_chat_id = c.chatId
     """)
     fun getUiChats() : Flow<List<UiChatModel>>
 

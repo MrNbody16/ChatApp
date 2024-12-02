@@ -3,6 +3,7 @@ package com.scm.scm.data.datasource.local.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.model.FileItemEntity
@@ -10,13 +11,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FileListDao {
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(fileItem : FileItemEntity)
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(vararg fileItem : FileItemEntity)
 
-    @Update
+    @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(fileItem : FileItemEntity)
 
     @Delete

@@ -33,7 +33,7 @@ interface LastMessageDao {
     @Query("SELECT * FROM last_messages")
     fun getAllLastMessages() : Flow<List<LastMessageEntity>>
 
-    @Query("SELECT * FROM last_messages WHERE chatId = :chatId")
+    @Query("SELECT * FROM last_messages WHERE last_msg_chat_id = :chatId")
     suspend fun getLastMessage(chatId : String) : LastMessageEntity
 
 }

@@ -7,18 +7,20 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "chats")
 data class ChatEntity(
-    val id: Int,
-    @PrimaryKey(autoGenerate = false) @ColumnInfo(index = true) val chatId: String,
-    val type: Types,
-    var chatName: String,
-    var imageFileId : Int,
+    @ColumnInfo(name = "chat_id")var id: Int = 0,
+    @PrimaryKey(autoGenerate = false) @ColumnInfo(index = true) var chatId: String = "",
+    var type: Type = Type.PEER,
+    var chatName: String = "",
+    var imageFileId : Int = -1,
     // the list of user uuids
-    var participantUUIDs: List<String>,
+    var participantUUIDs: List<String> = emptyList<String>(),
     // ignore
-    @Ignore var participant: List<UserEntity>,
+    @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
 ) {
-    enum class Types {
-        PEER, GP, CHAN, BOT
+    enum class Type(val value : Int) {
+        PEER(0), GP(1), CHAN(2), BOT(3)
     }
 }
+
+
 

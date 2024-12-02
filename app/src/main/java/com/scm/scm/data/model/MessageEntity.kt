@@ -11,7 +11,7 @@ import java.util.Date
     foreignKeys = [
         ForeignKey(
             entity = ChatEntity::class ,
-            parentColumns = ["id"],
+            parentColumns = ["chatId"],
             childColumns = ["chatId"],
             onDelete = ForeignKey.CASCADE
         )
@@ -29,10 +29,10 @@ class MessageEntity(
     val chatId : String ,
     val sender : String
     ) {
-   enum class Type {
-       TEXT , PHOTO , MUSIC , FILE , VIDEO , VOICE
+   enum class Type(val value : Int) {
+       TEXT(0) , PHOTO (1), MUSIC(2) , FILE(3) , VIDEO(4) , VOICE(5)
    }
-    enum class State {
-        SENDING , SENT , RECEIVE , SEEN , EDITED
+    enum class State(val value : Int) {
+        SENDING(0) , SENT(1) , RECEIVE(2) , SEEN (3), EDITED(4)
     }
 }

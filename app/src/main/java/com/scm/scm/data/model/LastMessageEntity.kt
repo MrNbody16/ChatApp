@@ -13,14 +13,14 @@ import java.util.Date
         ForeignKey(
             entity = ChatEntity::class ,
             parentColumns = ["chatId"],
-            childColumns = ["chatId"],
+            childColumns = ["last_msg_chat_id"],
             onDelete = ForeignKey.CASCADE
         )
     ]
 )
 class LastMessageEntity (
-    @ColumnInfo(index = true) @PrimaryKey(autoGenerate = true) var chatId : String,
-    var id : Int = 0,
+    @ColumnInfo(index = true , name = "last_msg_chat_id") @PrimaryKey(autoGenerate = false) var chatId : String,
+    @ColumnInfo(name = "last_msg_id")var id : Int = 0,
     var messageId : String = "",
     var messageEntityType : MessageEntity.Type,
     var content : String,

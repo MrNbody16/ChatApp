@@ -8,7 +8,7 @@ import androidx.room.PrimaryKey
     tableName = "files"
 )
 data class FileItemEntity(
-    @PrimaryKey(autoGenerate = true) @ColumnInfo(index = true) var id : Int = 0,
+    @PrimaryKey(autoGenerate = true) @ColumnInfo(index = true) var id : Int,
     var fileName : String,
     var originalFileName : String,
     var mimeType : String,
