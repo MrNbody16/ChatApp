@@ -1,4 +1,4 @@
-package com.scm.scm.domain.model
+package com.scm.scm.data.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "files"
 )
-data class FileItem(
+data class FileItemEntity(
     @PrimaryKey(autoGenerate = true) @ColumnInfo(index = true) val id : Int,
     var fileName : String,
     var originalFileName : String,

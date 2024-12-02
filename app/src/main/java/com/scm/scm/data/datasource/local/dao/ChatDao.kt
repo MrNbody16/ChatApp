@@ -5,35 +5,35 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.scm.scm.domain.model.Chat
+import com.scm.scm.data.model.ChatEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ChatDao {
 
     @Insert
-    suspend fun insert(chat : Chat)
+    suspend fun insert(chat : ChatEntity)
 
     @Insert
-    suspend fun insert(vararg chats : Chat)
+    suspend fun insert(vararg chats : ChatEntity)
 
     @Update
-    suspend fun update(chat : Chat)
+    suspend fun update(chat : ChatEntity)
 
     @Update
-    suspend fun update(vararg chats : Chat)
+    suspend fun update(vararg chats : ChatEntity)
 
     @Delete
-    suspend fun delete(chat : Chat)
+    suspend fun delete(chat : ChatEntity)
 
     @Delete
-    suspend fun delete(vararg chat : Chat)
+    suspend fun delete(vararg chat : ChatEntity)
 
     @Query("SELECT * FROM chats")
-    suspend fun getAllChats() : Flow<List<Chat>>
+    suspend fun getAllChats() : Flow<List<ChatEntity>>
 
     @Query("SELECT * FROM chats WHERE chatName LIKE :searchQuery")
-    fun searchChatNamesByFlow(searchQuery : String) : Flow<List<Chat>>
+    fun searchChatNamesByFlow(searchQuery : String) : Flow<List<ChatEntity>>
 
 
 
