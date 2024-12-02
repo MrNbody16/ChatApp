@@ -9,3 +9,13 @@ val Pink80 = Color(0xFFEFB8C8)
 val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
+
+val NileBlue = Color(0xFF192A4D)
+
+val Chambray = Color(0xFF3D5A8A)
+
+val ShipCove = Color(0xFF7A9BC2)
+
+val RegentStBlue = Color(0xFFA3C7E0)
+
+val LinkWater = Color(0xFFD0E4F1)
