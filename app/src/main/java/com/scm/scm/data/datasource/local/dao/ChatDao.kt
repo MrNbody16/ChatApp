@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.domain.model.UiChatModel
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -34,6 +35,18 @@ interface ChatDao {
 
     @Query("SELECT * FROM chats WHERE chatName LIKE :searchQuery")
     fun searchChatNamesByFlow(searchQuery : String) : Flow<List<ChatEntity>>
+
+    @Query("""
+        SELECT m.* , c.* 
+        FROM last_messages AS m 
+        INNER JOIN chats AS c 
+        ON m.chatId = c.chatId
+    """)
+    fun getUiChats() : Flow<List<UiChatModel>>
+
+
+
+
 
 
 

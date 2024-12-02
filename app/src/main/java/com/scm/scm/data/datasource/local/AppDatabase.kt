@@ -4,10 +4,26 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.scm.scm.domain.model.User
+import com.scm.scm.data.datasource.local.dao.ChatDao
+import com.scm.scm.data.datasource.local.dao.FileListDao
+import com.scm.scm.data.datasource.local.dao.LastMessageDao
+import com.scm.scm.data.datasource.local.dao.MessageDao
+import com.scm.scm.data.datasource.local.dao.UserDao
+import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.LastMessageEntity
+import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
 
-@Database(entities = [User::class] , version = 1)
+@Database(entities = [UserEntity::class , ChatEntity::class , FileItemEntity::class ,
+    MessageEntity::class , LastMessageEntity::class] , version = 1)
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun chatDao() : ChatDao
+    abstract fun fileListDao() : FileListDao
+    abstract fun lastMessageDao() : LastMessageDao
+    abstract fun messageDao() : MessageDao
+    abstract fun userDao() : UserDao
+
     companion object {
         @Volatile
         private var INSTANCE : AppDatabase? = null

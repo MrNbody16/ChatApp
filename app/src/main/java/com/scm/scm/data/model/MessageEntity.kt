@@ -26,7 +26,8 @@ class MessageEntity(
     var state : State = State.SENDING,
     var mode : Int = 0, // we have to decide the value we have encrypted and plain mode
     val sendTime : Date,
-    val chatId : String
+    val chatId : String ,
+    val sender : String
     ) {
    enum class Type {
        TEXT , PHOTO , MUSIC , FILE , VIDEO , VOICE

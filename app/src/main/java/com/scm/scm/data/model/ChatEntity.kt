@@ -11,7 +11,10 @@ data class ChatEntity(
     @PrimaryKey(autoGenerate = false) @ColumnInfo(index = true) val chatId: String,
     val type: Types,
     var chatName: String,
+    var imageFileId : Int,
+    // the list of user uuids
     var participantUUIDs: List<String>,
+    // ignore
     @Ignore var participant: List<UserEntity>,
 ) {
     enum class Types {
