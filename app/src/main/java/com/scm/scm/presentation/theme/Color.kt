@@ -16,6 +16,9 @@ val Chambray = Color(0xFF3D5A8A)
 
 val ShipCove = Color(0xFF7A9BC2)
 
+
 val RegentStBlue = Color(0xFFA3C7E0)
 
 val LinkWater = Color(0xFFD0E4F1)
+
+val IconsColor = Color(0xFF50A7EA)

@@ -1,3 +1,11 @@
 <resources>
-    <string name="app_name">Scm</string>
+    <string name="Scm">Scm</string>
+    <string name="yourCredentialsTitle">Your credentials</string>
+    <string name="yourCredentialsDesc">Please enter your credential in the following boxes down below</string>
+
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="login">Login</string>
+    <string name="hidePassword">Hide Password</string>
+    <string name="showPassword">Show Password</string>
 </resources>

@@ -5,12 +5,27 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.scm.scm.data.datasource.local.db.AppDatabase
+import com.scm.scm.presentation.screens.login.LogInStates
+import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.theme.ScmTheme
+import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
+import com.scm.scm.utils.ext.SnackBarLauncher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,12 +53,63 @@ class MainActivity : ComponentActivity() {
         }
 
         enableEdgeToEdge()
+
+
+
+
         setContent {
-            ScmTheme {
+            SnackBarLauncher.apply {
+                snackbarHostState = remember{
+                    SnackbarHostState()
+                }
+                snackbarRunScop = rememberCoroutineScope()
+            }
+
+            var lightMode by remember {
+                mutableStateOf(true)
+            }
+            var loginVerificationState by remember {
+                mutableStateOf(LogInStates.NONE)
+            }
+            ScmTheme(darkTheme = !lightMode) {
 //                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 //
 //                }
 
+                Scaffold(
+                    modifier = Modifier.fillMaxSize() ,
+                    snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) })
+                { paddingValues ->
+
+
+
+
+
+                    // LOGIN - SCREEN
+                    /*LoginScreen(
+                        verificationState = loginVerificationState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                        onLightModeChanged = {
+                            lightMode = it
+                        }, lightModel = lightMode
+                    ) { user, pass ->
+                        lifecycleScope.launch(Dispatchers.IO) {
+                            delay(3000)
+                            if (Random.nextBoolean()) {
+                                Logger.i("loginState" , "ture")
+                                loginVerificationState = LogInStates.APPROVED
+                            } else {
+                                Logger.i("loginState" , "false")
+                                loginVerificationState = LogInStates.WRONG_CREDENTIALS
+                            }
+                        }
+                    }*/
+
+
+
+                }
 
 
             }

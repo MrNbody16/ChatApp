@@ -86,6 +86,7 @@ dependencies {
 
     // datastore
     implementation(libs.androidx.datastore.preferences)
-
+    // proto dont need now
+//    implementation(libs.androidx.datastore)
 
 }
