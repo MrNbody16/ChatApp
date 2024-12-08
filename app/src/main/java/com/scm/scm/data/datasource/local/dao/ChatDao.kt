@@ -38,10 +38,12 @@ interface ChatDao {
     fun searchChatNamesByFlow(searchQuery : String) : Flow<List<ChatEntity>>
 
     @Query("""
-        SELECT m.* , c.* 
+        SELECT m.* , c.* , f.*
         FROM last_messages AS m 
         INNER JOIN chats AS c 
         ON m.last_msg_chat_id = c.chatId
+        LEFT JOIN files AS f 
+        ON c.imageFileId = f.id
     """)
     fun getUiChats() : Flow<List<UiChatModel>>
 

@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -36,6 +37,16 @@ interface MessageDao {
 
     @Query("SELECT * FROM messages WHERE chatId = :chatId")
     fun getChatMessages(chatId : Int) : Flow<List<MessageEntity>>
+
+    @Query("""
+    SELECT c.chatId, COUNT(m.id) AS messageCount
+    FROM messages AS m
+    INNER JOIN chats AS c
+    ON m.chatId = c.chatId
+    WHERE m.state = 2  -- State.RECEIVE
+    GROUP BY c.chatId
+""")
+    fun getMessageCountByState(): Flow<List<MessageCountModel>>
 
 
 

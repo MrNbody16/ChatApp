@@ -1,25 +1,172 @@
 package com.scm.scm.presentation.screens.main
 
+import android.util.Log
 import android.util.TypedValue
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.domain.model.UiChatModel
-
+import com.scm.scm.utils.data
+import com.scm.scm.utils.ext.actionBarSize
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import com.scm.scm.R
+import com.scm.scm.data.model.MessageCountModel
+import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.utils.chatDateFormatter
+import com.scm.scm.utils.ext.formatNewMessages
+import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.generateColoredBitmap
+import com.scm.scm.utils.generateRandomString
 
 @Composable
-fun ChatItemModel(modifier: Modifier = Modifier) {
-    Row(modifier = Modifier.fillMaxWidth()
-        .height()) {  }
+fun ChatItemModel(
+    modifier: Modifier = Modifier,
+    uiChatModel: UiChatModel,
+    newMessagesCount : MessageCountModel,
+) {
+
+    val painter = when (uiChatModel.chatProfile.fileName) {
+        "image_1" -> painterResource(R.drawable.image_1)
+        "image_2" -> painterResource(R.drawable.image_2)
+        "image_3" -> painterResource(R.drawable.image_3)
+        else -> {
+            val bitmap = generateColoredBitmap(width = 240, height = 240)
+            BitmapPainter(bitmap.asImageBitmap())
+        }
+    }
+    Row(
+        modifier = Modifier
+            .padding(4.dp)
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.wrapContentSize() ,
+            contentAlignment = Alignment.Center) {
+            Image(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape),
+                painter = painter, contentDescription = stringResource(R.string.chatProfileImage))
+            if (uiChatModel.chat.imageFileId == 4) {
+                Text(uiChatModel.chat.chatName.slice(0..1).uppercase())
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(2f)) {
+            Text(uiChatModel.chat.chatName, style = MaterialTheme.typography.titleMedium ,
+                overflow = TextOverflow.Ellipsis ,
+                maxLines = 1)
+            Text(
+                uiChatModel.lastMessage.content + generateRandomString(4534),
+                color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(),
+                style = MaterialTheme.typography.bodyMedium,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1
+            )
+        }
+        Column(
+            modifier = Modifier.weight(0.5f)
+        ) {
+            Text(text = chatDateFormatter(uiChatModel.lastMessage.sendTime) ,
+                color = MaterialTheme.colorScheme.onSurface.lesserAlphaText())
+            Spacer(Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.padding(4.dp)
+                    .background(IconsColor , shape = RoundedCornerShape(32.dp))
+                    .wrapContentHeight()
+                    .fillMaxWidth(0.6f),
+                horizontalArrangement = Arrangement.Center ,
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(formatNewMessages(newMessagesCount.messageCount))
+            }
+        }
+
+    }
 }
 
 
 @Preview(showBackground = true)
 @Composable
 private fun ChatItemModelPrev() {
-    ChatItemModel()
+    val users = data.users
+    val files = data.fileItem
+    val chats = data.chats
+    val messages = data.messages
+    val last = data.lastMessages
+    var chatUnSeenCounter : MessageCountModel = MessageCountModel("" , 837477)
+    val selectedChatWithLastMessage = chats.firstOrNull { chat ->
+        // Find the corresponding last message for the chat
+        last.any { it.chatId == chat.chatId }
+    }?.let { chat ->
+        // Pair the chat with its corresponding last message
+        val lastMessage = last.first { it.chatId == chat.chatId }
+        val profileFile = files.first { it.id == chat.imageFileId }
+        val counter = messages.filter { it.chatId == chat.chatId && it.state == MessageEntity.State.RECEIVE }.count()
+        chatUnSeenCounter = MessageCountModel(chat.chatId , counter)
+        UiChatModel(
+            chat = chat, lastMessage = lastMessage,
+            chatProfile = profileFile
+        )
+    }
+
+    val imageFileName = selectedChatWithLastMessage?.let { chat ->
+        val file = files.find { it.id == chat.chat.imageFileId }
+        file?.fileName
+    }
+
+
+
+
+
+
+    /*selectedChatWithLastMessage?.let {
+        ChatItemModel(uiChatModel = it)
+    }*/
+    ChatItemModel(
+        uiChatModel =  selectedChatWithLastMessage!!,
+        newMessagesCount = chatUnSeenCounter
+    )
 }

@@ -8,4 +8,7 @@
     <string name="login">Login</string>
     <string name="hidePassword">Hide Password</string>
     <string name="showPassword">Show Password</string>
+
+    <string name="chatProfileImage">Chat Profile Image</string>
+
 </resources>

@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
+import kotlin.random.Random
 
 
 fun Color.lesserAlphaText() = copy(alpha = 0.5f)
@@ -31,3 +32,18 @@ fun Context.actionBarSize() : Dp {
             return TypedValue.complexToDimensionPixelSize(typedValue.data , resources.displayMetrics).dp
         }
 }
+
+
+fun formatNewMessages(value : Int): String {
+    return if (value >= 1000) {
+        // Divide by 1000 and format to 1 decimal place
+        val formatted = String.format("%.1f", value / 1000.0)
+        "$formatted K"
+    } else {
+        // If number is less than 1000, show as is
+        value.toString()
+    }
+}
+
+
+
