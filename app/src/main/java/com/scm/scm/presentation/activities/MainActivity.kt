@@ -5,7 +5,9 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -22,13 +24,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.scm.scm.R
+import com.scm.scm.data.repository.DatabaseRepo
+import com.scm.scm.data.repository.RemoteRepo
+import com.scm.scm.presentation.screens.main.MainScreen
+import com.scm.scm.presentation.viewmodel.MainScreenViewModel
+import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         lifecycleScope.launch(Dispatchers.IO) {
-
             val db = AppDatabase.getInstance(this@MainActivity.applicationContext)
             Log.i("Tag", "onCreate: Starting")
             val files = data.fileItem
@@ -83,12 +89,22 @@ class MainActivity : ComponentActivity() {
 //                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
 //
 //                }
-
+                val mainViewModel by viewModels<MainScreenViewModel>{
+                    MainScreenVwFactory(this ,
+                        DatabaseRepo(AppDatabase.getInstance(this.applicationContext)), RemoteRepo())
+                }
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
-                    snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) })
+                    snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) },
+                    //topBar
+                    )
                 { paddingValues ->
 
+                    MainScreen(modifier = Modifier.padding(paddingValues) ,
+                        viewModel = mainViewModel ,
+                        ) {
+
+                    }
 
                     // LOGIN - SCREEN
                     /*LoginScreen(

@@ -10,7 +10,7 @@ import java.util.Locale
 
 class Converters {
 
-    private val dateFormat by lazy {
+    private val dateFormat by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
         SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     }  // Define the date format
 
@@ -36,18 +36,24 @@ class Converters {
 
     @TypeConverter
     fun fromArrayInt(value : Array<Int> ? ) : String {
-        return value?.joinToString(",")?:""
+        return if (value.isNullOrEmpty()) {
+            ""
+        } else
+            value.joinToString(",")
     }
 
     @TypeConverter
     fun toArrayInt(value : String?): Array<Int> {
-        return value?.split(",")?.map { it.trim().toInt() }?.toTypedArray() ?: emptyArray()
+        return if (value.isNullOrEmpty()) {
+            emptyArray()
+        } else
+            value.split(",").map { it.trim().toInt() }.toTypedArray()
     }
 
 
     @TypeConverter
     fun fromDate(value: Date?): String {
-        return value?.toString() ?: ""
+        return value?.let { dateFormat.format(it) } ?: ""
     }
 
     @TypeConverter
@@ -56,7 +62,7 @@ class Converters {
             try {
                 dateFormat.parse(value) ?: defaultDate()
             } catch (e: Exception) {
-                Logger.e("Converter", "", e)
+                Logger.e("Converter", "cannot convert date", e)
                 defaultDate()
             }
         } else
@@ -71,8 +77,7 @@ class Converters {
         0 -> ChatEntity.Type.PEER
         1 -> ChatEntity.Type.GP
         2 -> ChatEntity.Type.CHAN
-        3 -> ChatEntity.Type.BOT
-        else -> {}
+        else -> ChatEntity.Type.BOT
     } as ChatEntity.Type
 
     @TypeConverter
@@ -85,8 +90,7 @@ class Converters {
         2 -> MessageEntity.Type.MUSIC
         3 -> MessageEntity.Type.FILE
         4 -> MessageEntity.Type.VIDEO
-        5 -> MessageEntity.Type.VOICE
-        else -> {}
+        else -> MessageEntity.Type.VOICE
     } as MessageEntity.Type
 
 
@@ -100,8 +104,7 @@ class Converters {
         1 -> MessageEntity.State.SENT
         2 -> MessageEntity.State.RECEIVE
         3 -> MessageEntity.State.SEEN
-        4 -> MessageEntity.State.EDITED
-        else -> {}
+        else -> MessageEntity.State.EDITED
     } as MessageEntity.State
 
     private fun defaultDate() = Date(0)

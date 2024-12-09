@@ -134,7 +134,7 @@ fun chatDateFormatter(date: Date): String {
 
 }
 
-
+const val FILES_DIR = "/files"
 /**
  * Stores the given file into app dirs
  * this fun can be modified later into something that shows progress and download a file from remote

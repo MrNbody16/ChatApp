@@ -35,10 +35,13 @@ fun Context.actionBarSize() : Dp {
 
 
 fun formatNewMessages(value : Int): String {
-    return if (value >= 1000) {
+    return if (value >= 1000 && value < 100000) {
         // Divide by 1000 and format to 1 decimal place
         val formatted = String.format("%.1f", value / 1000.0)
         "$formatted K"
+    } else if (value >= 100000) {
+        val formatted = String.format("%.1f", value / 100000.0)
+        "$formatted M"
     } else {
         // If number is less than 1000, show as is
         value.toString()

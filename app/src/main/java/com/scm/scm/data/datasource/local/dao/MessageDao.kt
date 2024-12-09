@@ -46,7 +46,7 @@ interface MessageDao {
     WHERE m.state = 2  -- State.RECEIVE
     GROUP BY c.chatId
 """)
-    fun getMessageCountByState(): Flow<List<MessageCountModel>>
+    fun getNewMessagesCountAsFlow(): Flow<List<MessageCountModel>>
 
 
 

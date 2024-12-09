@@ -11,4 +11,6 @@
 
     <string name="chatProfileImage">Chat Profile Image</string>
 
+    <string name="chatsTitle">Chats</string>
+
 </resources>

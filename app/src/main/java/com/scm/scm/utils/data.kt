@@ -87,8 +87,8 @@ object data {
                 username = generateRandomString(6), // Random username
                 publicKey = generateRandomString(15), // Random publicKey
                 scmNumber = generateRandomScm(8), // Random SCM number
-                profilePicFileId = when (Random.nextInt(1, 4)) {
-                    4 -> null
+                profilePicFileId = when (Random.nextInt(1, 5)) {
+                    4,5 -> null
                     else -> Random.nextInt(1, 3)
                 }, // Random profilePicFileId ( 1, or 2)
                 isContacted = Random.nextBoolean() // Randomize isContacted (true or false)
@@ -159,8 +159,8 @@ object data {
 
                 ChatEntity.Type.GP -> {
                     // For GP, randomly select an image from fileItem list
-                    when (Random.nextInt(1, 4)) {
-                        4 -> null
+                    when (Random.nextInt(1, 5)) {
+                        4,5 -> null
                         else -> fileItem.random().id
                     }
                 }
