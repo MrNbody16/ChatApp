@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -15,17 +14,14 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.presentation.screens.login.LogInStates
-import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.theme.ScmTheme
-import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
-import kotlinx.coroutines.CoroutineScope
+import com.scm.scm.utils.storeFilesFromRemote
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.random.Random
+import com.scm.scm.R
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,12 +31,24 @@ class MainActivity : ComponentActivity() {
 
             val db = AppDatabase.getInstance(this@MainActivity.applicationContext)
             Log.i("Tag", "onCreate: Starting")
-
+            val files = data.fileItem
+            files.forEach {
+                val result = storeFilesFromRemote(
+                    this@MainActivity,
+                    it.originalFileName,
+                    fileName = it.fileName,
+                    mimeType = it.mimeType,
+                    subDirs = "/files"
+                )
+                it.fullPath = "/files/${it.fileName}.${it.mimeType}"
+                db.fileListDao().insert(it)
+                delay(2000)
+                Log.i("Tag", "onCreate: File ${it.toString()}")
+                if (it.fileHash == result)
+                    Log.i("Tag", "onCreate: File good hash")
+            }
             db.userDao().insert(*data.users.toTypedArray())
             Log.i("Tag", "onCreate: Users")
-
-            db.fileListDao().insert(*data.fileItem.toTypedArray())
-            Log.i("Tag", "onCreate: Files")
 
             db.chatDao().insert(*data.chats.toTypedArray())
             Log.i("Tag", "onCreate: Chats")
@@ -59,7 +67,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SnackBarLauncher.apply {
-                snackbarHostState = remember{
+                snackbarHostState = remember {
                     SnackbarHostState()
                 }
                 snackbarRunScop = rememberCoroutineScope()
@@ -77,12 +85,9 @@ class MainActivity : ComponentActivity() {
 //                }
 
                 Scaffold(
-                    modifier = Modifier.fillMaxSize() ,
+                    modifier = Modifier.fillMaxSize(),
                     snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) })
                 { paddingValues ->
-
-
-
 
 
                     // LOGIN - SCREEN
@@ -106,7 +111,6 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }*/
-
 
 
                 }

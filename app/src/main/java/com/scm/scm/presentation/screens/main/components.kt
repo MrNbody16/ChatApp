@@ -1,7 +1,5 @@
 package com.scm.scm.presentation.screens.main
 
-import android.util.Log
-import android.util.TypedValue
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,35 +19,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.scm.scm.data.datasource.local.db.AppDatabase
+import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.utils.data
-import com.scm.scm.utils.ext.actionBarSize
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import com.scm.scm.R
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
@@ -66,8 +49,7 @@ fun ChatItemModel(
     uiChatModel: UiChatModel,
     newMessagesCount : MessageCountModel,
 ) {
-
-    val painter = when (uiChatModel.chatProfile.fileName) {
+    /*val painter = when (uiChatModel.chatProfile.fileName) {
         "image_1" -> painterResource(R.drawable.image_1)
         "image_2" -> painterResource(R.drawable.image_2)
         "image_3" -> painterResource(R.drawable.image_3)
@@ -75,7 +57,7 @@ fun ChatItemModel(
             val bitmap = generateColoredBitmap(width = 240, height = 240)
             BitmapPainter(bitmap.asImageBitmap())
         }
-    }
+    }*/
     Row(
         modifier = Modifier
             .padding(4.dp)
@@ -85,11 +67,12 @@ fun ChatItemModel(
         Box(
             modifier = Modifier.wrapContentSize() ,
             contentAlignment = Alignment.Center) {
-            Image(
+            /*Image(
                 modifier = Modifier
                     .size(52.dp)
                     .clip(CircleShape),
-                painter = painter, contentDescription = stringResource(R.string.chatProfileImage))
+                painter = painter, contentDescription = stringResource(R.string.chatProfileImage))*/
+//            AsyncImage(model =  )
             if (uiChatModel.chat.imageFileId == 4) {
                 Text(uiChatModel.chat.chatName.slice(0..1).uppercase())
             }
@@ -108,7 +91,9 @@ fun ChatItemModel(
             )
         }
         Column(
-            modifier = Modifier.weight(0.5f)
+            modifier = Modifier.weight(0.5f),
+            verticalArrangement = Arrangement.Center ,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(text = chatDateFormatter(uiChatModel.lastMessage.sendTime) ,
                 color = MaterialTheme.colorScheme.onSurface.lesserAlphaText())
@@ -120,7 +105,9 @@ fun ChatItemModel(
                     .fillMaxWidth(0.6f),
                 horizontalArrangement = Arrangement.Center ,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(formatNewMessages(newMessagesCount.messageCount))
+                Text(formatNewMessages(newMessagesCount.messageCount) ,
+                    color = MaterialTheme.colorScheme.onSurface ,
+                    style = MaterialTheme.typography.bodyMedium)
             }
         }
 
@@ -151,20 +138,10 @@ private fun ChatItemModelPrev() {
             chatProfile = profileFile
         )
     }
-
     val imageFileName = selectedChatWithLastMessage?.let { chat ->
         val file = files.find { it.id == chat.chat.imageFileId }
         file?.fileName
     }
-
-
-
-
-
-
-    /*selectedChatWithLastMessage?.let {
-        ChatItemModel(uiChatModel = it)
-    }*/
     ChatItemModel(
         uiChatModel =  selectedChatWithLastMessage!!,
         newMessagesCount = chatUnSeenCounter

@@ -11,7 +11,7 @@ data class ChatEntity(
     @PrimaryKey(autoGenerate = false) @ColumnInfo(index = true) var chatId: String = "",
     var type: Type = Type.PEER,
     var chatName: String = "",
-    var imageFileId : Int = -1,
+    var imageFileId : Int? = null,
     // the list of user uuids
     var participantUUIDs: List<String> = emptyList<String>(),
     // ignore

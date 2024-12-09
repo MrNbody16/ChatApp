@@ -7,6 +7,7 @@ import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import java.util.Date
 import java.util.UUID
+import kotlin.arrayOf
 import kotlin.random.Random
 import kotlin.random.nextInt
 
@@ -86,7 +87,10 @@ object data {
                 username = generateRandomString(6), // Random username
                 publicKey = generateRandomString(15), // Random publicKey
                 scmNumber = generateRandomScm(8), // Random SCM number
-                profilePicFileId = Random.nextInt(1, 4), // Random profilePicFileId ( 1, or 2)
+                profilePicFileId = when (Random.nextInt(1, 4)) {
+                    4 -> null
+                    else -> Random.nextInt(1, 3)
+                }, // Random profilePicFileId ( 1, or 2)
                 isContacted = Random.nextBoolean() // Randomize isContacted (true or false)
             )
         }
@@ -98,7 +102,7 @@ object data {
                 id = 1,
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
-                fileHash = generateRandomString(24),
+                fileHash = "d803fd3781ea87d7553456e21947ba2c",
                 fullPath = "",
                 originalFileName = "image_1"
             ),
@@ -106,7 +110,7 @@ object data {
                 id = 2,
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
-                fileHash = generateRandomString(24),
+                fileHash = "4270b6d0db6c6992883f595d8b748058",
                 fullPath = "",
                 originalFileName = "image_2"
             ),
@@ -114,10 +118,10 @@ object data {
                 id = 3,
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
-                fileHash = generateRandomString(24),
+                fileHash = "f7da466e3161e506725f938a52e21667",
                 fullPath = "",
                 originalFileName = "image_3"
-            ),
+            )
         )
     }
 
@@ -137,10 +141,14 @@ object data {
                         .map { it.uuid }*/
                     users.shuffled().take(Random.nextInt(2, 6)).map { it.uuid }
                 }
+
                 else -> emptyList()
             }
 
-            Logger.i("chats" , "type ${chatType.value} new participants ${participantUUIDs.toString()}")
+            Logger.i(
+                "chats",
+                "type ${chatType.value} new participants ${participantUUIDs.toString()}"
+            )
 
             val imageFileId = when (chatType) {
                 ChatEntity.Type.PEER -> {
@@ -151,10 +159,13 @@ object data {
 
                 ChatEntity.Type.GP -> {
                     // For GP, randomly select an image from fileItem list
-                    fileItem.random().id
+                    when (Random.nextInt(1, 4)) {
+                        4 -> null
+                        else -> fileItem.random().id
+                    }
                 }
 
-                else -> -1
+                else -> null
             }
 
             Logger.i("lazyLoadChats", "random id of $imageFileId")
@@ -163,7 +174,11 @@ object data {
                 id = Random.nextInt(300),
                 chatId = UUID.randomUUID().toString(),
                 type = chatType,
-                chatName = generateRandomString(10),
+                chatName = if (chatType == ChatEntity.Type.PEER) {
+                    users.find { it.uuid == participantUUIDs[0] }?.name ?: generateRandomString(
+                        10
+                    )
+                } else generateRandomString(10),
                 participantUUIDs = participantUUIDs,
                 participant = emptyList(), // We can later populate this if needed
                 imageFileId = imageFileId
@@ -174,7 +189,7 @@ object data {
     val messages: List<MessageEntity> by lazy {
         chats.flatMap { chat ->
             val mainUserUuid = mainUser.uuid // Replace this with your actual main user UUID.
-            Logger.i("message" , "$chat")
+            Logger.i("message", "$chat")
             List(20) { messageIndex ->
                 val sender = if (chat.type == ChatEntity.Type.PEER) {
                     listOf(
@@ -189,7 +204,13 @@ object data {
                     messageId = UUID.randomUUID().toString(),
                     messageType = MessageEntity.Type.values().random(),
                     content = generateRandomString(Random.nextInt(10, 50)),
-                    fileId = if (Random.nextBoolean()) arrayOf(Random.nextInt(1, 4)) else arrayOf(),
+                    fileId = if (Random.nextBoolean()) {
+                        val list = mutableListOf<Int>()
+                        for(i in 0 .. Random.nextInt(4)) {
+                            list.add(Random.nextInt(1,3))
+                        }
+                        list.toTypedArray()
+                    } else arrayOf<Int>(),
                     state = MessageEntity.State.values().random(),
                     mode = Random.nextInt(0, 2),
                     sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000)),

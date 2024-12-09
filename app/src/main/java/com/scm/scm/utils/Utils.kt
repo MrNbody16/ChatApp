@@ -7,8 +7,14 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.scm.scm.dataStore
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -23,18 +29,19 @@ fun generateRandomString(length: Int): String {
         .joinToString("")
 }
 
-fun generateRandomScm(length: Int) : String {
+fun generateRandomScm(length: Int): String {
     val chars = "0123456789"
-    return (1 .. length)
+    return (1..length)
         .map { chars.random() }
         .joinToString("")
 }
 
 object DataStoreActions {
-     private val scope : CoroutineScope by lazy {
-         CoroutineScope(Dispatchers.IO + Job())
-     }
-    fun saveUsername(context : Context, username : String) {
+    private val scope: CoroutineScope by lazy {
+        CoroutineScope(Dispatchers.IO + Job())
+    }
+
+    fun saveUsername(context: Context, username: String) {
         scope.launch {
             context.dataStore.edit {
                 it[stringPreferencesKey("username")] = username
@@ -42,22 +49,22 @@ object DataStoreActions {
         }
     }
 
-    fun savePassword(context : Context , password : String) {
-        scope.launch{
+    fun savePassword(context: Context, password: String) {
+        scope.launch {
             context.dataStore.edit {
                 it[stringPreferencesKey("password")] = password
             }
         }
     }
 
-    fun username(context : Context) : Flow<String?> {
+    fun username(context: Context): Flow<String?> {
         return context.dataStore.data.map { preferences ->
             preferences[stringPreferencesKey("username")]
         }
     }
 
-    fun password(context : Context) : Flow<String?> {
-        return  context.dataStore.data.map { preferences ->
+    fun password(context: Context): Flow<String?> {
+        return context.dataStore.data.map { preferences ->
             preferences[stringPreferencesKey("password")]
         }
     }
@@ -74,44 +81,113 @@ fun randomColor(): Color {
 }
 
 
-fun generateColoredBitmap(color : Color = randomColor() , width : Int , height : Int) : android.graphics.Bitmap {
-    val bitmap = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+fun generateColoredBitmap(
+    color: Color = randomColor(),
+    width: Int,
+    height: Int
+): android.graphics.Bitmap {
+    val bitmap = android.graphics.Bitmap.createBitmap(
+        width,
+        height,
+        android.graphics.Bitmap.Config.ARGB_8888
+    )
     val canvas = android.graphics.Canvas(bitmap)
     val paint = android.graphics.Paint().apply {
-        setColor(android.graphics.Color.rgb(
-            (color.red * 255).toInt() ,
-            (color.green * 255).toInt() ,
-            (color.blue * 255).toInt()
-        ))
+        setColor(
+            android.graphics.Color.rgb(
+                (color.red * 255).toInt(),
+                (color.green * 255).toInt(),
+                (color.blue * 255).toInt()
+            )
+        )
     }
     canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
     return bitmap
 }
 
 
-fun chatDateFormatter(date : Date) : String {
+fun chatDateFormatter(date: Date): String {
     val calendar = Calendar.getInstance()
     calendar.time = date
     val currentCalender = Calendar.getInstance()
     if (calendar.get(Calendar.YEAR) == currentCalender.get(Calendar.YEAR) &&
-        calendar.get(Calendar.DAY_OF_YEAR) == currentCalender.get(Calendar.DAY_OF_YEAR)) {
-        val timeFormat = SimpleDateFormat("hh:mm a" , Locale.getDefault())
+        calendar.get(Calendar.DAY_OF_YEAR) == currentCalender.get(Calendar.DAY_OF_YEAR)
+    ) {
+        val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
         return timeFormat.format(date)
     }
 
-    val diffInMillis = currentCalender.timeInMillis  - calendar.timeInMillis
+    val diffInMillis = currentCalender.timeInMillis - calendar.timeInMillis
     val oneDayInMillis = 1000 * 60 * 60 * 24
     if (diffInMillis <= (oneDayInMillis * 7)) {
-        val dayOfWeek = SimpleDateFormat("EEE" , Locale.getDefault())
+        val dayOfWeek = SimpleDateFormat("EEE", Locale.getDefault())
         return dayOfWeek.format(date)
     }
 
     if (calendar.get(Calendar.YEAR) == currentCalender.get(Calendar.YEAR)) {
-        val monthDayFormat = SimpleDateFormat("mmm dd" , Locale.getDefault())
+        val monthDayFormat = SimpleDateFormat("mmm dd", Locale.getDefault())
         return monthDayFormat.format(date)
     }
 
-    val yearFormat = SimpleDateFormat("dd:MM:yy" , Locale.getDefault())
+    val yearFormat = SimpleDateFormat("dd:MM:yy", Locale.getDefault())
     return yearFormat.format(date)
 
+}
+
+
+/**
+ * Stores the given file into app dirs
+ * this fun can be modified later into something that shows progress and download a file from remote
+ * **/
+fun storeFilesFromRemote(
+    context: Context,
+    originalFileName : String ,
+    fileName: String,
+    mimeType: String,
+    subDirs: String
+): String? {
+    var inputStream: InputStream? = null
+    var outputStream: OutputStream? = null
+    return try {
+        val subDirsFile = File(context.filesDir, subDirs)
+        if (!subDirsFile.exists()) subDirsFile.mkdirs()
+        if (!subDirsFile.canRead()) subDirsFile.setReadable(true)
+        val outputFile = File(subDirsFile, "$fileName.$mimeType")
+        inputStream = context.assets.open("$originalFileName.$mimeType")
+        //skis the already downloaded parts
+        if (outputFile.exists())
+            inputStream.skip(if (outputFile.exists()) outputFile.length() else 0L)
+        else
+            outputFile.createNewFile()
+        outputStream = FileOutputStream(outputFile , true)
+        inputStream.copyTo(outputStream)
+        outputStream.flush()
+        getMD5HashForFile(outputFile)
+    } catch (e: IOException) {
+        Logger.e("storeFileFromResources", "Failed to download file ", e)
+        null
+    } finally {
+        inputStream?.close()
+        outputStream?.close()
+    }
+}
+
+
+fun getMD5HashForFile(file: File): String? {
+    return try {
+        val digest = MessageDigest.getInstance("MD5")
+        val buffer = ByteArray(1024)
+        val inputStream = FileInputStream(file)
+
+        var bytesRead: Int
+        while (inputStream.read(buffer).also { bytesRead = it } != -1) {
+            digest.update(buffer, 0, bytesRead)
+        }
+
+        val md5Bytes = digest.digest()
+        md5Bytes.joinToString("") { "%02x".format(it) } // Convert byte array to hex string
+    } catch (e: IOException) {
+        Logger.e("getMD5HashForFile", "Failed to calculate MD5 hash", e)
+        null
+    }
 }

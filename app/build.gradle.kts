@@ -89,4 +89,7 @@ dependencies {
     // proto dont need now
 //    implementation(libs.androidx.datastore)
 
+    // coil
+    implementation(libs.coil3.coil.compose)
+
 }

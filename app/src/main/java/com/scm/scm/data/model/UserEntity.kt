@@ -12,6 +12,6 @@ data class UserEntity(
     var username: String,
     val publicKey: String,
     val scmNumber: String ,
-    var profilePicFileId : Int ,
+    var profilePicFileId : Int ? = null,
     var isContacted : Boolean = true
 )
