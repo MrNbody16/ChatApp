@@ -36,7 +36,7 @@ class MainScreenViewModel (
         _uiChatModel ,
         _newMessagesCounter) {uiChats , messageCounts ->
         val messageCountMap = messageCounts.associateBy { it.chatId }
-        uiChats.map { uiChat ->
+        uiChats.sortedBy { it.lastMessage.sendTimeMillis }.map { uiChat ->
             val matchingMessageCount = messageCountMap[uiChat.chat.chatId]
             uiChat.copy().apply { newMessageCount = matchingMessageCount?: MessageCountModel(uiChat.chat.chatId , 0) }
         }

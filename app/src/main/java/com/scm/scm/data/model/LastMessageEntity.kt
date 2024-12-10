@@ -27,7 +27,8 @@ class LastMessageEntity (
     var fileId : Array<Int>,
     var state : MessageEntity.State,
     var mode : Int,
-    var sendTime : Date
+    var sendTime : Date,
+    var sendTimeMillis : Long
 ){
     companion object {
         fun convert(messageEntity : MessageEntity) : LastMessageEntity {
@@ -40,7 +41,8 @@ class LastMessageEntity (
                     fileId = fileId ,
                     state = state ,
                     mode = mode ,
-                    sendTime = sendTime
+                    sendTime = sendTime,
+                    sendTimeMillis = sendTime.time
                 )
             }
         }

@@ -199,6 +199,7 @@ object data {
                 } else {
                     (chat.participantUUIDs + mainUserUuid).random() // GP chat can include any participant or the main user
                 }
+                val sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000))
                 MessageEntity(
                     id = messageIndex + 1,
                     messageId = UUID.randomUUID().toString(),
@@ -213,7 +214,8 @@ object data {
                     } else arrayOf<Int>(),
                     state = MessageEntity.State.values().random(),
                     mode = Random.nextInt(0, 2),
-                    sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000)),
+                    sendTime = sendTime ,
+                    sendTimeInMillis = sendTime.time,
                     chatId = chat.chatId,
                     sender = sender
                 )

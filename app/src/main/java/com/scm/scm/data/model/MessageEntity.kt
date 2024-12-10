@@ -26,6 +26,7 @@ class MessageEntity(
     var state : State = State.SENDING,
     var mode : Int = 0, // we have to decide the value we have encrypted and plain mode
     val sendTime : Date,
+    val sendTimeInMillis : Long,
     val chatId : String ,
     val sender : String
     ) {

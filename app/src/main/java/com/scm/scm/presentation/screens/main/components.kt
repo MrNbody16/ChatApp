@@ -51,16 +51,6 @@ fun ChatItemModel(
     modifier: Modifier = Modifier,
     uiChatModel: UiChatModel,
 ) {
-    /*val imageSrc = when (uiChatModel.chatProfile) {
-        "image_1" -> painterResource(R.drawable.image_1)
-        "image_2" -> painterResource(R.drawable.image_2)
-        "image_3" -> painterResource(R.drawable.image_3)
-        else -> {
-            val bitmap = generateColoredBitmap(width = 240, height = 240)
-            BitmapPainter(bitmap.asImageBitmap())
-        }
-    }*/
-
     val imageSrc = when (uiChatModel.chatProfile) {
         null -> {
             val bitmap = generateColoredBitmap(width = 240, height = 240)
@@ -71,22 +61,17 @@ fun ChatItemModel(
             "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${uiChatModel.chatProfile!!.fileName}.${uiChatModel.chatProfile!!.mimeType}"
         }
     }
-
     Row(
         modifier = Modifier
             .padding(8.dp)
             .fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Box(
             modifier = Modifier.wrapContentSize(),
             contentAlignment = Alignment.Center
         ) {
-            /*Image(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape),
-                painter = painter, contentDescription = stringResource(R.string.chatProfileImage))*/
             AsyncImage(
                 modifier = Modifier
                     .size(52.dp)
@@ -126,6 +111,7 @@ fun ChatItemModel(
                 style = MaterialTheme.typography.bodySmall
             )
             Spacer(Modifier.height(4.dp))
+            if (uiChatModel.newMessageCount.messageCount > 0)
             Row(
                 modifier = Modifier
                     .background(IconsColor, shape = RoundedCornerShape(32.dp))
