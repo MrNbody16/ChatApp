@@ -13,7 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlin.random.Random
 
 
-fun Color.lesserAlphaText() = copy(alpha = 0.5f)
+fun Color.lesserAlphaText(value : Float = 0.5f) = copy(alpha = value)
 
 
 object SnackBarLauncher {

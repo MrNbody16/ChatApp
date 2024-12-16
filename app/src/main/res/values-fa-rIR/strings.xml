@@ -11,6 +11,7 @@
 
     <string name="chatProfileImage">Chat Profile Image</string>
     <string name="chatsTitle">Chats</string>
+    <string name="searchInChats">Search in chats</string>
 
 
 </resources>

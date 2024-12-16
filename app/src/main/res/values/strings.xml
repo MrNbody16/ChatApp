@@ -13,4 +13,6 @@
 
     <string name="chatsTitle">Chats</string>
 
+    <string name="searchInChats">Search in chats</string>
+
 </resources>

@@ -25,7 +25,6 @@ class MainScreenViewModel (
     private val remoteRepo : RemoteRepo
 ) : ViewModel() {
 
-
     private val _uiChatModel = MutableStateFlow(emptyList<UiChatModel>())
     val uiChatModel: StateFlow<List<UiChatModel>> get() = _uiChatModel
 
@@ -36,7 +35,7 @@ class MainScreenViewModel (
         _uiChatModel ,
         _newMessagesCounter) {uiChats , messageCounts ->
         val messageCountMap = messageCounts.associateBy { it.chatId }
-        uiChats.sortedBy { it.lastMessage.sendTimeMillis }.map { uiChat ->
+        uiChats.sortedByDescending { it.lastMessage.sendTimeMillis }.map { uiChat ->
             val matchingMessageCount = messageCountMap[uiChat.chat.chatId]
             uiChat.copy().apply { newMessageCount = matchingMessageCount?: MessageCountModel(uiChat.chat.chatId , 0) }
         }
