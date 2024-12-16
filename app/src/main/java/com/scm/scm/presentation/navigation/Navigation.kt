@@ -9,16 +9,20 @@ import kotlinx.serialization.Serializable
 
 
 enum class Screen {
-    SPLASH , LOGIN, HOME, CHAT, PROFILE, SETTINGS
+    SPLASH , LOGIN , ACTIVATE , HOME, CHAT , CHAT_DETAILS , PROFILE, SETTINGS
 }
 
 sealed class NavigationItem(val route: String , val bundle: Bundle? = null) {
     @Serializable
     object LOGIN : NavigationItem(Screen.LOGIN.name)
     @Serializable
+    object Activate : NavigationItem(Screen.ACTIVATE.name)
+    @Serializable
     object HOME : NavigationItem(Screen.HOME.name)
     @Serializable
     object CHAT : NavigationItem(Screen.CHAT.name)
+    @Serializable
+    object CHAT_DETAILS : NavigationItem(Screen.CHAT_DETAILS.name)
     @Serializable
     object PROFILE : NavigationItem(Screen.PROFILE.name)
     @Serializable
