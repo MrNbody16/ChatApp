@@ -3,41 +3,20 @@ package com.scm.scm.presentation.activities
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.scm.scm.LocalLightMode
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.theme.ScmTheme
@@ -48,18 +27,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.scm.scm.R
+import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.DatabaseRepo
 import com.scm.scm.data.repository.RemoteRepo
-import com.scm.scm.presentation.screens.login.LoginScreen
+import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.main.MainScreen
-import com.scm.scm.presentation.theme.Chambray
-import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
+import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
-import com.scm.scm.utils.Logger
-import com.scm.scm.utils.ext.lesserAlphaText
+import kotlinx.coroutines.GlobalScope
 import kotlin.getValue
-import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -98,35 +76,59 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            val mainViewModel by viewModels<MainScreenViewModel> {
+            /*val mainViewModel by viewModels<MainScreenViewModel> {
                 MainScreenVwFactory(
                     this,
                     DatabaseRepo(AppDatabase.getInstance(this.applicationContext)), RemoteRepo()
                 )
-            }
-            StartViews(mainViewModel)
+            }*/
+            StartViews()
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StartViews(mainViewModel: MainScreenViewModel) {
+fun StartViews() {
     SnackBarLauncher.apply {
         snackbarHostState = remember {
             SnackbarHostState()
         }
         snackbarRunScop = rememberCoroutineScope()
     }
-    var lightMode by remember {
-        mutableStateOf(true)
+    val context = LocalContext.current
+    var lightMode = remember {
+        mutableStateOf(
+            context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+                .getBoolean("lightMode", true)
+        )
     }
     var loginVerificationState by remember {
         mutableStateOf(LogInStates.NONE)
     }
-    ScmTheme(darkTheme = !lightMode) {
+    CompositionLocalProvider(LocalLightMode provides lightMode) {
+        ScmTheme(darkTheme = !lightMode.value) {
 
+            /*val mainViewModel = viewModel<MainScreenViewModel>(
+                factory = MainScreenVwFactory(
+                    LocalContext.current, DatabaseRepo(
+                        AppDatabase.getInstance(
+                            LocalContext.current.applicationContext
+                        )
+                    ), RemoteRepo()
+                )
+            )*/
+
+//            MainScreen(viewModel = mainViewModel) { }
+            val chatsViewModel = viewModel<ChatsViewModel>(
+                factory = ChatsViewModelFactory("d788a2ce-c021-4cf0-81ea-da37136dc838" ,
+                    LocalContext.current ,
+                    ChatsRepo(AppDatabase.getInstance(LocalContext.current.applicationContext))
+            ))
+            ChatScreen(viewModel = chatsViewModel)
+        }
     }
+
 }
 
 @Preview(showBackground = true)
@@ -136,7 +138,7 @@ private fun TopAppBarStatePrev() {
     val viewModel = remember {
         MainScreenViewModel(context, DatabaseRepo(AppDatabase.getInstance(context)), RemoteRepo())
     }
-    StartViews(viewModel)
+    StartViews()
 }
 
 

@@ -22,12 +22,12 @@ class MessageEntity(
     var messageId : String = "",
     val messageType : Type = Type.TEXT,
     var content : String,
-    var fileId : Array<Int> = arrayOf(),
+    @ColumnInfo(name = "messageFiles") var fileId : Array<Int> = arrayOf(),
     var state : State = State.SENDING,
     var mode : Int = 0, // we have to decide the value we have encrypted and plain mode
     val sendTime : Date,
     val sendTimeInMillis : Long,
-    val chatId : String ,
+    @ColumnInfo(index = true)val chatId : String ,
     val sender : String
     ) {
    enum class Type(val value : Int) {

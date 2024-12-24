@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "users")
 data class UserEntity(
     @PrimaryKey(autoGenerate = true)
-    var id : Int = 0,
+    var userId : Int = 0,
     val uuid: String,
     var name: String,
     var username: String,

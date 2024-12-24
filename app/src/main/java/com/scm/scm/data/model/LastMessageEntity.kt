@@ -19,16 +19,16 @@ import java.util.Date
     ]
 )
 class LastMessageEntity (
-    @ColumnInfo(index = true , name = "last_msg_chat_id") @PrimaryKey(autoGenerate = false) var chatId : String,
+    @ColumnInfo(index = true , name = "last_msg_chat_id") @PrimaryKey(autoGenerate = false) var chatId : String = "",
     @ColumnInfo(name = "last_msg_id")var id : Int = 0,
     var messageId : String = "",
-    var messageEntityType : MessageEntity.Type,
-    var content : String,
-    var fileId : Array<Int>,
-    var state : MessageEntity.State,
-    var mode : Int,
-    var sendTime : Date,
-    var sendTimeMillis : Long
+    var messageEntityType : MessageEntity.Type = MessageEntity.Type.TEXT,
+    var content : String = "",
+    @ColumnInfo(name = "lastMessageFiles")var fileId : Array<Int> = arrayOf(),
+    var state : MessageEntity.State = MessageEntity.State.SENDING,
+    var mode : Int = 0,
+    var sendTime : Date = Date(),
+    var sendTimeMillis : Long = sendTime.time
 ){
     companion object {
         fun convert(messageEntity : MessageEntity) : LastMessageEntity {

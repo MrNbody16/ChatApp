@@ -134,6 +134,13 @@ fun chatDateFormatter(date: Date): String {
 
 }
 
+fun formatDateToTimeWithAMPM(date: Date): String {
+    // Create a SimpleDateFormat instance with the desired format
+    val dateFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
+    // Format the date to a string
+    return dateFormat.format(date)
+}
+
 const val FILES_DIR = "/files"
 /**
  * Stores the given file into app dirs

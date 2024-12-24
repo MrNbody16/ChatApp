@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.model.UserEntity
+import com.scm.scm.domain.model.UiUserModel
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -34,5 +35,13 @@ interface UserDao {
 
     @Query("SELECT * FROM users WHERE uuid = :uuid LIMIT 1")
     suspend fun getUserById(uuid : String) : UserEntity
+
+    @Query("""
+        SELECT u.* , f.* 
+        FROM users as u 
+        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
+        WHERE u.uuid IN (:userIds)
+    """)
+    fun getUsersWithProfileIds(userIds : List<String>) : Flow<List<UiUserModel>>
 
 }

@@ -8,10 +8,15 @@
     <string name="login">Login</string>
     <string name="hidePassword">Hide Password</string>
     <string name="showPassword">Show Password</string>
-
     <string name="chatProfileImage">Chat Profile Image</string>
     <string name="chatsTitle">Chats</string>
     <string name="searchInChats">Search in chats</string>
+    <string name="icBack">Back</string>
+    <string name="icMore">More</string>
 
+    <string name="icEmoji">Emoji</string>
+    <string name="icAttachFile">Attach File</string>
+    <string name="icRecord">Record</string>
+    <string name="icSend">Send</string>
 
 </resources>

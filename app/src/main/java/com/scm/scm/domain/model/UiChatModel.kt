@@ -9,7 +9,7 @@ import com.scm.scm.data.model.MessageCountModel
 
 data class UiChatModel(
     @Embedded var chat : ChatEntity,
-    @Embedded var lastMessage : LastMessageEntity ,
+    @Embedded var lastMessage : LastMessageEntity = LastMessageEntity() ,
     @Embedded var chatProfile : FileItemEntity? = null ,
 ) {
     @Ignore var newMessageCount : MessageCountModel = MessageCountModel(chat.chatId , 0)

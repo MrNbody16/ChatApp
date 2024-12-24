@@ -78,7 +78,6 @@ fun LoginScreen(
     } else {
 
     }
-
     var enabledStateOf by remember { mutableStateOf<Boolean>(true) }
     var usernameValue by remember { mutableStateOf("") }
     var usernameError by remember { mutableStateOf(false) }

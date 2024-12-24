@@ -99,7 +99,7 @@ object data {
     val fileItem: List<FileItemEntity> by lazy {
         listOf(
             FileItemEntity(
-                id = 1,
+                fileId = 1,
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
                 fileHash = "d803fd3781ea87d7553456e21947ba2c",
@@ -107,7 +107,7 @@ object data {
                 originalFileName = "image_1"
             ),
             FileItemEntity(
-                id = 2,
+                fileId = 2,
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
                 fileHash = "4270b6d0db6c6992883f595d8b748058",
@@ -115,7 +115,7 @@ object data {
                 originalFileName = "image_2"
             ),
             FileItemEntity(
-                id = 3,
+                fileId = 3,
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
                 fileHash = "f7da466e3161e506725f938a52e21667",
@@ -161,7 +161,7 @@ object data {
                     // For GP, randomly select an image from fileItem list
                     when (Random.nextInt(1, 5)) {
                         4,5 -> null
-                        else -> fileItem.random().id
+                        else -> fileItem.random().fileId
                     }
                 }
 

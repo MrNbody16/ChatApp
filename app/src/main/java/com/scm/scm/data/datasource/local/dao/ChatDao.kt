@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.domain.model.ProfiledChatModel
 import com.scm.scm.domain.model.UiChatModel
 import kotlinx.coroutines.flow.Flow
 
@@ -43,9 +44,37 @@ interface ChatDao {
         INNER JOIN chats AS c 
         ON m.last_msg_chat_id = c.chatId
         LEFT JOIN files AS f 
-        ON c.imageFileId = f.id
+        ON c.imageFileId = f.fileId
     """)
     fun getUiChats() : Flow<List<UiChatModel>>
+
+
+    @Query("SELECT * FROM chats WHERE chatId = :chatId LIMIT 1")
+    fun getChatById(chatId : String) : Flow<List<ChatEntity>>
+
+
+    /*
+    *
+    * these comments are placed here because i got and idea right now ,
+    * because there might be any updates any time we have to have each field values as flows to
+    * keep track and react it might be better to host a remembered state of the object and then
+    * use it in somewhere like chats page
+    * but needs more thoughts and tests
+    * for now i do create a join
+    * */
+    @Query("""
+        SELECT c.* , f.* 
+        FROM chats AS c 
+        LEFT JOIN files AS f 
+        ON c.imageFileId = f.fileId 
+        WHERE c.chatId = :chatId
+        LIMIT 1
+    """)
+    fun getProfiledChatModel(chatId:String) : Flow<ProfiledChatModel>
+
+
+
+
 
 
 

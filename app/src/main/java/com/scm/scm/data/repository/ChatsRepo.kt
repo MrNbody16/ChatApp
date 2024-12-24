@@ -1,0 +1,12 @@
+package com.scm.scm.data.repository
+
+import com.scm.scm.data.datasource.local.db.AppDatabase
+import com.scm.scm.utils.data
+
+class ChatsRepo(private val database : AppDatabase) {
+
+    fun getChat(chatId : String) = database.chatDao().getProfiledChatModel(chatId)
+    fun getChatMessages(chatId : String) = database.messageDao().getMessagesWithTheirFiles( chatId)
+    fun getParticipantsInfo(participants : List<String>) = database.userDao().getUsersWithProfileIds(participants)
+
+}

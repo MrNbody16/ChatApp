@@ -1,0 +1,256 @@
+package com.scm.scm.presentation.screens.chats
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.outlined.KeyboardVoice
+import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.scm.scm.LocalLightMode
+import com.scm.scm.R
+import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
+import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.domain.model.UiUserModel
+import com.scm.scm.presentation.components.ChatInputEditText
+import com.scm.scm.presentation.components.MessageText
+import com.scm.scm.presentation.components.MessageTextPosition
+import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.utils.Consts
+import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.generateRandomScm
+import com.scm.scm.utils.generateRandomString
+import java.util.Date
+
+
+@Composable
+fun ChatInputRow(
+    input : TextFieldValue ,
+    onInputChanged : (TextFieldValue) -> Unit ,
+    selectedFilesInfo : List<FileItemEntity>,
+    onSendClick : () -> Unit ,
+    onRecordClick : () -> Unit ,
+    onAttachFileClick : () -> Unit ,
+) {
+    Row(
+        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        Icon(imageVector = Icons.Rounded.Mood,
+            tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
+                0.5f
+            ),
+            contentDescription = stringResource(R.string.icEmoji),
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable {
+
+                }
+                .size(Consts.IconSize)
+        )
+        ChatInputEditText(
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(max = 200.dp) // Set the maximum height
+                .padding(horizontal = 8.dp),
+            input = input,
+            onInputChanged = onInputChanged
+        )
+        AnimatedVisibility(input.text.isNotEmpty()) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.Send,
+                contentDescription = stringResource(R.string.icSend),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .size(Consts.IconSize)
+                    .clickable {
+                        onSendClick()
+                    }
+                    .clip(CircleShape),
+                tint = IconsColor
+            )
+        }
+        AnimatedVisibility(input.text.isEmpty()) {
+            Row {
+                Icon(
+                    imageVector = Icons.Rounded.AttachFile, // Replace with your pin clip icon
+                    contentDescription = stringResource(R.string.icAttachFile),
+                    modifier = Modifier
+                        .size(Consts.IconSize)
+                        .rotate(37f)
+                        .clip(CircleShape)
+                        .clickable {
+                            onAttachFileClick()
+                        },
+                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
+                        0.5f
+                    )  // Fixed size for the pin clip icon
+                )
+                // Microphone Icon
+                Spacer(modifier = Modifier.width(24.dp))
+                Icon(
+                    imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
+                    contentDescription = stringResource(R.string.icRecord),
+                    modifier = Modifier
+                        .size(Consts.IconSize)
+                        .clip(CircleShape)
+                        .clickable {
+                            onRecordClick()
+                        },
+                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
+                        0.5f
+                    )// Fixed size for the microphone icon
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ChatInputRowPrev() {
+    ChatInputRow(
+        input = TextFieldValue() ,
+        onInputChanged = {},
+        emptyList() ,
+        onSendClick = {},
+        onRecordClick = {},
+        onAttachFileClick = {}
+    )
+}
+
+
+@Composable
+fun MessageItemModel(
+    modifier: Modifier = Modifier,
+    message : UiMessageModel ,
+    chatType : ChatEntity.Type = ChatEntity.Type.PEER,
+    isLastMessage : Boolean = false ,
+    position : MessageTextPosition = MessageTextPosition.RIGHT
+    // we need to show options when they hold the message box
+) {
+    /*Row(
+        modifier = Modifier.then(modifier)
+            .fillMaxWidth().padding(end = 8.dp ,
+                start = 48.dp , top = 2.dp ,
+                bottom = 1.dp),
+        horizontalArrangement = Arrangement.End ,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (isLastMessage) {
+            ProfileImage(profiledChat = message.senderInfo!!.profileFile ,
+                name = message.senderInfo!!.user.username)
+        } else {
+            Spacer(Modifier.width(Consts.SmallProfileImageSize))
+        }
+        Spacer(Modifier.width(4.dp))
+        MessageText(message = message)
+    }*/
+
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .padding(),
+        horizontalArrangement = Arrangement.End
+    ) {
+        if (isLastMessage && position == MessageTextPosition.RIGHT && chatType != ChatEntity.Type.PEER) {
+                ProfileImage(profiledChat = message.senderInfo!!.profileFile ,
+                    name = message.senderInfo!!.user.username)
+        }
+    }
+
+}
+
+@Preview(showSystemUi = true)
+@Composable
+private fun SendMessageItemModelPrev() {
+    val sendTime = 1734723050665L
+    val  message = UiMessageModel(
+        message = MessageEntity(id = 2 ,
+            messageId = generateRandomString(10) ,
+            messageType = MessageEntity.Type.TEXT ,
+            content = generateRandomString(15) ,
+            fileId = emptyArray() ,
+            state = MessageEntity.State.SENT ,
+            mode = 0 ,
+            sendTime = Date(sendTime) ,
+            sendTimeInMillis = sendTime ,
+            chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6" ,
+            sender = "3f475866-1654-41ea-ac2a-515a50657b2b"
+        ) ,
+        null
+    ).also {
+        it.senderInfo = UiUserModel(
+            UserEntity(
+                userId = 0 ,
+                uuid = "3f475866-1654-41ea-ac2a-515a50657b2b" ,
+                name = "Ahmadreza" ,
+                username ="AR" ,
+                publicKey = "" ,
+                scmNumber = generateRandomScm(8) ,
+                profilePicFileId = 2 ,
+                isContacted = true,
+            ) ,
+            profileFile = FileItemEntity(
+                fileId = 2 ,
+                fileName = "qjfGw1735048399699" ,
+                mimeType = "jpg" ,
+                originalFileName = "image_2" ,
+                fileHash = "4270b6d0db6c6992883f595d8b748058" ,
+                fullPath = "/files/qjfGw1735048399699.jpg"
+            )
+        )
+    }
+    Scaffold(modifier = Modifier.fillMaxSize()) {
+        Box() {
+            Image(
+                modifier = Modifier.fillMaxSize(),
+                painter = painterResource(R.drawable.light_background),
+                contentScale = ContentScale.Crop,
+                contentDescription = null
+            )
+            Column(modifier = Modifier.fillMaxWidth()
+                .padding(it) ,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                MessageItemModel(message = message , isLastMessage = true)
+                MessageItemModel(message = message , isLastMessage = false)
+            }
+        }
+
+    }
+
+}
+
+

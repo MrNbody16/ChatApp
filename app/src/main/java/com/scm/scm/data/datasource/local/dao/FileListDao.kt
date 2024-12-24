@@ -29,7 +29,7 @@ interface FileListDao {
     @Query("SELECT * FROM files")
     fun getAllFiles() : Flow<List<FileItemEntity>>
 
-    @Query("SELECT * FROM files WHERE id IN (:ids)")
+    @Query("SELECT * FROM files WHERE fileId IN (:ids)")
     suspend fun getFilesByIds(ids : List<Int>) : List<FileItemEntity>
 
 

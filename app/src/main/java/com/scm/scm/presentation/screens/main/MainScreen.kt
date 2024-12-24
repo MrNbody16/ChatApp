@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.scm.scm.LocalLightMode
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.R
 import com.scm.scm.presentation.theme.Chambray
@@ -42,18 +43,17 @@ import kotlin.random.Random
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
-    lightMode : Boolean, // should be changed later this not advised
     viewModel: MainScreenViewModel,
     updateTitle: (String) -> Unit,
 ) {
     Scaffold(
-        containerColor = if (lightMode) Color.White else IconsColor ,
+        containerColor = if (LocalLightMode.current.value) Color.White else IconsColor,
         modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) },
+        snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState)},
         //topBar
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = if(lightMode) Chambray.lesserAlphaText(0.9f) else MaterialTheme.colorScheme.surface.lesserAlphaText(0.8f)),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = if(LocalLightMode.current.value) Chambray.lesserAlphaText(0.9f) else MaterialTheme.colorScheme.surface.lesserAlphaText(0.8f)),
                 title = {
                     Text(
                         stringResource(R.string.Scm) ,

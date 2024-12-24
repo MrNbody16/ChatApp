@@ -150,7 +150,7 @@ private fun ChatItemModelPrev() {
     }?.let { chat ->
         // Pair the chat with its corresponding last message
         val lastMessage = last.first { it.chatId == chat.chatId }
-        val profileFile = files.first { it.id == chat.imageFileId }
+        val profileFile = files.first { it.fileId == chat.imageFileId }
         val counter =
             messages.filter { it.chatId == chat.chatId && it.state == MessageEntity.State.RECEIVE }
                 .count()
@@ -163,7 +163,7 @@ private fun ChatItemModelPrev() {
         }
     }
     val imageFileName = selectedChatWithLastMessage?.let { chat ->
-        val file = files.find { it.id == chat.chat.imageFileId }
+        val file = files.find { it.fileId == chat.chat.imageFileId }
         file?.fileName
     }
     ChatItemModel(
