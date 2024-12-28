@@ -7,6 +7,7 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
@@ -30,6 +31,7 @@ import com.scm.scm.R
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.DatabaseRepo
 import com.scm.scm.data.repository.RemoteRepo
+import com.scm.scm.presentation.navigation.Navigation
 import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.main.MainScreen
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
@@ -67,8 +69,8 @@ class MainActivity : ComponentActivity() {
 
             db.chatDao().insert(*data.chats.toTypedArray())
             Log.i("Tag", "onCreate: Chats")
-            val x = data.messages.toTypedArray()
-            db.messageDao().insert(*x)
+
+            db.messageDao().insert(*data.messages.toTypedArray())
             Log.i("Tag", "onCreate: Messages")
 
             db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
@@ -76,12 +78,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            /*val mainViewModel by viewModels<MainScreenViewModel> {
-                MainScreenVwFactory(
-                    this,
-                    DatabaseRepo(AppDatabase.getInstance(this.applicationContext)), RemoteRepo()
-                )
-            }*/
+
             StartViews()
         }
     }
@@ -126,6 +123,8 @@ fun StartViews() {
                     ChatsRepo(AppDatabase.getInstance(LocalContext.current.applicationContext))
             ))
             ChatScreen(viewModel = chatsViewModel)*/
+            Navigation()
+
         }
     }
 

@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.ksp)
+    kotlin("plugin.serialization") version "1.8.0"
 }
 
 android {
@@ -95,4 +96,6 @@ dependencies {
     // coil
     implementation(libs.coil3.coil.compose)
 
+    // kotlin serialization
+    implementation(libs.kotlinx.serialization.json.v150)
 }
