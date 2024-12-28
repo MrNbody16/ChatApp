@@ -49,14 +49,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
 import com.scm.scm.dataStore
 import com.scm.scm.presentation.components.ErrorText
+import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.ShipCove
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlphaText
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
@@ -69,9 +77,20 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
     lightModel: Boolean = true,
     verificationState: LogInStates = LogInStates.NONE,
+    navController: NavController,
     onLightModeChanged: (Boolean) -> Unit,
     onLoginConfirmed: (String, String) -> Unit
 ) {
+
+    val scope = LocalLifecycleOwner.current
+    LaunchedEffect(true) {
+        scope.lifecycleScope.launch(Dispatchers.IO) {
+            delay(5000)
+            scope.lifecycleScope.launch(Dispatchers.Main) {
+                navController.navigate(NavigationItem.HOME.route)
+            }
+        }
+    }
     updateIntroductionState(LocalContext.current, true)
     if (!hasIntroductionShown(LocalContext.current)) {
         //show introduction page
@@ -150,6 +169,7 @@ fun LoginScreen(
                 }
             }
             //move to new page.
+            navController.navigate(route = NavigationItem.HOME.route)
         }
 
         else -> {}
@@ -339,5 +359,5 @@ private fun LoginScreenPrev() {
 
     }, onLoginConfirmed = { user, pass ->
 
-    })
+    }, navController = rememberNavController())
 }
