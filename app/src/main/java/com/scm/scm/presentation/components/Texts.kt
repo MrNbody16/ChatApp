@@ -41,29 +41,32 @@ import com.scm.scm.utils.generateRandomString
 import java.util.Date
 
 enum class MessageTextPosition {
-    RIGHT , LEFT
+    RIGHT, LEFT
 }
 
 @Composable
 fun MessageText(
     modifier: Modifier = Modifier,
     message: UiMessageModel,
-    position : MessageTextPosition = MessageTextPosition.RIGHT
+    position: MessageTextPosition = MessageTextPosition.RIGHT
 ) {
-    Box(contentAlignment = Alignment.TopEnd ,
-        modifier = Modifier.fillMaxWidth()) {
+
         Column(
             modifier = Modifier
                 .then(modifier)
                 .clip(
                     if (position == MessageTextPosition.RIGHT)
                         RoundedCornerShape(
-                            topStart = Consts.MessageTopStartRadius, topEnd = Consts.MessageTopEndRadius,
-                            bottomStart = Consts.MessageTopStartRadius)
+                            topStart = Consts.MessageTopStartRadius,
+                            topEnd = Consts.MessageTopEndRadius,
+                            bottomStart = Consts.MessageTopStartRadius
+                        )
                     else
                         RoundedCornerShape(
-                            topStart = Consts.MessageTopStartRadius, topEnd = Consts.MessageTopEndRadius,
-                            bottomEnd = Consts.MessageTopStartRadius)
+                            topStart = Consts.MessageTopStartRadius,
+                            topEnd = Consts.MessageTopEndRadius,
+                            bottomEnd = Consts.MessageTopStartRadius
+                        )
                 )
                 .background(color = if (LocalLightMode.current.value) Color.White else NileBlue)
         )
@@ -83,18 +86,19 @@ fun MessageText(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Box(contentAlignment = Alignment.TopEnd ,
+            Box(
+                contentAlignment = Alignment.TopEnd,
                 modifier = Modifier
                     .align(Alignment.End)
-                    .padding(top = 2.dp , start = 2.dp , bottom = 2.dp , end = 8.dp)) {
-                Text(text = formatDateToTimeWithAMPM(message.message.sendTime),
-                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(0.5f) ,
-                    style = MaterialTheme.typography.bodySmall)
+                    .padding(top = 2.dp, start = 2.dp, bottom = 2.dp, end = 8.dp)
+            ) {
+                Text(
+                    text = formatDateToTimeWithAMPM(message.message.sendTime),
+                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(0.5f),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
-
         }
-    }
-
 }
 
 
@@ -149,8 +153,8 @@ private fun MessageTextPrev() {
             )
             Row(modifier = Modifier.padding(it)) {
                 MessageText(
-                     modifier = Modifier,
-                    message = message ,
+                    modifier = Modifier,
+                    message = message,
                     position = MessageTextPosition.LEFT
                 )
             }

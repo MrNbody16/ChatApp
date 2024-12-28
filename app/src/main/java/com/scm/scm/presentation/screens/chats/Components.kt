@@ -56,12 +56,12 @@ import java.util.Date
 
 @Composable
 fun ChatInputRow(
-    input : TextFieldValue ,
-    onInputChanged : (TextFieldValue) -> Unit ,
-    selectedFilesInfo : List<FileItemEntity>,
-    onSendClick : () -> Unit ,
-    onRecordClick : () -> Unit ,
-    onAttachFileClick : () -> Unit ,
+    input: TextFieldValue,
+    onInputChanged: (TextFieldValue) -> Unit,
+    selectedFilesInfo: List<FileItemEntity>,
+    onSendClick: () -> Unit,
+    onRecordClick: () -> Unit,
+    onAttachFileClick: () -> Unit,
 ) {
     Row(
         verticalAlignment = Alignment.Bottom,
@@ -143,9 +143,9 @@ fun ChatInputRow(
 @Composable
 private fun ChatInputRowPrev() {
     ChatInputRow(
-        input = TextFieldValue() ,
+        input = TextFieldValue(),
         onInputChanged = {},
-        emptyList() ,
+        emptyList(),
         onSendClick = {},
         onRecordClick = {},
         onAttachFileClick = {}
@@ -156,79 +156,79 @@ private fun ChatInputRowPrev() {
 @Composable
 fun MessageItemModel(
     modifier: Modifier = Modifier,
-    message : UiMessageModel ,
-    chatType : ChatEntity.Type = ChatEntity.Type.PEER,
-    isLastMessage : Boolean = false ,
-    position : MessageTextPosition = MessageTextPosition.RIGHT
+    message: UiMessageModel,
+    chatType: ChatEntity.Type = ChatEntity.Type.PEER,
+    showProfile: Boolean = false,
+    position: MessageTextPosition = MessageTextPosition.RIGHT
     // we need to show options when they hold the message box
 ) {
-    /*Row(
-        modifier = Modifier.then(modifier)
-            .fillMaxWidth().padding(end = 8.dp ,
-                start = 48.dp , top = 2.dp ,
-                bottom = 1.dp),
-        horizontalArrangement = Arrangement.End ,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (isLastMessage) {
-            ProfileImage(profiledChat = message.senderInfo!!.profileFile ,
-                name = message.senderInfo!!.user.username)
-        } else {
-            Spacer(Modifier.width(Consts.SmallProfileImageSize))
-        }
-        Spacer(Modifier.width(4.dp))
-        MessageText(message = message)
-    }*/
-
     Row(
-        modifier = Modifier.fillMaxWidth()
-            .padding(),
-        horizontalArrangement = Arrangement.End
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Bottom
     ) {
-        if (isLastMessage && position == MessageTextPosition.RIGHT && chatType != ChatEntity.Type.PEER) {
-                ProfileImage(profiledChat = message.senderInfo!!.profileFile ,
-                    name = message.senderInfo!!.user.username)
+        when (position) {
+            MessageTextPosition.LEFT -> {
+                if (showProfile)
+                    ProfileImage(
+                        profiledChat = message.senderInfo!!.profileFile,
+                        name = message.senderInfo!!.user.username
+                    )
+                Spacer(modifier = Modifier.width(8.dp))
+                MessageText(message = message, position = position)
+            }
+            MessageTextPosition.RIGHT -> {
+                MessageText(message = message, position = position)
+                Spacer(modifier = Modifier.width(8.dp))
+                if (showProfile)
+                    ProfileImage(
+                        profiledChat = message.senderInfo!!.profileFile,
+                        name = message.senderInfo!!.user.username
+                    )
+            }
         }
     }
-
 }
 
 @Preview(showSystemUi = true)
 @Composable
 private fun SendMessageItemModelPrev() {
     val sendTime = 1734723050665L
-    val  message = UiMessageModel(
-        message = MessageEntity(id = 2 ,
-            messageId = generateRandomString(10) ,
-            messageType = MessageEntity.Type.TEXT ,
-            content = generateRandomString(15) ,
-            fileId = emptyArray() ,
-            state = MessageEntity.State.SENT ,
-            mode = 0 ,
-            sendTime = Date(sendTime) ,
-            sendTimeInMillis = sendTime ,
-            chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6" ,
+    val message = UiMessageModel(
+        message = MessageEntity(
+            id = 2,
+            messageId = generateRandomString(10),
+            messageType = MessageEntity.Type.TEXT,
+            content = generateRandomString(15),
+            fileId = emptyArray(),
+            state = MessageEntity.State.SENT,
+            mode = 0,
+            sendTime = Date(sendTime),
+            sendTimeInMillis = sendTime,
+            chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6",
             sender = "3f475866-1654-41ea-ac2a-515a50657b2b"
-        ) ,
+        ),
         null
     ).also {
         it.senderInfo = UiUserModel(
             UserEntity(
-                userId = 0 ,
-                uuid = "3f475866-1654-41ea-ac2a-515a50657b2b" ,
-                name = "Ahmadreza" ,
-                username ="AR" ,
-                publicKey = "" ,
-                scmNumber = generateRandomScm(8) ,
-                profilePicFileId = 2 ,
+                userId = 0,
+                uuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                name = "Ahmadreza",
+                username = "AR",
+                publicKey = "",
+                scmNumber = generateRandomScm(8),
+                profilePicFileId = 2,
                 isContacted = true,
-            ) ,
+            ),
             profileFile = FileItemEntity(
-                fileId = 2 ,
-                fileName = "qjfGw1735048399699" ,
-                mimeType = "jpg" ,
-                originalFileName = "image_2" ,
-                fileHash = "4270b6d0db6c6992883f595d8b748058" ,
+                fileId = 2,
+                fileName = "qjfGw1735048399699",
+                mimeType = "jpg",
+                originalFileName = "image_2",
+                fileHash = "4270b6d0db6c6992883f595d8b748058",
                 fullPath = "/files/qjfGw1735048399699.jpg"
             )
         )
@@ -241,14 +241,40 @@ private fun SendMessageItemModelPrev() {
                 contentScale = ContentScale.Crop,
                 contentDescription = null
             )
-            Column(modifier = Modifier.fillMaxWidth()
-                .padding(it) ,
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                MessageItemModel(message = message , isLastMessage = true)
-                MessageItemModel(message = message , isLastMessage = false)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth().padding(it)
+            ) {
+                MessageItemModel(
+                    message = message,
+                    showProfile = true,
+                    position = MessageTextPosition.RIGHT
+                )
+                MessageItemModel(
+                    message = message,
+                    showProfile = true,
+                    position = MessageTextPosition.LEFT
+                )
+
+                MessageItemModel(
+                    message = message,
+                    showProfile = true,
+                    position = MessageTextPosition.RIGHT
+                )
+
+                MessageItemModel(
+                    message = message,
+                    showProfile = true,
+                    position = MessageTextPosition.RIGHT
+                )
+
+                MessageItemModel(
+                    message = message,
+                    showProfile = true,
+                    position = MessageTextPosition.RIGHT
+                )
             }
         }
-
     }
 
 }
