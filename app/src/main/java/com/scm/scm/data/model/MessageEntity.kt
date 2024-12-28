@@ -18,7 +18,7 @@ import java.util.Date
     ]
 )
 class MessageEntity(
-    @PrimaryKey(autoGenerate = true) @ColumnInfo(index = true) val id : Int,
+    @PrimaryKey(autoGenerate = true) var id : Int = 0,
     var messageId : String = "",
     val messageType : Type = Type.TEXT,
     var content : String,
@@ -27,7 +27,7 @@ class MessageEntity(
     var mode : Int = 0, // we have to decide the value we have encrypted and plain mode
     val sendTime : Date,
     val sendTimeInMillis : Long,
-    @ColumnInfo(index = true)val chatId : String ,
+    @ColumnInfo(index = true) val chatId : String ,
     val sender : String
     ) {
    enum class Type(val value : Int) {

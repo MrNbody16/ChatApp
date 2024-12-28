@@ -67,8 +67,8 @@ class MainActivity : ComponentActivity() {
 
             db.chatDao().insert(*data.chats.toTypedArray())
             Log.i("Tag", "onCreate: Chats")
-
-            db.messageDao().insert(*data.messages.toTypedArray())
+            val x = data.messages.toTypedArray()
+            db.messageDao().insert(*x)
             Log.i("Tag", "onCreate: Messages")
 
             db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
@@ -120,12 +120,12 @@ fun StartViews() {
             )*/
 
 //            MainScreen(viewModel = mainViewModel) { }
-            val chatsViewModel = viewModel<ChatsViewModel>(
+            /*val chatsViewModel = viewModel<ChatsViewModel>(
                 factory = ChatsViewModelFactory("d788a2ce-c021-4cf0-81ea-da37136dc838" ,
                     LocalContext.current ,
                     ChatsRepo(AppDatabase.getInstance(LocalContext.current.applicationContext))
             ))
-            ChatScreen(viewModel = chatsViewModel)
+            ChatScreen(viewModel = chatsViewModel)*/
         }
     }
 

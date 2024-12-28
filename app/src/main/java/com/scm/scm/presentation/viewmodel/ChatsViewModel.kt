@@ -48,7 +48,6 @@ class ChatsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             launch {
                 chatsRepo.getChat(chatId).collect{
-//                    _chat.value = if (it.isNullOrEmpty()) ChatEntity() else it[0]
                     _chat.value = it
                     _chat.value?.let {
                         chatsRepo.getParticipantsInfo(_chat.value.chat.participantUUIDs).collect {

@@ -58,7 +58,7 @@ object data {
 
     val mainUser: UserEntity by lazy {
         UserEntity(
-            uuid = UUID.randomUUID().toString(),
+            uuid = "dfeba835-8d62-40b3-b142-dedad5e3c925",
             name = "Ahmad",
             username = "SomeBody",
             publicKey = "",
@@ -200,8 +200,7 @@ object data {
                     (chat.participantUUIDs + mainUserUuid).random() // GP chat can include any participant or the main user
                 }
                 val sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000))
-                MessageEntity(
-                    id = messageIndex + 1,
+               MessageEntity(
                     messageId = UUID.randomUUID().toString(),
                     messageType = MessageEntity.Type.values().random(),
                     content = generateRandomString(Random.nextInt(10, 50)),

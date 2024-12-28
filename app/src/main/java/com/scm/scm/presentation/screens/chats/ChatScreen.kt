@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -44,12 +45,14 @@ import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.repository.ChatsRepo
+import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlphaText
 import com.scm.scm.utils.generateRandomString
@@ -62,15 +65,11 @@ fun ChatScreen(
     viewModel: ChatsViewModel
 ) {
     val profiledChat by viewModel.chat.collectAsState()
+    val uiMessages by viewModel.uiMessageItems.collectAsState()
     profiledChat.chat.let { chat ->
-
-
         var input by remember { mutableStateOf(TextFieldValue("")) }
-
-
         Scaffold(
             containerColor = if (LocalLightMode.current.value) Color.White else IconsColor,
-//            modifier = modifier.windowInsetsPadding(WindowInsets.systemBars),
             modifier = modifier.navigationBarsPadding(),
             snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
             topBar = {
@@ -168,9 +167,18 @@ fun ChatScreen(
                 )
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-//                    contentPadding = paddingValues,
+                    contentPadding = paddingValues,
                 ) {
-
+                    itemsIndexed(uiMessages) { index, message ->
+                        MessageItemModel(
+                            message = message, chatType = chat.type,
+                            showProfile = true,
+                            position =
+                            if (message.senderInfo!!.user.uuid == data.mainUser.uuid)
+                                MessageTextPosition.RIGHT
+                            else MessageTextPosition.LEFT,
+                        )
+                    }
                 }
             }
 

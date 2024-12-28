@@ -163,7 +163,7 @@ fun MessageItemModel(
     // we need to show options when they hold the message box
 ) {
     Row(
-        modifier = Modifier
+        modifier = Modifier.then(modifier)
             .fillMaxWidth()
             .padding(8.dp),
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,

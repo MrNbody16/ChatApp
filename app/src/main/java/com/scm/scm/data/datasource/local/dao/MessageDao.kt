@@ -18,7 +18,7 @@ interface MessageDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(message : MessageEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.NONE)
     suspend fun insert(vararg messages : MessageEntity)
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
