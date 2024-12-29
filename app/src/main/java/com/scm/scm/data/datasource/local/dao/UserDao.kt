@@ -40,6 +40,14 @@ interface UserDao {
         SELECT u.* , f.* 
         FROM users as u 
         LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
+        WHERE u.uuid IN (:uuid)
+    """)
+    suspend fun getUserByIdUiUser(uuid : String) : UiUserModel
+
+    @Query("""
+        SELECT u.* , f.* 
+        FROM users as u 
+        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
         WHERE u.uuid IN (:userIds)
     """)
     fun getUsersWithProfileIds(userIds : List<String>) : Flow<List<UiUserModel>>

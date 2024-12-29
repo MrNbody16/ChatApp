@@ -2,6 +2,7 @@ package com.scm.scm.presentation.screens.main
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import com.scm.scm.utils.generateRandomString
 fun ChatItemModel(
     modifier: Modifier = Modifier,
     uiChatModel: UiChatModel,
+    onItemClicked : (String) -> Unit,
 ) {
     val imageSrc = when (uiChatModel.chatProfile) {
         null -> {
@@ -62,9 +64,11 @@ fun ChatItemModel(
         }
     }
     Row(
-        modifier = Modifier
+        modifier = Modifier.then(modifier)
             .padding(8.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth().clickable{
+                onItemClicked(uiChatModel.chat.chatId)
+            },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -168,5 +172,7 @@ private fun ChatItemModelPrev() {
     }
     ChatItemModel(
         uiChatModel = selectedChatWithLastMessage!!,
-    )
+    ) {
+
+    }
 }

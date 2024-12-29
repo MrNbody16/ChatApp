@@ -63,7 +63,7 @@ object data {
             username = "SomeBody",
             publicKey = "",
             scmNumber = "11111111",
-            profilePicFileId = -1,
+            profilePicFileId = 1,
             isContacted = true
         )
     }

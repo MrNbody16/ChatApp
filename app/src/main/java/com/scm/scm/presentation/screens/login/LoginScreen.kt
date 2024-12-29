@@ -54,6 +54,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.scm.scm.LocalNavController
 import com.scm.scm.dataStore
 import com.scm.scm.presentation.components.ErrorText
 import com.scm.scm.presentation.navigation.NavigationItem
@@ -77,11 +78,10 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
     lightModel: Boolean = true,
     verificationState: LogInStates = LogInStates.NONE,
-    navController: NavController,
     onLightModeChanged: (Boolean) -> Unit,
     onLoginConfirmed: (String, String) -> Unit
 ) {
-
+    val navController = LocalNavController.current
     val scope = LocalLifecycleOwner.current
     LaunchedEffect(true) {
         scope.lifecycleScope.launch(Dispatchers.IO) {
@@ -132,7 +132,8 @@ fun LoginScreen(
         }
     )
 
-    val currentPainter = painterResource(if (lightModel) R.drawable.ic_mode_night else R.drawable.ic_mode_light)
+    val currentPainter =
+        painterResource(if (lightModel) R.drawable.ic_mode_night else R.drawable.ic_mode_light)
 
 
     when (verificationState) {
@@ -190,7 +191,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.End
             ) {
                 IconButton(
-                    modifier = Modifier.graphicsLayer(rotationZ = rotation) ,
+                    modifier = Modifier.graphicsLayer(rotationZ = rotation),
                     enabled = enabledStateOf && !isRotating,
                     onClick = {
 //                        onLightModeChanged(!lightModel)
@@ -334,8 +335,6 @@ fun LoginScreen(
         }
 
     }
-
-
 }
 
 
@@ -359,5 +358,5 @@ private fun LoginScreenPrev() {
 
     }, onLoginConfirmed = { user, pass ->
 
-    }, navController = rememberNavController())
+    })
 }

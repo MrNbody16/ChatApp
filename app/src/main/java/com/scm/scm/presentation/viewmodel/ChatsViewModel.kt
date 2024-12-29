@@ -11,6 +11,7 @@ import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfiledChatModel
 import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.UiUserModel
+import com.scm.scm.utils.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,46 +21,69 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class ChatsViewModel(
-    private val context : Context ,
-    private val chatId : String ,
-    private val chatsRepo : ChatsRepo
+    private val context: Context,
+    private val chatId: String,
+    private val chatsRepo: ChatsRepo
 ) : ViewModel() {
 
     private val _messages = MutableStateFlow(emptyList<UiMessageModel>())
-    val messages : StateFlow<List<UiMessageModel>>  get() = _messages
+    val messages: StateFlow<List<UiMessageModel>> get() = _messages
 
     private val _chat = MutableStateFlow(ProfiledChatModel())
-    val chat : StateFlow<ProfiledChatModel> get() = _chat
+    val chat: StateFlow<ProfiledChatModel> get() = _chat
 
     private val _participants = MutableStateFlow(emptyList<UiUserModel>())
-    val participans : StateFlow<List<UiUserModel>> get() = _participants
-    val uiMessageItems : StateFlow<List<UiMessageModel>> = combine(
-        _messages ,
+    val participans: StateFlow<List<UiUserModel>> get() = _participants
+    val uiMessageItems: StateFlow<List<UiMessageModel>> = combine(
+        _messages,
         _participants
-    ) {messages , users ->
+    ) { messages, users ->
         val usersMap = users.associateBy { it.user.uuid }
-        messages.sortedByDescending { it.message.sendTimeInMillis }.map { messageModel ->
-            val matchingMessageSender = usersMap[messageModel.message.sender]
+        val temp = messages.sortedByDescending { it.message.sendTimeInMillis }.map { messageModel ->
+            var matchingMessageSender = usersMap[messageModel.message.sender]
+            if (matchingMessageSender == null) {
+                val result = chatsRepo.getUserInfo(messageModel.message.sender)
+                matchingMessageSender = result
+            }
+            Logger.i("uiMessageItems", "message.Sender ${messageModel.message.sender}")
+            Logger.i("uiMessageItems", "matchingMessageSender ${matchingMessageSender}")
+            if (matchingMessageSender == null) {
+                Logger.i(
+                    "uiMessageItems",
+                    "matchingSender data is null still for user ${messageModel.message.sender}"
+                )
+            }
             messageModel.copy().apply { senderInfo = matchingMessageSender }
+        }.toMutableList()
+        // experimental
+        val nulls = mutableListOf<UiMessageModel>()
+        temp.forEach {
+            if(it.senderInfo == null)
+                nulls.add(it)
         }
-    }.stateIn(viewModelScope , SharingStarted.Lazily , emptyList())
+        temp.removeAll(nulls)
+        temp
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     init {
+
+        Logger.i("uiMessageItems", chatId)
         viewModelScope.launch(Dispatchers.IO) {
-            launch {
-                chatsRepo.getChat(chatId).collect{
-                    _chat.value = it
-                    _chat.value?.let {
-                        chatsRepo.getParticipantsInfo(_chat.value.chat.participantUUIDs).collect {
-                            _participants.value = it
-                        }
+            chatsRepo.getChat(chatId).collect {
+                _chat.value = it
+                _chat.value.let {
+                    chatsRepo.getParticipantsInfo(_chat.value.chat.participantUUIDs).collect {
+                        _participants.value = it
+                        Logger.i("participants" , "${_participants.value}")
+                        Logger.i("participants" , "${_participants.value.size}")
+
                     }
                 }
             }
-            launch {
-                chatsRepo.getChatMessages(chatId).collect{
-                    _messages.value = it
-                }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            chatsRepo.getChatMessages(chatId).collect {
+                _messages.value = it
             }
         }
     }

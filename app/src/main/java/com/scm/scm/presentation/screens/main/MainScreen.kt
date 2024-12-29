@@ -25,8 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
+import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.R
+import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Logger
@@ -46,6 +48,7 @@ fun MainScreen(
     viewModel: MainScreenViewModel,
     updateTitle: (String) -> Unit,
 ) {
+    val navController = LocalNavController.current
     Scaffold(
         containerColor = if (LocalLightMode.current.value) Color.White else IconsColor,
         modifier = Modifier.fillMaxSize(),
@@ -84,7 +87,9 @@ fun MainScreen(
         val items by viewModel.uiChatList.collectAsState()
         LazyColumn(modifier = modifier.padding(paddingValues)) {
             itemsIndexed(items) { index, model ->
-                ChatItemModel(uiChatModel = model)
+                ChatItemModel(uiChatModel = model){ chatId ->
+                    navController.navigate(route = NavigationItem.CHAT.route + "/$chatId" )
+                }
             }
         }
     }

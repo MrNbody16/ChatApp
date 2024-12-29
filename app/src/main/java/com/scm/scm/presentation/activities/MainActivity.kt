@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
                     Log.i("Tag", "onCreate: File good hash")
             }
             db.userDao().insert(*data.users.toTypedArray())
+            db.userDao().insert(data.mainUser)
             Log.i("Tag", "onCreate: Users")
 
             db.chatDao().insert(*data.chats.toTypedArray())
@@ -124,7 +125,6 @@ fun StartViews() {
             ))
             ChatScreen(viewModel = chatsViewModel)*/
             Navigation()
-
         }
     }
 
