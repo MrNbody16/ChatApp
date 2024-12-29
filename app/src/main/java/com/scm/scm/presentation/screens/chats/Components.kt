@@ -2,7 +2,6 @@ package com.scm.scm.presentation.screens.chats
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +16,20 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.KeyboardVoice
 import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +57,7 @@ import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
 import java.util.Date
@@ -76,7 +85,7 @@ fun ChatInputRow(
             contentDescription = stringResource(R.string.icEmoji),
             modifier = Modifier
                 .clip(CircleShape)
-                .clickable {
+                .safeClickable {
 
                 }
                 .size(Consts.IconSize)
@@ -96,7 +105,7 @@ fun ChatInputRow(
                 modifier = Modifier
                     .clip(CircleShape)
                     .size(Consts.IconSize)
-                    .clickable {
+                    .safeClickable {
                         onSendClick()
                     }
                     .clip(CircleShape),
@@ -112,7 +121,7 @@ fun ChatInputRow(
                         .size(Consts.IconSize)
                         .rotate(37f)
                         .clip(CircleShape)
-                        .clickable {
+                        .safeClickable {
                             onAttachFileClick()
                         },
                     tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
@@ -127,7 +136,7 @@ fun ChatInputRow(
                     modifier = Modifier
                         .size(Consts.IconSize)
                         .clip(CircleShape)
-                        .clickable {
+                        .safeClickable {
                             onRecordClick()
                         },
                     tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
@@ -159,16 +168,17 @@ fun MessageItemModel(
     message: UiMessageModel,
     chatType: ChatEntity.Type = ChatEntity.Type.PEER,
     showProfile: Boolean = false,
-    position: MessageTextPosition = MessageTextPosition.RIGHT
+    position: MessageTextPosition = MessageTextPosition.RIGHT,
     // we need to show options when they hold the message box
 ) {
     Row(
-        modifier = Modifier.then(modifier)
+        modifier = Modifier
+            .then(modifier)
             .fillMaxWidth()
             .padding(8.dp),
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
-    ) {
+    ){
         when (position) {
             MessageTextPosition.LEFT -> {
                 if (showProfile)
@@ -243,7 +253,8 @@ private fun SendMessageItemModelPrev() {
             )
             Column(
                 modifier = Modifier
-                    .fillMaxWidth().padding(it)
+                    .fillMaxWidth()
+                    .padding(it)
             ) {
                 MessageItemModel(
                     message = message,
@@ -277,6 +288,29 @@ private fun SendMessageItemModelPrev() {
         }
     }
 
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun Some() {
+    Column(modifier = Modifier.fillMaxWidth()) {
+
+        Icon(imageVector = Icons.Default.AccessTime, contentDescription = "Sending")
+        Icon(imageVector = Icons.Rounded.Check, contentDescription = "Sending")
+        Icon(painter = painterResource(R.drawable.double_check), contentDescription = "Sending")
+        Icon(imageVector = Icons.Default.CheckCircle, contentDescription = "Sent")
+        Icon(imageVector = Icons.Default.Visibility, contentDescription = "Seen")
+        Icon(imageVector = Icons.Default.VisibilityOff, contentDescription = "Not Seen")
+
+        val messageState = MessageEntity.State.SENDING // Example state
+        when (messageState) {
+            MessageEntity.State.SENDING -> Icon(imageVector = Icons.Default.AccessTime, contentDescription = "Sending")
+            MessageEntity.State.SENT -> Icon(imageVector = Icons.Default.Check, contentDescription = "Sent")
+            MessageEntity.State.SEEN -> Icon(imageVector = Icons.Default.Visibility, contentDescription = "Seen")
+            else ->     {}
+        }
+
+    }
 }
 
 

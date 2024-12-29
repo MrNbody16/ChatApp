@@ -1,8 +1,6 @@
 package com.scm.scm.presentation.screens.main
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,17 +21,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import coil.compose.AsyncImagePainter
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.utils.data
 import com.scm.scm.R
@@ -44,6 +38,7 @@ import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.chatDateFormatter
 import com.scm.scm.utils.ext.formatNewMessages
 import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
 
@@ -63,79 +58,82 @@ fun ChatItemModel(
             "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${uiChatModel.chatProfile!!.fileName}.${uiChatModel.chatProfile!!.mimeType}"
         }
     }
-    Row(
-        modifier = Modifier.then(modifier)
-            .padding(8.dp)
-            .fillMaxWidth().clickable{
-                onItemClicked(uiChatModel.chat.chatId)
-            },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Box(
-            modifier = Modifier.wrapContentSize(),
-            contentAlignment = Alignment.Center
+    Row(modifier = Modifier.safeClickable(){
+        onItemClicked(uiChatModel.chat.chatId)
+    }) {
+        Row(
+            modifier = Modifier.then(modifier)
+                .padding(8.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            AsyncImage(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape),
-                model = imageSrc,
-                contentDescription = stringResource(R.string.chatProfileImage) ,
-                contentScale = ContentScale.FillBounds
-            )
-            if (uiChatModel.chat.imageFileId == null) {
-                Text(uiChatModel.chat.chatName.slice(0..1).uppercase())
-            }
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(modifier = Modifier.weight(2f)) {
-            Text(
-                uiChatModel.chat.chatName, style = MaterialTheme.typography.titleMedium,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                uiChatModel.lastMessage.content + generateRandomString(4534),
-                color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(),
-                style = MaterialTheme.typography.bodySmall,
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1
-            )
-        }
-        Column(
-            modifier = Modifier.weight(0.5f),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = chatDateFormatter(uiChatModel.lastMessage.sendTime),
-                color = MaterialTheme.colorScheme.onSurface.lesserAlphaText() ,
-                style = MaterialTheme.typography.bodySmall
-            )
-            Spacer(Modifier.height(4.dp))
-            if (uiChatModel.newMessageCount.messageCount > 0)
-            Row(
-                modifier = Modifier
-                    .background(IconsColor, shape = RoundedCornerShape(32.dp))
-                    .wrapContentHeight()
-                    .fillMaxWidth(0.7f),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+            Box(
+                modifier = Modifier.wrapContentSize(),
+                contentAlignment = Alignment.Center
             ) {
+                AsyncImage(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(CircleShape),
+                    model = imageSrc,
+                    contentDescription = stringResource(R.string.chatProfileImage) ,
+                    contentScale = ContentScale.FillBounds
+                )
+                if (uiChatModel.chat.imageFileId == null) {
+                    Text(uiChatModel.chat.chatName.slice(0..1).uppercase())
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(2f)) {
                 Text(
-                    formatNewMessages(uiChatModel.newMessageCount.messageCount),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyMedium ,
-                    maxLines = 1 ,
-                    overflow = TextOverflow.Ellipsis ,
-                    modifier = Modifier.padding(4.dp),
+                    uiChatModel.chat.chatName, style = MaterialTheme.typography.titleMedium,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    uiChatModel.lastMessage.content + generateRandomString(4534),
+                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(),
+                    style = MaterialTheme.typography.bodySmall,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
                 )
             }
-        }
+            Column(
+                modifier = Modifier.weight(0.5f),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = chatDateFormatter(uiChatModel.lastMessage.sendTime),
+                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText() ,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(Modifier.height(4.dp))
+                if (uiChatModel.newMessageCount.messageCount > 0)
+                    Row(
+                        modifier = Modifier
+                            .background(IconsColor, shape = RoundedCornerShape(32.dp))
+                            .wrapContentHeight()
+                            .fillMaxWidth(0.7f),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            formatNewMessages(uiChatModel.newMessageCount.messageCount),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyMedium ,
+                            maxLines = 1 ,
+                            overflow = TextOverflow.Ellipsis ,
+                            modifier = Modifier.padding(4.dp),
+                        )
+                    }
+            }
 
+        }
     }
+
 }
 
 

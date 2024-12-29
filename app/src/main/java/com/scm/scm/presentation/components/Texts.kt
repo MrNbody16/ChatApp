@@ -12,8 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -24,8 +29,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
@@ -50,53 +57,59 @@ fun MessageText(
     message: UiMessageModel,
     position: MessageTextPosition = MessageTextPosition.RIGHT
 ) {
-
-        Column(
-            modifier = Modifier
-                .then(modifier)
-                .clip(
-                    if (position == MessageTextPosition.RIGHT)
-                        RoundedCornerShape(
-                            topStart = Consts.MessageTopStartRadius,
-                            topEnd = Consts.MessageTopEndRadius,
-                            bottomStart = Consts.MessageTopStartRadius
-                        )
-                    else
-                        RoundedCornerShape(
-                            topStart = Consts.MessageTopStartRadius,
-                            topEnd = Consts.MessageTopEndRadius,
-                            bottomEnd = Consts.MessageTopStartRadius
-                        )
-                )
-                .background(color = if (LocalLightMode.current.value) Color.White else NileBlue)
-        )
-        {
-            Text(
-                modifier = Modifier.padding(
-                    top = 8.dp,
-                    start = 8.dp, end = 8.dp
-                ),
-                text = message.senderInfo!!.user.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                modifier = Modifier.padding(horizontal = 8.dp),
-                text = message.message.content,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Box(
-                contentAlignment = Alignment.TopEnd,
+        Box( modifier = Modifier.widthIn(max = Consts.messageBlobMaxWidth) ) {
+            Column(
                 modifier = Modifier
-                    .align(Alignment.End)
-                    .padding(top = 2.dp, start = 2.dp, bottom = 2.dp, end = 8.dp)
-            ) {
+                    .then(modifier)
+                    .padding(8.dp)
+                    .clip(
+                        if (position == MessageTextPosition.RIGHT)
+                            RoundedCornerShape(
+                                topStart = Consts.MessageTopStartRadius,
+                                topEnd = Consts.MessageTopEndRadius,
+                                bottomStart = Consts.MessageTopStartRadius
+                            )
+                        else
+                            RoundedCornerShape(
+                                topStart = Consts.MessageTopStartRadius,
+                                topEnd = Consts.MessageTopEndRadius,
+                                bottomEnd = Consts.MessageTopStartRadius
+                            )
+                    )
+                    .background(color = if (LocalLightMode.current.value) Color.White else NileBlue)
+            )
+            {
                 Text(
-                    text = formatDateToTimeWithAMPM(message.message.sendTime),
-                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(0.5f),
-                    style = MaterialTheme.typography.bodySmall
+                    modifier = Modifier.padding(
+                        top = 8.dp,
+                        start = 8.dp, end = 8.dp
+                    ),
+                    text = message.senderInfo!!.user.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
                 )
+                Text(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    text = message.message.content,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Row (
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .padding(top = 2.dp, start = 2.dp, bottom = 2.dp, end = 8.dp)
+                ) {
+                    Text(
+                        text = formatDateToTimeWithAMPM(message.message.sendTime),
+                        color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(0.5f),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(Modifier.width(2.dp))
+                    MessageStateImage(message.message)
+                }
             }
         }
 }

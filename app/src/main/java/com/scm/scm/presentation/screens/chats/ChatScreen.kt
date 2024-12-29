@@ -1,7 +1,6 @@
 package com.scm.scm.presentation.screens.chats
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -41,9 +41,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.scm.scm.LocalLightMode
+import com.scm.scm.LocalNavController
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
@@ -56,7 +58,9 @@ import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomString
+import kotlinx.coroutines.delay
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,7 +71,10 @@ fun ChatScreen(
 ) {
     val profiledChat by viewModel.chat.collectAsState()
     val uiMessages by viewModel.uiMessageItems.collectAsState()
-    Logger.i("chats" , "$uiMessages")
+//    val uiMessages by remember { mutableStateOf(_uiMessages) }
+    val navigation = LocalNavController.current
+    val listState = rememberLazyListState()
+    Logger.i("chats", "$uiMessages")
     profiledChat.chat.let { chat ->
         var input by remember { mutableStateOf(TextFieldValue("")) }
         Scaffold(
@@ -91,7 +98,8 @@ fun ChatScreen(
                                     modifier = Modifier
                                         .size(Consts.IconSize)
                                         .clip(CircleShape)
-                                        .clickable {
+                                        .safeClickable {
+                                            navigation.popBackStack()
                                         }
                                 )
                             }
@@ -168,8 +176,7 @@ fun ChatScreen(
                     painter = painterResource(if (LocalLightMode.current.value) R.drawable.light_background else R.drawable.background_dark)
                 )
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = paddingValues,
+                    state = listState
                 ) {
                     itemsIndexed(uiMessages) { index, message ->
                         MessageItemModel(
@@ -180,6 +187,24 @@ fun ChatScreen(
                                 MessageTextPosition.RIGHT
                             else MessageTextPosition.LEFT,
                         )
+                        LaunchedEffect(message.message.messageId) {
+                            val visibleItems = listState.layoutInfo.visibleItemsInfo
+                            if (visibleItems.any { it.index == uiMessages.indexOf(message) }) {
+                                Logger.i(
+                                    "chatLazy - LaunchEffect",
+                                    "index of ${uiMessages.indexOf(message)} lazy index "
+                                )
+                                delay(1000L)
+                                if (message.message.state == MessageEntity.State.RECEIVE) {
+                                    Logger.i(
+                                        "chatLazy - LaunchEffect",
+                                        "changed state of ${message.message.content}"
+                                    )
+                                    message.message.state = MessageEntity.State.SEEN
+                                    viewModel.updateMessage(message.message)
+                                }
+                            }
+                        }
                     }
                 }
             }

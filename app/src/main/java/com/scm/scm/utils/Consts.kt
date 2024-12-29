@@ -12,5 +12,6 @@ object Consts {
     val MessageTopStartRadius = 18.dp
     val MessageTopEndRadius = 22.dp
 //    val MessageBottomEndRadius
+    val messageBlobMaxWidth = 330.dp
 
 }

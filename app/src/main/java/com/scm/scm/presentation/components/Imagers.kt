@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -11,18 +15,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.scm.scm.R
 import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.generateColoredBitmap
 
 @Composable
-fun ProfileImage(modifier: Modifier = Modifier,
-                 profiledChat : FileItemEntity? = null,
-                 name : String) {
+fun ProfileImage(
+    modifier: Modifier = Modifier,
+    profiledChat: FileItemEntity? = null,
+    name: String
+) {
     val imageSrc = when (profiledChat) {
         null -> {
             val bitmap = generateColoredBitmap(width = 240, height = 240)
@@ -34,11 +44,14 @@ fun ProfileImage(modifier: Modifier = Modifier,
         }
     }
     Box(
-        modifier = Modifier.then(modifier).wrapContentSize(),
+        modifier = Modifier
+            .then(modifier)
+            .wrapContentSize(),
         contentAlignment = Alignment.Center
     ) {
         AsyncImage(
-            modifier = Modifier.then(modifier)
+            modifier = Modifier
+                .then(modifier)
                 .size(Consts.SmallProfileImageSize)
                 .clip(CircleShape),
             model = imageSrc,
@@ -51,5 +64,30 @@ fun ProfileImage(modifier: Modifier = Modifier,
                     .uppercase() else "CH"
             )
         }
+    }
+}
+
+
+@Composable
+fun MessageStateImage(message: MessageEntity) {
+    when (message.state) {
+        MessageEntity.State.SENDING, MessageEntity.State.SENT, MessageEntity.State.RECEIVE ->
+            Icon(
+                modifier = Modifier.size(18.dp),
+                tint = IconsColor,
+                imageVector = if (message.state == MessageEntity.State.SENDING) Icons.Rounded.AccessTime else Icons.Rounded.Check,
+                contentDescription = if (message.state == MessageEntity.State.SENDING) "Sending" else if (message.state == MessageEntity.State.SENT) "Sent" else "Received"
+            )
+
+        MessageEntity.State.SEEN, MessageEntity.State.EDITED ->
+            Icon(
+                painter = painterResource(R.drawable.double_check),
+                when (message.state) {
+                    MessageEntity.State.SEEN -> "Seen"
+                    MessageEntity.State.EDITED -> "Edited"
+                    else -> null
+                },
+                tint = IconsColor
+            )
     }
 }

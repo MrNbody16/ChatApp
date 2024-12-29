@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        /*lifecycleScope.launch(Dispatchers.IO) {
             val db = AppDatabase.getInstance(this@MainActivity.applicationContext)
             Log.i("Tag", "onCreate: Starting")
             val files = data.fileItem
@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
 
             db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
             Log.i("Tag", "onCreate: LastMessages")
-        }
+        }*/
         enableEdgeToEdge()
         setContent {
 

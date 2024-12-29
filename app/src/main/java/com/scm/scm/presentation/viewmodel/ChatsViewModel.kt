@@ -16,8 +16,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class ChatsViewModel(
@@ -53,6 +56,7 @@ class ChatsViewModel(
                     "matchingSender data is null still for user ${messageModel.message.sender}"
                 )
             }
+            // test - dev
             messageModel.copy().apply { senderInfo = matchingMessageSender }
         }.toMutableList()
         // experimental
@@ -87,4 +91,11 @@ class ChatsViewModel(
             }
         }
     }
+
+
+    fun updateMessage(message : MessageEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            chatsRepo.updateMessage(message)
+            }
+        }
 }
