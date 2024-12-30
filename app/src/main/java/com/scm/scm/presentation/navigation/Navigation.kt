@@ -62,9 +62,10 @@ sealed class NavigationItem(val route: String) {
 
 @Composable
 fun Navigation() {
+    // login state must be more agile
     val navController = rememberNavController()
     CompositionLocalProvider(LocalNavController provides navController) {
-        NavHost(navController = navController, startDestination = NavigationItem.LOGIN.route) {
+        NavHost(navController = navController, startDestination = if(true) NavigationItem.HOME.route else NavigationItem.LOGIN.route) {
             composable(route = NavigationItem.LOGIN.route) {
                 LoginScreen(onLoginConfirmed = { user, pass -> LogInStates.APPROVED },
                     onLightModeChanged = { boolean -> },)
@@ -94,39 +95,3 @@ fun Navigation() {
     }
 }
 
-
-// LOGIN - SCREEN
-/*LoginScreen(
-    verificationState = loginVerificationState,
-    modifier = Modifier
-        .fillMaxSize()
-        .padding(paddingValues),
-    onLightModeChanged = {
-        lightMode = it
-    }, lightModel = lightMode
-) { user, pass ->
-    lifecycleScope.launch(Dispatchers.IO) {
-        delay(3000)
-        if (Random.nextBoolean()) {
-            Logger.i("loginState" , "ture")
-            loginVerificationState = LogInStates.APPROVED
-        } else {
-            Logger.i("loginState" , "false")
-            loginVerificationState = LogInStates.WRONG_CREDENTIALS
-        }
-    }
-}*/
-
-@Composable
-fun AppNavHost(
-    navController: NavController,
-    startDestination: NavigationItem = NavigationItem.LOGIN,
-) {
-    /* NavHost(
-
-         navController = navController,
-         startDestination = startDestination.route
-     ) {
-
-     }*/
-}

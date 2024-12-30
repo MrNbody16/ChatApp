@@ -85,9 +85,11 @@ fun LoginScreen(
     val scope = LocalLifecycleOwner.current
     LaunchedEffect(true) {
         scope.lifecycleScope.launch(Dispatchers.IO) {
-            delay(5000)
+//            delay(5000)
             scope.lifecycleScope.launch(Dispatchers.Main) {
-                navController.navigate(NavigationItem.HOME.route)
+                navController.navigate(NavigationItem.HOME.route){
+                    popUpTo(NavigationItem.LOGIN.route) { inclusive = true }
+                }
             }
         }
     }

@@ -74,6 +74,11 @@ fun ChatScreen(
 //    val uiMessages by remember { mutableStateOf(_uiMessages) }
     val navigation = LocalNavController.current
     val listState = rememberLazyListState()
+    val visibleIndices = remember {
+        derivedStateOf {
+            listState.layoutInfo.visibleItemsInfo.map { it.index }.toSet()
+        }
+    }
     Logger.i("chats", "$uiMessages")
     profiledChat.chat.let { chat ->
         var input by remember { mutableStateOf(TextFieldValue("")) }
@@ -187,21 +192,23 @@ fun ChatScreen(
                                 MessageTextPosition.RIGHT
                             else MessageTextPosition.LEFT,
                         )
-                        LaunchedEffect(message.message.messageId) {
-                            val visibleItems = listState.layoutInfo.visibleItemsInfo
-                            if (visibleItems.any { it.index == uiMessages.indexOf(message) }) {
-                                Logger.i(
-                                    "chatLazy - LaunchEffect",
-                                    "index of ${uiMessages.indexOf(message)} lazy index "
-                                )
-                                delay(1000L)
-                                if (message.message.state == MessageEntity.State.RECEIVE) {
+                        if (visibleIndices.value.contains(uiMessages.indexOf(message)) && message.message.sender != data.mainUser.uuid) {
+                            LaunchedEffect(message.message.messageId) {
+                                val visibleItems = listState.layoutInfo.visibleItemsInfo
+                                if (visibleItems.any { it.index == uiMessages.indexOf(message) }) {
                                     Logger.i(
                                         "chatLazy - LaunchEffect",
-                                        "changed state of ${message.message.content}"
+                                        "index of ${uiMessages.indexOf(message)} lazy index "
                                     )
-                                    message.message.state = MessageEntity.State.SEEN
-                                    viewModel.updateMessage(message.message)
+                                    delay(100L)
+                                    if (message.message.state == MessageEntity.State.RECEIVE) {
+                                        Logger.i(
+                                            "chatLazy - LaunchEffect",
+                                            "changed state of ${message.message.content}"
+                                        )
+                                        message.message.state = MessageEntity.State.SEEN
+                                        viewModel.updateMessage(message.message)
+                                    }
                                 }
                             }
                         }

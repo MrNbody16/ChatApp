@@ -70,8 +70,7 @@ class ChatsViewModel(
     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     init {
-
-        Logger.i("uiMessageItems", chatId)
+        Logger.i("uiMessageItems - ChatId", chatId)
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.getChat(chatId).collect {
                 _chat.value = it
@@ -80,7 +79,6 @@ class ChatsViewModel(
                         _participants.value = it
                         Logger.i("participants" , "${_participants.value}")
                         Logger.i("participants" , "${_participants.value.size}")
-
                     }
                 }
             }
@@ -91,6 +89,7 @@ class ChatsViewModel(
             }
         }
     }
+
 
 
     fun updateMessage(message : MessageEntity) {

@@ -57,7 +57,7 @@ fun MessageText(
     message: UiMessageModel,
     position: MessageTextPosition = MessageTextPosition.RIGHT
 ) {
-        Box( modifier = Modifier.widthIn(max = Consts.messageBlobMaxWidth) ) {
+        Box( modifier = Modifier.widthIn(max = Consts.messageBlobMaxWidth)) {
             Column(
                 modifier = Modifier
                     .then(modifier)
