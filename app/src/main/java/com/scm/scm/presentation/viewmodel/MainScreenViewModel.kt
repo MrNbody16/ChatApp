@@ -126,14 +126,4 @@ class MainScreenViewModel(
 
 
     }
-
-    fun x(listener: (Boolean) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            while (true) {
-                delay(2000)
-                listener.invoke(Random.nextBoolean())
-            }
-        }
-    }
-
 }

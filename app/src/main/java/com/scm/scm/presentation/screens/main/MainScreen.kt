@@ -45,19 +45,7 @@ fun MainScreen(
 ) {
     val navController = LocalNavController.current
     val lazyState = rememberLazyListState()
-
-//    val chats by viewModel.uiChatList.collectAsState()
     val chats by viewModel.uiState.collectAsStateWithLifecycle(emptyList())
-
-    var x by remember {
-        mutableStateOf(false)
-    }
-    LaunchedEffect(true) {
-        viewModel.x {
-            x = it
-        }
-    }
-
     Scaffold(
         containerColor = if (LocalLightMode.current.value) Color.White else IconsColor,
         modifier = Modifier.fillMaxSize(),
@@ -72,7 +60,7 @@ fun MainScreen(
                 ),
                 title = {
                         Text(
-                            stringResource(R.string.Scm) + "---- $x",
+                            stringResource(R.string.Scm),
                             color = Color.White,
                             modifier = Modifier.padding(start = 8.dp)
                         )
