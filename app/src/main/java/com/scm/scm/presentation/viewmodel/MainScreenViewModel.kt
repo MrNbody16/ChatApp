@@ -16,6 +16,7 @@ import com.scm.scm.data.repository.DatabaseRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.utils.Logger
+import com.scm.scm.utils.data
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,25 +63,21 @@ class MainScreenViewModel(
 
             launch {
                 db.messageDao().getNewMessagesCountAsFlow().collect {
-                    Logger.i("flow", "getNewMessagesCountAsFlow ${it.size}")
                     _messageCount.value = it
                 }
             }
             launch {
                 db.chatDao().getAllChats().collect {
-                    Logger.i("flow", "getAllChats ${it.size}")
                     _chat.value = it
                 }
             }
             launch {
                 db.lastMessageDao().getAllLastMessages().collect {
-                    Logger.i("flow", "getAllLastMessages ${it.size}")
                     _lastMessages.value = it
                 }
             }
             launch {
                 db.fileListDao().getAllFiles().collect {
-                    Logger.i("flow", "getAllFiles ${it.size}")
                     _filesList.value = it
                 }
             }
@@ -105,13 +102,13 @@ class MainScreenViewModel(
                 val lastM = lastMessages.associateBy { it.chatId }
                 forEach { uiChatModel ->
                     uiChatModel.lastMessage =
-                        lastM[uiChatModel.chat.chatId] ?: LastMessageEntity("Helloo")
+                        lastM[uiChatModel.chat.chatId] ?: LastMessageEntity("")
                 }
                 this
             }
         }.combine(messages) { uiChats, mList ->
             val grouptedList = mList
-                .filter { it.state == MessageEntity.State.RECEIVE }
+                .filter { it.state == MessageEntity.State.RECEIVE && it.sender != data.mainUser.uuid }
                 .groupBy { it.chatId }
             val uiStateList = mutableListOf<UiChatModel>()
             uiChats.forEach {
@@ -124,7 +121,6 @@ class MainScreenViewModel(
                     }
                 })
             }
-            Logger.i("combine - messages", "${grouptedList.size}")
             _uiState.value = uiStateList
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<List<UiChatModel>>())
 

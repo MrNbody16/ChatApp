@@ -5,10 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
@@ -54,12 +60,14 @@ import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.Keyboard
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlphaText
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomString
+import com.scm.scm.utils.keyboardAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -73,31 +81,46 @@ fun ChatScreen(
     var firstTimeUpdate = false
     val profiledChat by viewModel.chat.collectAsState()
     val uiMessages by viewModel.uiMessageItems.collectAsState()
-//    val uiMessages by remember { mutableStateOf(_uiMessages) }
     val navigation = LocalNavController.current
     val listState = rememberLazyListState()
-    val visibleIndices = remember {
-        derivedStateOf {
-            listState.layoutInfo.visibleItemsInfo.map { it.index }.toSet()
-        }
-    }
     val scope = rememberCoroutineScope()
+    val visibleItems = remember { mutableStateOf(emptyList<Int>()) }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo }
+            .collect { visibleItemsInfo ->
+                // Extract visible item indices
+                visibleItems.value = visibleItemsInfo.map { it.index }
+            }
+    }
+
     LaunchedEffect(uiMessages) {
-        Logger.i("ChatsScreen" , "launch run ${uiMessages.size}")
-        if(!firstTimeUpdate && uiMessages.size > 0 ) {
+        if (!firstTimeUpdate && uiMessages.size > 0) {
             scope.launch {
                 listState.animateScrollToItem(uiMessages.size)
             }
             firstTimeUpdate = true
         }
     }
+    val isKeyboardOpen by keyboardAsState()
 
-    Logger.i("chats", "$uiMessages")
+
+    LaunchedEffect(isKeyboardOpen) {
+        if (isKeyboardOpen == Keyboard.Opened)
+            scope.launch {
+                if (visibleItems.value.isNotEmpty()) {
+                    listState.animateScrollToItem(visibleItems.value.last())
+                }
+            }
+    }
+
+
     profiledChat.chat.let { chat ->
         var input by remember { mutableStateOf(TextFieldValue("")) }
         Scaffold(
             containerColor = if (LocalLightMode.current.value) Color.White else IconsColor,
-            modifier = modifier.navigationBarsPadding(),
+            modifier = modifier
+                .navigationBarsPadding()
+                .imePadding(),
             snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
             topBar = {
                 TopAppBar(
@@ -180,7 +203,7 @@ fun ChatScreen(
                     onRecordClick = {},
                     onAttachFileClick = {}
                 )
-            }
+            },
         ) { paddingValues ->
             Box(
                 modifier = Modifier
@@ -194,6 +217,7 @@ fun ChatScreen(
                     painter = painterResource(if (LocalLightMode.current.value) R.drawable.light_background else R.drawable.background_dark)
                 )
                 LazyColumn(
+                    modifier = Modifier.imePadding(),
                     state = listState
                 ) {
                     itemsIndexed(uiMessages) { index, message ->
@@ -203,10 +227,12 @@ fun ChatScreen(
                             position =
                             if (message.senderInfo!!.user.uuid == data.mainUser.uuid)
                                 MessageTextPosition.RIGHT
-                            else MessageTextPosition.LEFT,
+                            else MessageTextPosition.LEFT
                         )
-                        if (visibleIndices.value.contains(uiMessages.indexOf(message)) &&
-                            message.message.sender != data.mainUser.uuid) {
+
+                        if (visibleItems.value.contains(uiMessages.indexOf(message)) &&
+                            message.message.sender != data.mainUser.uuid && message.message.state == MessageEntity.State.RECEIVE
+                        ) {
                             LaunchedEffect(message.message.messageId) {
                                 val visibleItems = listState.layoutInfo.visibleItemsInfo
                                 if (visibleItems.any { it.index == uiMessages.indexOf(message) }) {

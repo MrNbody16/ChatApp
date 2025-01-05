@@ -17,7 +17,8 @@
             android:name=".presentation.activities.MainActivity"
             android:exported="true"
             android:label="@string/Scm"
-            android:theme="@style/Theme.Scm">
+            android:theme="@style/Theme.Scm"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

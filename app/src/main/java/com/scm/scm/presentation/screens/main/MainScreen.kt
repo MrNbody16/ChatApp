@@ -71,11 +71,12 @@ fun MainScreen(
                     ) else MaterialTheme.colorScheme.surface.lesserAlphaText(0.8f)
                 ),
                 title = {
-                    Text(
-                        stringResource(R.string.Scm) + "---- $x",
-                        color = Color.White,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
+                        Text(
+                            stringResource(R.string.Scm) + "---- $x",
+                            color = Color.White,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+
                 },
                 navigationIcon = {
                     IconButton(onClick = {}) {
@@ -83,8 +84,10 @@ fun MainScreen(
                     }
                 },
                 actions = {
+
                     IconButton(onClick = {
                         // trigger search action
+
                     }) {
                         Icon(
                             Icons.Default.Search,
@@ -100,6 +103,7 @@ fun MainScreen(
         LazyColumn(modifier = Modifier.padding(paddingValues)) {
             itemsIndexed(chats) { index , chat ->
                 ChatItemModel(uiChatModel = chat) { chatId ->
+                    Logger.i("id111111" , chatId)
                     navController.navigate(route = NavigationItem.CHAT.route + "/$chatId")
                 }
             }
