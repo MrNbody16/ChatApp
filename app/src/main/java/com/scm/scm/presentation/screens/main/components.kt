@@ -46,23 +46,27 @@ import com.scm.scm.utils.generateRandomString
 fun ChatItemModel(
     modifier: Modifier = Modifier,
     uiChatModel: UiChatModel,
-    onItemClicked : (String) -> Unit,
+    onItemClicked: (String) -> Unit,
 ) {
+    if (uiChatModel.newMessageCount == null)
+        uiChatModel.newMessageCount = 0
     val imageSrc = when (uiChatModel.chatProfile) {
         null -> {
             val bitmap = generateColoredBitmap(width = 240, height = 240)
 //            BitmapPainter(bitmap.asImageBitmap())
             bitmap
         }
+
         else -> {
             "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${uiChatModel.chatProfile!!.fileName}.${uiChatModel.chatProfile!!.mimeType}"
         }
     }
-    Row(modifier = Modifier.safeClickable(){
+    Row(modifier = Modifier.safeClickable() {
         onItemClicked(uiChatModel.chat.chatId)
     }) {
         Row(
-            modifier = Modifier.then(modifier)
+            modifier = Modifier
+                .then(modifier)
                 .padding(8.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -77,7 +81,7 @@ fun ChatItemModel(
                         .size(52.dp)
                         .clip(CircleShape),
                     model = imageSrc,
-                    contentDescription = stringResource(R.string.chatProfileImage) ,
+                    contentDescription = stringResource(R.string.chatProfileImage),
                     contentScale = ContentScale.FillBounds
                 )
                 if (uiChatModel.chat.imageFileId == null) {
@@ -107,28 +111,29 @@ fun ChatItemModel(
             ) {
                 Text(
                     text = chatDateFormatter(uiChatModel.lastMessage.sendTime),
-                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText() ,
+                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(4.dp))
-                if (uiChatModel.newMessageCount.messageCount > 0)
-                    Row(
-                        modifier = Modifier
-                            .background(IconsColor, shape = RoundedCornerShape(32.dp))
-                            .wrapContentHeight()
-                            .fillMaxWidth(0.7f),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            formatNewMessages(uiChatModel.newMessageCount.messageCount),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.bodyMedium ,
-                            maxLines = 1 ,
-                            overflow = TextOverflow.Ellipsis ,
-                            modifier = Modifier.padding(4.dp),
-                        )
-                    }
+                if (uiChatModel.newMessageCount != null)
+                    if (uiChatModel.newMessageCount!! > 0)
+                        Row(
+                            modifier = Modifier
+                                .background(IconsColor, shape = RoundedCornerShape(32.dp))
+                                .wrapContentHeight()
+                                .fillMaxWidth(0.7f),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                formatNewMessages(uiChatModel.newMessageCount ?: 0),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(4.dp),
+                            )
+                        }
             }
 
         }
@@ -161,7 +166,7 @@ private fun ChatItemModelPrev() {
             chat = chat, lastMessage = lastMessage,
             chatProfile = profileFile,
         ).apply {
-            newMessageCount = chatUnSeenCounter
+            newMessageCount = chatUnSeenCounter.messageCount
         }
     }
     val imageFileName = selectedChatWithLastMessage?.let { chat ->

@@ -18,7 +18,7 @@ import java.util.Date
         )
     ]
 )
-class LastMessageEntity (
+data class LastMessageEntity (
     @ColumnInfo(index = true , name = "last_msg_chat_id") @PrimaryKey(autoGenerate = false) var chatId : String = "",
     @ColumnInfo(name = "last_msg_id")var id : Int = 0,
     var messageId : String = "",

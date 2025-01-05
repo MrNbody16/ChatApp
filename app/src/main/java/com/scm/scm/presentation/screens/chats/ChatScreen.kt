@@ -61,6 +61,7 @@ import com.scm.scm.utils.ext.lesserAlphaText
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,6 +70,7 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     viewModel: ChatsViewModel
 ) {
+    var firstTimeUpdate = false
     val profiledChat by viewModel.chat.collectAsState()
     val uiMessages by viewModel.uiMessageItems.collectAsState()
 //    val uiMessages by remember { mutableStateOf(_uiMessages) }
@@ -79,6 +81,17 @@ fun ChatScreen(
             listState.layoutInfo.visibleItemsInfo.map { it.index }.toSet()
         }
     }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(uiMessages) {
+        Logger.i("ChatsScreen" , "launch run ${uiMessages.size}")
+        if(!firstTimeUpdate && uiMessages.size > 0 ) {
+            scope.launch {
+                listState.animateScrollToItem(uiMessages.size)
+            }
+            firstTimeUpdate = true
+        }
+    }
+
     Logger.i("chats", "$uiMessages")
     profiledChat.chat.let { chat ->
         var input by remember { mutableStateOf(TextFieldValue("")) }
@@ -192,7 +205,8 @@ fun ChatScreen(
                                 MessageTextPosition.RIGHT
                             else MessageTextPosition.LEFT,
                         )
-                        if (visibleIndices.value.contains(uiMessages.indexOf(message)) && message.message.sender != data.mainUser.uuid) {
+                        if (visibleIndices.value.contains(uiMessages.indexOf(message)) &&
+                            message.message.sender != data.mainUser.uuid) {
                             LaunchedEffect(message.message.messageId) {
                                 val visibleItems = listState.layoutInfo.visibleItemsInfo
                                 if (visibleItems.any { it.index == uiMessages.indexOf(message) }) {

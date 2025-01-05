@@ -37,6 +37,7 @@ class ChatsViewModel(
 
     private val _participants = MutableStateFlow(emptyList<UiUserModel>())
     val participans: StateFlow<List<UiUserModel>> get() = _participants
+
     val uiMessageItems: StateFlow<List<UiMessageModel>> = combine(
         _messages,
         _participants
@@ -89,8 +90,6 @@ class ChatsViewModel(
             }
         }
     }
-
-
 
     fun updateMessage(message : MessageEntity) {
         viewModelScope.launch(Dispatchers.IO) {

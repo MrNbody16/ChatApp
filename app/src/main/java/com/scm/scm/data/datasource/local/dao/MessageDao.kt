@@ -39,15 +39,34 @@ interface MessageDao {
     @Query("SELECT * FROM messages WHERE chatId = :chatId")
     fun getChatMessages(chatId : String) : Flow<List<MessageEntity>>
 
-    @Query("""
-    SELECT c.chatId, COUNT(m.id) AS messageCount
+
+    /*
+    *
+    * SELECT c.chatId, COUNT(m.id) AS messageCount
     FROM messages AS m
     INNER JOIN chats AS c
     ON m.chatId = c.chatId
     WHERE m.state = 2  -- State.RECEIVE
     GROUP BY c.chatId
-""")
+    *
+    * */
+
+    @Query("""
+    SELECT chatId, COUNT(m.messageId) AS messageCount
+    FROM messages AS m
+    WHERE m.state = 2  -- State.RECEIVE
+    GROUP BY chatId
+    """)
     fun getNewMessagesCountAsFlow(): Flow<List<MessageCountModel>>
+
+
+    @Query("""
+    SELECT chatId, COUNT(m.id) AS messageCount
+    FROM messages AS m
+    WHERE m.state = 2 AND chatId = :chatId  -- State.RECEIVE
+    GROUP BY chatId
+    """)
+    suspend fun getNewMessageCount(chatId : String): MessageCountModel
 
     @Query("""
         SELECT m.*, f.* 
@@ -56,6 +75,10 @@ interface MessageDao {
         WHERE m.chatId = :chatId
     """)
     fun getMessagesWithTheirFiles(chatId : String) : Flow<List<UiMessageModel>>
+
+
+    @Query("SELECT * FROM messages")
+    fun getAllMessages() : Flow<List<MessageEntity>>
 
 
 

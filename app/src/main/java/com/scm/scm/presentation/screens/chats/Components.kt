@@ -175,7 +175,7 @@ fun MessageItemModel(
         modifier = Modifier
             .then(modifier)
             .fillMaxWidth()
-            .padding(8.dp),
+            .padding(horizontal =  8.dp , vertical = 4.dp),
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ){
