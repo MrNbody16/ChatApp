@@ -23,4 +23,6 @@
     <string name="icRecord">Record</string>
     <string name="icSend">Send</string>
 
+    <string name="newChat">New Chat</string>
+
 </resources>

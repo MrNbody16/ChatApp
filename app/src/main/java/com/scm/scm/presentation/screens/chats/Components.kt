@@ -20,8 +20,6 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.KeyboardVoice
@@ -30,7 +28,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -186,7 +183,7 @@ fun MessageItemModel(
             MessageTextPosition.LEFT -> {
                 if (showProfile)
                     ProfileImage(
-                        profiledChat = message.senderInfo!!.profileFile,
+                        profileFileItem = message.senderInfo!!.profileFile,
                         name = message.senderInfo!!.user.username
                     )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -197,7 +194,7 @@ fun MessageItemModel(
                 Spacer(modifier = Modifier.width(8.dp))
                 if (showProfile)
                     ProfileImage(
-                        profiledChat = message.senderInfo!!.profileFile,
+                        profileFileItem = message.senderInfo!!.profileFile,
                         name = message.senderInfo!!.user.username
                     )
             }

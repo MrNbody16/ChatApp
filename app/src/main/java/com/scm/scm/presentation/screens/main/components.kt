@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
@@ -31,8 +33,11 @@ import coil.compose.AsyncImage
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.utils.data
 import com.scm.scm.R
+import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.domain.model.ProfiledChatModel
+import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.chatDateFormatter
@@ -178,4 +183,32 @@ private fun ChatItemModelPrev() {
     ) {
 
     }
+}
+
+
+@Composable
+fun DrawerProfilePreview(
+    modifier: Modifier = Modifier,
+    mainUserProfile: FileItemEntity? = null ,
+    username : String
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .statusBarsPadding()
+    ) {
+        ProfileImage(
+            profileFileItem = mainUserProfile,
+            name = username ,
+            modifier = Nodifier
+        )
+    }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+private fun DrawerProfilePreviewPrev() {
+    DrawerProfilePreview()
 }

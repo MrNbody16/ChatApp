@@ -30,17 +30,17 @@ import com.scm.scm.utils.generateColoredBitmap
 @Composable
 fun ProfileImage(
     modifier: Modifier = Modifier,
-    profiledChat: FileItemEntity? = null,
+    profileFileItem: FileItemEntity? = null,
     name: String
 ) {
-    val imageSrc = when (profiledChat) {
+    val imageSrc = when (profileFileItem) {
         null -> {
             val bitmap = generateColoredBitmap(width = 240, height = 240)
             bitmap
         }
 
         else -> {
-            "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${profiledChat.fileName}.${profiledChat.mimeType}"
+            "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${profileFileItem.fileName}.${profileFileItem.mimeType}"
         }
     }
     Box(
@@ -58,7 +58,7 @@ fun ProfileImage(
             contentDescription = stringResource(R.string.chatProfileImage),
             contentScale = ContentScale.FillBounds
         )
-        if (profiledChat == null) {
+        if (profileFileItem == null) {
             Text(
                 if (name.isNotEmpty()) name.slice(0..1)
                     .uppercase() else "CH"
