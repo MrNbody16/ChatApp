@@ -7,16 +7,12 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
@@ -34,12 +30,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.chatTextFieldColors
-import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.lesserAlpha
 import kotlinx.coroutines.launch
 
 
@@ -133,7 +128,7 @@ fun ChatInputEditText(
                 if (textEmpty) {
                     Text(
                         "Message",
-                        color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(
+                        color = MaterialTheme.colorScheme.onSurface.lesserAlpha(
                             0.5f
                         )
                     )

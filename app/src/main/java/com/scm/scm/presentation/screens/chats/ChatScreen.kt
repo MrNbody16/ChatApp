@@ -59,7 +59,7 @@ import com.scm.scm.utils.Keyboard
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
-import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.keyboardAsState
@@ -120,9 +120,9 @@ fun ChatScreen(
             topBar = {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (LocalLightMode.current.value) Chambray.lesserAlphaText(
+                        containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
                             0.9f
-                        ) else MaterialTheme.colorScheme.surface.lesserAlphaText(0.8f)
+                        ) else MaterialTheme.colorScheme.surface.lesserAlpha(0.8f)
                     ),
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -162,14 +162,14 @@ fun ChatScreen(
                                             }
                                         },
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.lesserAlphaText(0.5f),
+                                        color = Color.White.lesserAlpha(0.5f),
                                         modifier = Modifier.padding(start = 8.dp)
                                     )
                                 } else {
                                     Text(
                                         text = "User status",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.lesserAlphaText(0.5f),
+                                        color = Color.White.lesserAlpha(0.5f),
                                         modifier = Modifier.padding(start = 8.dp)
                                     )
                                 }

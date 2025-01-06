@@ -54,7 +54,7 @@ import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
-import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
@@ -78,7 +78,7 @@ fun ChatInputRow(
             .padding(16.dp)
     ) {
         Icon(imageVector = Icons.Rounded.Mood,
-            tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
+            tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
                 0.5f
             ),
             contentDescription = stringResource(R.string.icEmoji),
@@ -124,7 +124,7 @@ fun ChatInputRow(
                         .safeClickable {
                             onAttachFileClick()
                         },
-                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
+                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
                         0.5f
                     )  // Fixed size for the pin clip icon
                 )
@@ -139,7 +139,7 @@ fun ChatInputRow(
                         .safeClickable {
                             onRecordClick()
                         },
-                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlphaText(
+                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
                         0.5f
                     )// Fixed size for the microphone icon
                 )

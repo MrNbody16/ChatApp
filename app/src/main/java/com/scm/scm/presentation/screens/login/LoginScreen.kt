@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,11 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,27 +41,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.scm.scm.LocalNavController
-import com.scm.scm.dataStore
 import com.scm.scm.presentation.components.ErrorText
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.IconsColor
-import com.scm.scm.presentation.theme.ShipCove
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.ext.SnackBarLauncher
-import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.lesserAlpha
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
@@ -229,7 +218,7 @@ fun LoginScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(0.5f),
                     text = stringResource(R.string.yourCredentialsDesc),
-                    color = MaterialTheme.colorScheme.onSurface.lesserAlphaText()
+                    color = MaterialTheme.colorScheme.onSurface.lesserAlpha()
                 )
             }
 

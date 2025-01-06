@@ -18,7 +18,7 @@ import com.scm.scm.presentation.theme.IconsColor
 import kotlinx.coroutines.CoroutineScope
 
 
-fun Color.lesserAlphaText(value: Float = 0.5f) = copy(alpha = value)
+fun Color.lesserAlpha(value: Float = 0.5f) = copy(alpha = value)
 
 
 object SnackBarLauncher {

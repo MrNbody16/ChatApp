@@ -8,17 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccessTime
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,7 +25,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
@@ -41,7 +33,7 @@ import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.theme.NileBlue
 import com.scm.scm.utils.Consts
-import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
@@ -104,7 +96,7 @@ fun MessageText(
                 ) {
                     Text(
                         text = formatDateToTimeWithAMPM(message.message.sendTime),
-                        color = MaterialTheme.colorScheme.onSurface.lesserAlphaText(0.5f),
+                        color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.5f),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.width(2.dp))

@@ -58,6 +58,10 @@ class MainScreenViewModel(
     val uiState = _uiState.asStateFlow()
 
 
+    val mainUser = data.mainUser
+    val mainUserProfile = MutableStateFlow<FileItemEntity?>(null)
+
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
 
@@ -85,6 +89,16 @@ class MainScreenViewModel(
                 db.messageDao().getAllMessages().collect {
                     messages.value = it
                 }
+            }
+
+            launch{
+                if (mainUser.profilePicFileId != null) {
+                    db.fileListDao().getFileItem(mainUser.profilePicFileId!!).collect {
+                        mainUserProfile.value = it
+                    }
+                }
+                else
+                    mainUserProfile.value = null
             }
         }
 

@@ -17,6 +17,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.scm.scm.R
@@ -31,6 +32,7 @@ import com.scm.scm.utils.generateColoredBitmap
 fun ProfileImage(
     modifier: Modifier = Modifier,
     profileFileItem: FileItemEntity? = null,
+    imageSize : Dp? = null,
     name: String
 ) {
     val imageSrc = when (profileFileItem) {
@@ -38,7 +40,6 @@ fun ProfileImage(
             val bitmap = generateColoredBitmap(width = 240, height = 240)
             bitmap
         }
-
         else -> {
             "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${profileFileItem.fileName}.${profileFileItem.mimeType}"
         }
@@ -51,8 +52,7 @@ fun ProfileImage(
     ) {
         AsyncImage(
             modifier = Modifier
-                .then(modifier)
-                .size(Consts.SmallProfileImageSize)
+                .size(if (imageSize !=null) imageSize else Consts.SmallProfileImageSize)
                 .clip(CircleShape),
             model = imageSrc,
             contentDescription = stringResource(R.string.chatProfileImage),

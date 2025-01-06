@@ -25,4 +25,6 @@
 
     <string name="newChat">New Chat</string>
 
+    <string name="lightModeSwitch">Change Light Mode icon</string>
+
 </resources>

@@ -4,14 +4,17 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2024-12-24T11:53:27.536563433Z">
+        <DropdownSelection timestamp="2025-01-06T08:49:13.635392348Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="Default" identifier="serial=127.0.0.1:8080;connection=fe34f74f" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/somebody/.android/avd/Midas_-_Play_-_Pixel_8a_API_35.avd" />
             </handle>
           </Target>
         </DropdownSelection>
         <DialogSelection />
+      </SelectionState>
+      <SelectionState runConfigName="DrawerProfilePreviewPrev">
+        <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
     </selectionStates>
   </component>

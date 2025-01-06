@@ -1,10 +1,13 @@
 package com.scm.scm.presentation.screens.main
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -38,14 +41,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.gson.Gson
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
@@ -59,8 +60,9 @@ import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 import com.scm.scm.utils.Logger
+import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
-import com.scm.scm.utils.ext.lesserAlphaText
+import com.scm.scm.utils.ext.lesserAlpha
 import kotlinx.coroutines.launch
 
 
@@ -74,53 +76,71 @@ fun MainScreen(
     val navController = LocalNavController.current
     val lazyState = rememberLazyListState()
     val chats by viewModel.uiState.collectAsStateWithLifecycle(emptyList())
+    val mainUserProfile by viewModel.mainUserProfile.collectAsStateWithLifecycle()
+
 
     var selectedItemIndex by rememberSaveable {
         mutableIntStateOf(-1)
     }
 
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Open)
     val drawerScope = rememberCoroutineScope()
 
     ModalNavigationDrawer(
         drawerState = drawerState ,
         drawerContent = {
+
             ModalDrawerSheet(
+                drawerContainerColor = if (LocalLightMode.current.value) Chambray else MaterialTheme.colorScheme.surface.lesserAlpha(0.8f),
                 drawerTonalElevation = 16.dp,
                 modifier = Modifier.padding(end = 100.dp)
+                    .navigationBarsPadding()
             ) {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState())
-                ) {
-
-                    Spacer(modifier = Modifier.height(16.dp))
-                    DrawerNavItem.mainScreenDrawerItems().forEachIndexed { navIndex , navItem  ->
-                        NavigationDrawerItem(
-                            label = { Text(text = navItem.title) } ,
-                            selected = navIndex == selectedItemIndex ,
-                            onClick = {
-                                selectedItemIndex = navIndex
-                                drawerScope.launch{
-                                    // nav to page
-                                    drawerState.close()
-                                }
-                            } ,
-                            icon= {
-                                Icon(
-                                    imageVector = if (navIndex == selectedItemIndex)
-                                        navItem.selectedIcon else navItem.unSelectedIcon  ,
-                                    contentDescription = null
-                                )
-                            } ,
-                            badge = {
-                                navItem.badgeCount?.let { badge->
-                                    Text(text = badge.toString())
-                                }
-                            } ,
-                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = /* Calculate the height of DrawerProfilePreview + Spacer */ 180.dp)
+                            .background(Color.White)
+                    )
+                    Column(modifier = Modifier.fillMaxHeight()
+                        .verticalScroll(rememberScrollState())) {
+                        DrawerProfilePreview(
+                            mainUserProfile =  mainUserProfile,
+                            username = data.mainUser.username,
+                            userFullName = data.mainUser.name,
+                            scmNum = data.mainUser.scmNumber,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
+                        DrawerNavItem.mainScreenDrawerItems().forEachIndexed { navIndex , navItem  ->
+                            NavigationDrawerItem(
+                                label = { Text(text = navItem.title) } ,
+                                selected = navIndex == selectedItemIndex ,
+                                onClick = {
+                                    selectedItemIndex = navIndex
+                                    drawerScope.launch{
+                                        // nav to page
+                                        drawerState.close()
+                                    }
+                                } ,
+                                icon= {
+                                    Icon(
+                                        imageVector = if (navIndex == selectedItemIndex)
+                                            navItem.selectedIcon else navItem.unSelectedIcon  ,
+                                        contentDescription = null
+                                    )
+                                } ,
+                                badge = {
+                                    navItem.badgeCount?.let { badge->
+                                        Text(text = badge.toString())
+                                    }
+                                } ,
+                                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
                     }
+
                 }
             }
         } ,
@@ -135,9 +155,9 @@ fun MainScreen(
             topBar = {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (LocalLightMode.current.value) Chambray.lesserAlphaText(
+                        containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
                             0.9f
-                        ) else MaterialTheme.colorScheme.surface.lesserAlphaText(0.8f)
+                        ) else MaterialTheme.colorScheme.surface.lesserAlpha(0.8f)
                     ),
                     title = {
                         Text(
