@@ -100,7 +100,7 @@ fun MessageText(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .align(Alignment.End)
-                        .padding(top = 2.dp, start = 2.dp, bottom = 2.dp, end = 8.dp)
+                        .padding(top = 2.dp, start = 8.dp, bottom = 2.dp, end = 8.dp)
                 ) {
                     Text(
                         text = formatDateToTimeWithAMPM(message.message.sendTime),

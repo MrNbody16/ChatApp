@@ -1,10 +1,12 @@
 package com.scm.scm.presentation.components
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -98,10 +100,22 @@ fun ChatInputEditText(
     val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
     val inputTextScrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
+
+    val desiredHeight = with(LocalDensity.current) {
+        // Approximation: Adjust based on text length and line height
+        val lineHeight = textStyle.lineHeight.value.dp
+        val lineCount = (input.text.length / 40) + 1 // Assuming 40 chars per line
+        (lineHeight * lineCount).coerceIn(24.dp, 170.dp)
+    }
+
+    // Animate the height
+    val animatedHeight by animateDpAsState(targetValue = desiredHeight)
+
     Box(
         modifier = Modifier.then(
             modifier
-        ).verticalScroll(inputTextScrollState)
+        ).height(animatedHeight)
+            .verticalScroll(inputTextScrollState)
     ) {
         BasicTextField(
             modifier = Modifier.fillMaxSize(),

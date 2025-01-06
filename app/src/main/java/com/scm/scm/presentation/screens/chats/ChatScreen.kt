@@ -84,7 +84,7 @@ fun ChatScreen(
     val navigation = LocalNavController.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val visibleItems = remember { mutableStateOf(emptyList<Int>()) }
+    val visibleItems = remember { mutableStateOf(emptyList<Int>())}
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo }
             .collect { visibleItemsInfo ->
@@ -108,7 +108,7 @@ fun ChatScreen(
         if (isKeyboardOpen == Keyboard.Opened)
             scope.launch {
                 if (visibleItems.value.isNotEmpty()) {
-                    listState.animateScrollToItem(visibleItems.value.last())
+                    listState.scrollToItem(visibleItems.value.last())
                 }
             }
     }
@@ -199,7 +199,10 @@ fun ChatScreen(
                     input = input,
                     onInputChanged = { input = it },
                     emptyList(),
-                    onSendClick = {},
+                    onSendClick = {
+                        viewModel.sendNewMessages(input.text)
+
+                    },
                     onRecordClick = {},
                     onAttachFileClick = {}
                 )

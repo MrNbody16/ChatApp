@@ -17,7 +17,7 @@ import java.util.Date
         )
     ]
 )
-class MessageEntity(
+data class MessageEntity(
     @PrimaryKey(autoGenerate = true) var id : Int = 0,
     var messageId : String = "",
     val messageType : Type = Type.TEXT,

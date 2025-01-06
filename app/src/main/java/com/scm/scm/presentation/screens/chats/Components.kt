@@ -95,7 +95,7 @@ fun ChatInputRow(
         ChatInputEditText(
             modifier = Modifier
                 .weight(1f)
-                .heightIn(max = 200.dp) // Set the maximum height
+                .heightIn(max = 180.dp) // Set the maximum height
                 .padding(horizontal = 8.dp),
             input = input,
             onInputChanged = onInputChanged
@@ -109,6 +109,7 @@ fun ChatInputRow(
                     .size(Consts.IconSize)
                     .safeClickable {
                         onSendClick()
+                        onInputChanged(TextFieldValue(""))
                     }
                     .clip(CircleShape),
                 tint = IconsColor
