@@ -17,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.splashscreen.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -46,41 +48,14 @@ import kotlin.getValue
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        setTheme(if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
+                .getBoolean("lightMode", true)) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark)
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        /*lifecycleScope.launch(Dispatchers.IO) {
-            val db = AppDatabase.getInstance(this@MainActivity.applicationContext)
-            Log.i("Tag", "onCreate: Starting")
-            val files = data.fileItem
-            files.forEach {
-                val result = storeFilesFromRemote(
-                    this@MainActivity,
-                    it.originalFileName,
-                    fileName = it.fileName,
-                    mimeType = it.mimeType,
-                    subDirs = "/files"
-                )
-                it.fullPath = "/files/${it.fileName}.${it.mimeType}"
-                db.fileListDao().insert(it)
-                delay(1000)
-                Log.i("Tag", "onCreate: File ${it.toString()}")
-                if (it.fileHash == result)
-                    Log.i("Tag", "onCreate: File good hash")
-            }
-            db.userDao().insert(*data.users.toTypedArray())
-            db.userDao().insert(data.mainUser)
-            Log.i("Tag", "onCreate: Users")
-
-            db.chatDao().insert(*data.chats.toTypedArray())
-            Log.i("Tag", "onCreate: Chats")
-
-            db.messageDao().insert(*data.messages.toTypedArray())
-            Log.i("Tag", "onCreate: Messages")
-
-            db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
-            Log.i("Tag", "onCreate: LastMessages")
-        }*/
         enableEdgeToEdge()
+        setTheme(R.style.Theme_Scm)
         setContent {
             StartViews()
         }
@@ -90,9 +65,6 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StartViews() {
-    var loginVerificationState by remember {
-        mutableStateOf(LogInStates.NONE)
-    }
 
     SnackBarLauncher.apply {
         snackbarHostState = remember {

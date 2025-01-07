@@ -1,15 +1,14 @@
 package com.scm.scm.presentation.navigation
 
-import android.os.Bundle
-import androidx.activity.viewModels
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavController
-import androidx.navigation.NavHost
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,8 +27,8 @@ import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
+import com.scm.scm.utils.data
 import kotlinx.serialization.Serializable
-import kotlin.getValue
 
 
 enum class Screen {
@@ -64,13 +63,27 @@ sealed class NavigationItem(val route: String) {
 fun Navigation() {
     // login state must be more agile
     val navController = rememberNavController()
+    val context = LocalContext.current
+    var userLoginState by remember {
+        mutableStateOf( context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+                .getBoolean("loginState", false))
+    }
     CompositionLocalProvider(LocalNavController provides navController) {
-        NavHost(navController = navController, startDestination = if(true) NavigationItem.HOME.route else NavigationItem.LOGIN.route) {
+        NavHost(navController = navController, startDestination = if(userLoginState) NavigationItem.HOME.route else NavigationItem.LOGIN.route) {
             composable(route = NavigationItem.LOGIN.route) {
-                LoginScreen(onLoginConfirmed = { user, pass -> LogInStates.APPROVED },
-                    onLightModeChanged = { boolean -> },)
+                var verificationState by remember {
+                    mutableStateOf(LogInStates.NONE)
+                }
+                LoginScreen(
+                    verificationState = verificationState,
+                    onLoginConfirmed = { user, pass ->
+                   if(user == "admin" && pass == "admin")
+                       verificationState = LogInStates.APPROVED
+                    else verificationState = LogInStates.WRONG_CREDENTIALS
+                })
             }
             composable(NavigationItem.HOME.route) {
+
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
                     factory = MainScreenVwFactory(
                         LocalContext.current,
@@ -78,6 +91,7 @@ fun Navigation() {
                         RemoteRepo()
                     )
                 ), updateTitle = {})
+
             }
             composable(NavigationItem.CHAT.route + "/{chatId}",
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType })

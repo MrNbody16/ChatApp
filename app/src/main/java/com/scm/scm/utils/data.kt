@@ -1,15 +1,22 @@
 package com.scm.scm.utils
 
+import android.content.Context
+import android.util.Log
+import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Date
 import java.util.UUID
 import kotlin.arrayOf
 import kotlin.random.Random
-import kotlin.random.nextInt
 
 object data {
 
@@ -236,4 +243,43 @@ object data {
     }
 
 
+
+    fun addMockData(scope : CoroutineScope = CoroutineScope(Dispatchers.IO + Job()), context : Context) {
+        if (context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+                .getBoolean("oneTimeMock", true)) {
+            scope.launch(Dispatchers.IO) {
+                val db = AppDatabase.getInstance(context.applicationContext)
+                Log.i("Tag", "onCreate: Starting")
+                val files = data.fileItem
+                files.forEach {
+                    val result = storeFilesFromRemote(
+                        context,
+                        it.originalFileName,
+                        fileName = it.fileName,
+                        mimeType = it.mimeType,
+                        subDirs = "/files"
+                    )
+                    it.fullPath = "/files/${it.fileName}.${it.mimeType}"
+                    db.fileListDao().insert(it)
+                    delay(1000)
+                    Log.i("Tag", "onCreate: File ${it.toString()}")
+                    if (it.fileHash == result)
+                        Log.i("Tag", "onCreate: File good hash")
+                }
+                db.userDao().insert(*data.users.toTypedArray())
+                db.userDao().insert(data.mainUser)
+                Log.i("Tag", "onCreate: Users")
+                db.chatDao().insert(*data.chats.toTypedArray())
+                Log.i("Tag", "onCreate: Chats")
+                db.messageDao().insert(*data.messages.toTypedArray())
+                Log.i("Tag", "onCreate: Messages")
+                db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
+                Log.i("Tag", "onCreate: LastMessages")
+                context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE).edit().apply {
+                    putBoolean("oneTimeMock" , false)
+                    apply()
+                }
+            }
+        }
+    }
 }

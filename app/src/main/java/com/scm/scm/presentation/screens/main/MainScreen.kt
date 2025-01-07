@@ -76,6 +76,7 @@ fun MainScreen(
     viewModel: MainScreenViewModel,
     updateTitle: (String) -> Unit,
 ) {
+    data.addMockData(context = LocalContext.current)
     val navController = LocalNavController.current
     val lazyState = rememberLazyListState()
     val chats by viewModel.uiState.collectAsStateWithLifecycle(emptyList())
@@ -86,9 +87,8 @@ fun MainScreen(
         mutableIntStateOf(-1)
     }
 
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Open)
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
-
     ModalNavigationDrawer(
         drawerState = drawerState ,
         drawerContent = {

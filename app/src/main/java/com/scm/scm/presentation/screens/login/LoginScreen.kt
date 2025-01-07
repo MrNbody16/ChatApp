@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -22,7 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -46,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.components.ErrorText
 import com.scm.scm.presentation.navigation.NavigationItem
@@ -59,35 +64,30 @@ import kotlinx.coroutines.launch
 
 
 enum class LogInStates {
-    NONE, WRONG_CREDENTIALS, APPROVED
+    NONE, WRONG_CREDENTIALS, APPROVED, LOGGED_IN
 }
 
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    lightModel: Boolean = true,
     verificationState: LogInStates = LogInStates.NONE,
-    onLightModeChanged: (Boolean) -> Unit,
     onLoginConfirmed: (String, String) -> Unit
 ) {
+    val lightMode = LocalLightMode.current
     val navController = LocalNavController.current
-    val scope = LocalLifecycleOwner.current
-    LaunchedEffect(true) {
-        scope.lifecycleScope.launch(Dispatchers.IO) {
-//            delay(5000)
-            scope.lifecycleScope.launch(Dispatchers.Main) {
-                navController.navigate(NavigationItem.HOME.route){
-                    popUpTo(NavigationItem.LOGIN.route) { inclusive = true }
-                }
-            }
-        }
-    }
+
     updateIntroductionState(LocalContext.current, true)
     if (!hasIntroductionShown(LocalContext.current)) {
         //show introduction page
     } else {
 
     }
+
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
+    val  snackbarRunScop = rememberCoroutineScope()
+
     var enabledStateOf by remember { mutableStateOf<Boolean>(true) }
     var usernameValue by remember { mutableStateOf("") }
     var usernameError by remember { mutableStateOf(false) }
@@ -117,14 +117,14 @@ fun LoginScreen(
         animationSpec = tween(durationMillis = 400, easing = LinearEasing),
         finishedListener = {
             if (isRotating) {
-                onLightModeChanged(!lightModel)
+                lightMode.value = !lightMode.value
                 isRotating = false
             }
         }
     )
 
     val currentPainter =
-        painterResource(if (lightModel) R.drawable.ic_mode_night else R.drawable.ic_mode_light)
+        painterResource(if (lightMode.value) R.drawable.ic_mode_night else R.drawable.ic_mode_light)
 
 
     when (verificationState) {
@@ -161,170 +161,182 @@ fun LoginScreen(
                 }
             }
             //move to new page.
-            navController.navigate(route = NavigationItem.HOME.route)
+            navController.navigate(NavigationItem.HOME.route) {
+                popUpTo(NavigationItem.LOGIN.route) { inclusive = true }
+            }
+            LocalContext.current.getSharedPreferences(
+                LocalContext.current.packageName,
+                Context.MODE_PRIVATE
+            )
+                .edit().apply {
+                    putBoolean("loginState", true)
+                    apply()
+                }
         }
-
         else -> {}
     }
-
-
-    LazyColumn(
-        modifier = modifier
-            .padding(24.dp)
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) },
     ) {
-        item {
-            Spacer(Modifier.height(48.dp))
-            Column(
-                modifier = Modifier
-                    .height(128.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.End
-            ) {
-                IconButton(
-                    modifier = Modifier.graphicsLayer(rotationZ = rotation),
-                    enabled = enabledStateOf && !isRotating,
-                    onClick = {
-//                        onLightModeChanged(!lightModel)
-                        isRotating = true
-                    }) {
-                    Icon(
-                        modifier = Modifier
-                            .rotate(30f),
-                        painter = currentPainter,
-                        tint = IconsColor,
-                        contentDescription = "Change Light Mode icon"
-                    )
-                }
-            }
-            Column(
-                modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.yourCredentialsTitle),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Spacer(
+        LazyColumn(
+            modifier = modifier
+                .padding(24.dp)
+                .padding(it)
+        ) {
+            item {
+                Spacer(Modifier.height(48.dp))
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                )
-                Text(
-                    minLines = 2,
-                    softWrap = true,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(0.5f),
-                    text = stringResource(R.string.yourCredentialsDesc),
-                    color = MaterialTheme.colorScheme.onSurface.lesserAlpha()
-                )
-            }
-
-        }
-
-        item {
-            Spacer(Modifier.height(48.dp))
-            OutlinedTextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-                value = usernameValue,
-                label = { Text(stringResource(R.string.username)) },
-                enabled = enabledStateOf,
-                onValueChange = onUserValueChanged,
-                trailingIcon = {
-                    Icon(
-                        Icons.Default.AccountCircle,
-                        tint = IconsColor,
-                        contentDescription = stringResource(R.string.username)
-                    )
-                },
-                isError = usernameError,
-                singleLine = true
-            )
-            AnimatedVisibility(usernameError && verificationState != LogInStates.WRONG_CREDENTIALS) {
-                ErrorText(text = usernameErrorMessage)
-            }
-
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            OutlinedTextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
-                value = passwordValue,
-                enabled = enabledStateOf,
-                label = { Text(stringResource(R.string.password)) },
-                onValueChange = onPasswordValueChanged,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
+                        .height(128.dp)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.Top,
+                    horizontalAlignment = Alignment.End
+                ) {
                     IconButton(
-                        enabled = enabledStateOf,
+                        modifier = Modifier.graphicsLayer(rotationZ = rotation),
+                        enabled = enabledStateOf && !isRotating,
                         onClick = {
-                            passwordVisible = !passwordVisible
+//                        onLightModeChanged(!lightModel)
+                            isRotating = true
                         }) {
                         Icon(
-                            painter = painterResource(if (passwordVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
+                            modifier = Modifier
+                                .rotate(30f),
+                            painter = currentPainter,
                             tint = IconsColor,
-                            contentDescription = stringResource(if (passwordVisible) R.string.hidePassword else R.string.showPassword),
+                            contentDescription = "Change Light Mode icon"
                         )
                     }
-                },
-                isError = passwordError,
-                singleLine = true
-            )
-            AnimatedVisibility(passwordError && verificationState != LogInStates.WRONG_CREDENTIALS) {
-                ErrorText(text = passwordErrorMessage)
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(R.string.yourCredentialsTitle),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                    )
+                    Text(
+                        minLines = 2,
+                        softWrap = true,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(0.5f),
+                        text = stringResource(R.string.yourCredentialsDesc),
+                        color = MaterialTheme.colorScheme.onSurface.lesserAlpha()
+                    )
+                }
+
             }
-        }
 
-        item {
-            Spacer(Modifier.height(48.dp))
-            Button(
-                enabled = enabledStateOf,
-                onClick = {
-                    if (usernameValue.isEmpty()) {
-                        usernameErrorMessage = buildAnnotatedString {
-                            withStyle(SpanStyle(color = Color.Red)) {
-                                append("Please enter your username")
-                            }
-                        }
-                        usernameError = true
-                        return@Button
-                    } else {
-                        usernameError = false
-                        usernameErrorMessage = buildAnnotatedString { }
-                    }
+            item {
+                Spacer(Modifier.height(48.dp))
+                OutlinedTextField(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    value = usernameValue,
+                    label = { Text(stringResource(R.string.username)) },
+                    enabled = enabledStateOf,
+                    onValueChange = onUserValueChanged,
+                    trailingIcon = {
+                        Icon(
+                            Icons.Default.AccountCircle,
+                            tint = IconsColor,
+                            contentDescription = stringResource(R.string.username)
+                        )
+                    },
+                    isError = usernameError,
+                    singleLine = true
+                )
+                AnimatedVisibility(usernameError && verificationState != LogInStates.WRONG_CREDENTIALS) {
+                    ErrorText(text = usernameErrorMessage)
+                }
 
-                    if (passwordValue.isEmpty()) {
-                        passwordErrorMessage = buildAnnotatedString {
-                            withStyle(SpanStyle(color = Color.Red)) {
-                                append("Please enter your password")
-                            }
+
+                Spacer(modifier = Modifier.height(48.dp))
+
+                OutlinedTextField(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    value = passwordValue,
+                    enabled = enabledStateOf,
+                    label = { Text(stringResource(R.string.password)) },
+                    onValueChange = onPasswordValueChanged,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(
+                            enabled = enabledStateOf,
+                            onClick = {
+                                passwordVisible = !passwordVisible
+                            }) {
+                            Icon(
+                                painter = painterResource(if (passwordVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
+                                tint = IconsColor,
+                                contentDescription = stringResource(if (passwordVisible) R.string.hidePassword else R.string.showPassword),
+                            )
                         }
-                        passwordError = true
-                        return@Button
-                    } else {
-                        passwordErrorMessage = buildAnnotatedString { }
-                        passwordError = false
-                    }
-                    wrongCreOneTimeSnack = false
-                    onLoginConfirmed(usernameValue, passwordValue)
-                    enabledStateOf = false
-                },
-                modifier = Modifier
-                    .fillParentMaxWidth()
-                    .padding(horizontal = 24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = IconsColor)
-            ) {
-                Text(text = "Login", color = Color.White)
+                    },
+                    isError = passwordError,
+                    singleLine = true
+                )
+                AnimatedVisibility(passwordError && verificationState != LogInStates.WRONG_CREDENTIALS) {
+                    ErrorText(text = passwordErrorMessage)
+                }
             }
-        }
 
+            item {
+                Spacer(Modifier.height(48.dp))
+                Button(
+                    enabled = enabledStateOf,
+                    onClick = {
+                        if (usernameValue.isEmpty()) {
+                            usernameErrorMessage = buildAnnotatedString {
+                                withStyle(SpanStyle(color = Color.Red)) {
+                                    append("Please enter your username")
+                                }
+                            }
+                            usernameError = true
+                            return@Button
+                        } else {
+                            usernameError = false
+                            usernameErrorMessage = buildAnnotatedString { }
+                        }
+
+                        if (passwordValue.isEmpty()) {
+                            passwordErrorMessage = buildAnnotatedString {
+                                withStyle(SpanStyle(color = Color.Red)) {
+                                    append("Please enter your password")
+                                }
+                            }
+                            passwordError = true
+                            return@Button
+                        } else {
+                            passwordErrorMessage = buildAnnotatedString { }
+                            passwordError = false
+                        }
+                        wrongCreOneTimeSnack = false
+                        onLoginConfirmed(usernameValue, passwordValue)
+                        enabledStateOf = false
+                    },
+                    modifier = Modifier
+                        .fillParentMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = IconsColor)
+                ) {
+                    Text(text = "Login", color = Color.White)
+                }
+            }
+
+        }
     }
 }
 
@@ -345,9 +357,7 @@ private fun updateIntroductionState(context: Context, state: Boolean) {
 @Preview(showSystemUi = true)
 @Composable
 private fun LoginScreenPrev() {
-    LoginScreen(lightModel = true, onLightModeChanged = {
-
-    }, onLoginConfirmed = { user, pass ->
+    LoginScreen(onLoginConfirmed = { user, pass ->
 
     })
 }

@@ -1,7 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Scm" parent="android:Theme.Material.Light.NoActionBar">
+    </style>
 
+    <style name="Theme.Scm.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/white</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_scm_launcher_foreground</item>
+        <item name="windowSplashScreenAnimationDuration">1500</item>
+        <item name="postSplashScreenTheme">@style/Theme.Scm</item>
+    </style>
+
+
+    <style name="Theme.Scm.Splash.Dark" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/darkStatusColor</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_scm_launcher_foreground</item>
+        <item name="windowSplashScreenAnimationDuration">1500</item>
+        <item name="postSplashScreenTheme">@style/Theme.Scm</item>
     </style>
 
 </resources>

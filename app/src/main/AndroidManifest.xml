@@ -7,17 +7,17 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_scm_launcher"
         android:label="@string/Scm"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/ic_scm_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Scm"
+        android:theme="@style/Theme.Scm.Splash"
         tools:targetApi="31">
         <activity
             android:name=".presentation.activities.MainActivity"
             android:exported="true"
             android:label="@string/Scm"
-            android:theme="@style/Theme.Scm"
+            android:theme="@style/Theme.Scm.Splash"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
