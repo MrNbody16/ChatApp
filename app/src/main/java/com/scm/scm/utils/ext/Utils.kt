@@ -96,6 +96,7 @@ fun TextFieldDefaults.chatTextFieldColors() = colors(
     unfocusedContainerColor = Color.Transparent,
     focusedIndicatorColor = Color.Transparent,
     unfocusedIndicatorColor = Color.Transparent,
+
 )
 
 

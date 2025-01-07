@@ -105,7 +105,6 @@ fun ChatInputEditText(
 
     // Animate the height
     val animatedHeight by animateDpAsState(targetValue = desiredHeight)
-
     Box(
         modifier = Modifier.then(
             modifier
@@ -119,11 +118,11 @@ fun ChatInputEditText(
             value = input,
             onValueChange = {
                 onInputChanged(it)
-                scope. launch{
+                scope.launch{
                     inputTextScrollState.animateScrollTo(inputTextScrollState.maxValue)
                 }
             },
-            cursorBrush = SolidColor(IconsColor),
+            cursorBrush = SolidColor(colors.cursorColor),
             decorationBox = { innerTextField ->
                 if (textEmpty) {
                     Text(

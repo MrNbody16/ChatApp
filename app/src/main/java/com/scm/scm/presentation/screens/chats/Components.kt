@@ -2,6 +2,7 @@ package com.scm.scm.presentation.screens.chats
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,7 @@ import com.scm.scm.presentation.components.ChatInputEditText
 import com.scm.scm.presentation.components.MessageText
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.ext.lesserAlpha
@@ -75,7 +77,7 @@ fun ChatInputRow(
         modifier = Modifier
             .fillMaxWidth()
             .imePadding()
-            .padding(16.dp)
+            .padding(top = 16.dp , end = 16.dp , start =  16.dp , bottom = 24.dp)
     ) {
         Icon(imageVector = Icons.Rounded.Mood,
             tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(

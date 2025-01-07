@@ -1,10 +1,12 @@
 package com.scm.scm.presentation.activities
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -13,6 +15,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -79,7 +82,6 @@ class MainActivity : ComponentActivity() {
         }*/
         enableEdgeToEdge()
         setContent {
-
             StartViews()
         }
     }

@@ -51,6 +51,8 @@ import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
+import com.scm.scm.presentation.theme.DarkModeColor
+import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
@@ -112,9 +114,8 @@ fun ChatScreen(
     profiledChat.chat.let { chat ->
         var input by remember { mutableStateOf(TextFieldValue("")) }
         Scaffold(
-            containerColor = if (LocalLightMode.current.value) Color.White else IconsColor,
+            containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColor,
             modifier = modifier
-                .navigationBarsPadding()
                 .imePadding(),
             snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
             topBar = {
@@ -122,7 +123,7 @@ fun ChatScreen(
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
                             0.9f
-                        ) else MaterialTheme.colorScheme.surface.lesserAlpha(0.8f)
+                        ) else DarkModeColorTopBars
                     ),
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -57,7 +57,10 @@ import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.DrawerNavItem
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
+import com.scm.scm.presentation.theme.DarkModeColor
+import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.presentation.theme.NileBlue
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
@@ -91,7 +94,9 @@ fun MainScreen(
         drawerContent = {
 
             ModalDrawerSheet(
-                drawerContainerColor = if (LocalLightMode.current.value) Chambray else MaterialTheme.colorScheme.surface.lesserAlpha(0.8f),
+                drawerContainerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
+                    0.9f
+                ) else DarkModeColorTopBars,
                 drawerTonalElevation = 16.dp,
                 modifier = Modifier.padding(end = 100.dp)
                     .navigationBarsPadding()
@@ -101,7 +106,7 @@ fun MainScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(top = /* Calculate the height of DrawerProfilePreview + Spacer */ 180.dp)
-                            .background(Color.White)
+                            .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
                     )
                     Column(modifier = Modifier.fillMaxHeight()
                         .verticalScroll(rememberScrollState())) {
@@ -114,7 +119,7 @@ fun MainScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         DrawerNavItem.mainScreenDrawerItems().forEachIndexed { navIndex , navItem  ->
                             NavigationDrawerItem(
-                                label = { Text(text = navItem.title) } ,
+                                label = { Text(text = navItem.title , color = MaterialTheme.colorScheme.onSurface) } ,
                                 selected = navIndex == selectedItemIndex ,
                                 onClick = {
                                     selectedItemIndex = navIndex
@@ -127,7 +132,8 @@ fun MainScreen(
                                     Icon(
                                         imageVector = if (navIndex == selectedItemIndex)
                                             navItem.selectedIcon else navItem.unSelectedIcon  ,
-                                        contentDescription = null
+                                        contentDescription = null ,
+                                        tint = MaterialTheme.colorScheme.onSurface
                                     )
                                 } ,
                                 badge = {
@@ -148,7 +154,7 @@ fun MainScreen(
 
     ) {
         Scaffold(
-            containerColor = if (LocalLightMode.current.value) Color.White else IconsColor,
+            containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColor,
             modifier = Modifier.fillMaxSize(),
             snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) },
             //topBar
@@ -157,7 +163,7 @@ fun MainScreen(
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
                             0.9f
-                        ) else MaterialTheme.colorScheme.surface.lesserAlpha(0.8f)
+                        ) else DarkModeColorTopBars
                     ),
                     title = {
                         Text(

@@ -42,6 +42,8 @@ import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
+import com.scm.scm.presentation.theme.DarkModeColor
+import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
@@ -95,15 +97,18 @@ fun ChatItemModel(
                     contentScale = ContentScale.FillBounds
                 )
                 if (uiChatModel.chat.imageFileId == null) {
-                    Text(uiChatModel.chat.chatName.slice(0..1).uppercase())
+                    Text(uiChatModel.chat.chatName.slice(0..1).uppercase()  ,
+                        color = Color.White)
                 }
             }
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(2f)) {
                 Text(
-                    uiChatModel.chat.chatName, style = MaterialTheme.typography.titleMedium,
+                    uiChatModel.chat.chatName,
+                    style = MaterialTheme.typography.titleMedium,
                     overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
+                    maxLines = 1 ,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
@@ -206,7 +211,7 @@ fun DrawerProfilePreview(
             .height(180.dp)
             .background(if (LocalLightMode.current.value) Chambray.lesserAlpha(
                 0.9f
-            ) else MaterialTheme.colorScheme.surface.lesserAlpha(0.8f))
+            ) else DarkModeColorTopBars)
     ) {
         ProfileImage(
             profileFileItem = mainUserProfile,

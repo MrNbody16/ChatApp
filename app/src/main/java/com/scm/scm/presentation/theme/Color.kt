@@ -22,3 +22,7 @@ val RegentStBlue = Color(0xFFA3C7E0)
 val LinkWater = Color(0xFFD0E4F1)
 
 val IconsColor = Color(0xFF50A7EA)
+
+
+val DarkModeColor = Color(0xFF1D2733)
+val DarkModeColorTopBars = Color(0xFF263244)
