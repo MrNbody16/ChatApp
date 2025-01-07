@@ -92,7 +92,6 @@ fun MainScreen(
     ModalNavigationDrawer(
         drawerState = drawerState ,
         drawerContent = {
-
             ModalDrawerSheet(
                 drawerContainerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
                     0.9f
@@ -126,6 +125,7 @@ fun MainScreen(
                                     drawerScope.launch{
                                         // nav to page
                                         drawerState.close()
+                                        selectedItemIndex = -1
                                     }
                                 } ,
                                 icon= {
@@ -146,7 +146,6 @@ fun MainScreen(
                             Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
-
                 }
             }
         } ,

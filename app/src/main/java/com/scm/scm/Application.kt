@@ -11,7 +11,7 @@ import kotlin.random.Random
 
 
 val Context.dataStore by preferencesDataStore(name = "settings")
-val LocalLightMode = compositionLocalOf { mutableStateOf(true) }
+val LocalLightMode = compositionLocalOf { mutableStateOf(true)}
 val LocalNavController = compositionLocalOf<NavHostController> {
     error("No NavController provided")
 }

@@ -90,6 +90,10 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StartViews() {
+    var loginVerificationState by remember {
+        mutableStateOf(LogInStates.NONE)
+    }
+
     SnackBarLauncher.apply {
         snackbarHostState = remember {
             SnackbarHostState()
@@ -103,33 +107,34 @@ fun StartViews() {
                 .getBoolean("lightMode", true)
         )
     }
-    var loginVerificationState by remember {
-        mutableStateOf(LogInStates.NONE)
-    }
-    CompositionLocalProvider(LocalLightMode provides lightMode) {
-        ScmTheme(darkTheme = !lightMode.value) {
-
-            /*val mainViewModel = viewModel<MainScreenViewModel>(
-                factory = MainScreenVwFactory(
-                    LocalContext.current, DatabaseRepo(
-                        AppDatabase.getInstance(
-                            LocalContext.current.applicationContext
-                        )
-                    ), RemoteRepo()
-                )
-            )*/
-
-//            MainScreen(viewModel = mainViewModel) { }
-            /*val chatsViewModel = viewModel<ChatsViewModel>(
-                factory = ChatsViewModelFactory("d788a2ce-c021-4cf0-81ea-da37136dc838" ,
-                    LocalContext.current ,
-                    ChatsRepo(AppDatabase.getInstance(LocalContext.current.applicationContext))
-            ))
-            ChatScreen(viewModel = chatsViewModel)*/
-            Navigation()
+    LaunchedEffect(lightMode.value) {
+        context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE).edit().apply {
+            putBoolean("lightMode" , lightMode.value)
+            apply()
         }
     }
+    CompositionLocalProvider(LocalLightMode provides lightMode) {
+    ScmTheme(darkTheme = !LocalLightMode.current.value) {
+        /*val mainViewModel = viewModel<MainScreenViewModel>(
+            factory = MainScreenVwFactory(
+                LocalContext.current, DatabaseRepo(
+                    AppDatabase.getInstance(
+                        LocalContext.current.applicationContext
+                    )
+                ), RemoteRepo()
+            )
+        )*/
 
+//            MainScreen(viewModel = mainViewModel) { }
+        /*val chatsViewModel = viewModel<ChatsViewModel>(
+            factory = ChatsViewModelFactory("d788a2ce-c021-4cf0-81ea-da37136dc838" ,
+                LocalContext.current ,
+                ChatsRepo(AppDatabase.getInstance(LocalContext.current.applicationContext))
+        ))
+        ChatScreen(viewModel = chatsViewModel)*/
+        Navigation()
+    }
+    }
 }
 
 @Preview(showBackground = true)
