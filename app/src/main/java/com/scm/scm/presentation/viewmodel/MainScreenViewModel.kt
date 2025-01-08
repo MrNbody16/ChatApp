@@ -15,11 +15,13 @@ import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.DatabaseRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.UiChatModel
+import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,6 +62,10 @@ class MainScreenViewModel(
 
     val mainUser = data.mainUser
     val mainUserProfile = MutableStateFlow<FileItemEntity?>(null)
+
+    private var searchJob : Job ?= null
+    private val _searchUsersState = MutableStateFlow<List<UiUserModel>?>(null)
+    val searchUsersState get() = _searchUsersState.asStateFlow()
 
 
     init {
@@ -137,7 +143,18 @@ class MainScreenViewModel(
             }
             _uiState.value = uiStateList
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<List<UiChatModel>>())
-
-
     }
+
+    fun startUserSearchMode(){
+        searchJob = viewModelScope.launch(Dispatchers.IO){
+            db.userDao().getAllUsersWithProfile().collect {
+                _searchUsersState.value = it
+            }
+        }
+    }
+    fun closeSearchJob(){
+        searchJob?.cancel()
+        _searchUsersState.value = null
+    }
+
 }

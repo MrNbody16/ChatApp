@@ -40,6 +40,7 @@ import com.scm.scm.R
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
@@ -249,6 +250,52 @@ fun DrawerProfilePreview(
         }
     }
 }
+
+
+@Composable
+fun ContactItemModel(
+    modifier: Modifier = Modifier,
+    uiUserModel: UiUserModel,
+    onItemClicked: (String) -> Unit,
+) {
+
+    Row(modifier = Modifier.safeClickable() {
+        onItemClicked("")
+    }) {
+        Row(
+            modifier = Modifier
+                .then(modifier)
+                .padding(8.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Box(
+                modifier = Modifier.wrapContentSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                ProfileImage(modifier = Modifier , profileFileItem = uiUserModel.profileFile , name =uiUserModel.user.name )
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(2f)) {
+                Text(
+                    uiUserModel.user.name, style = MaterialTheme.typography.titleMedium,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "state",
+                    color = MaterialTheme.colorScheme.onSurface.lesserAlpha(),
+                    style = MaterialTheme.typography.bodySmall,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
 
 
 @Preview(showBackground = true)

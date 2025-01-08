@@ -52,4 +52,11 @@ interface UserDao {
     """)
     fun getUsersWithProfileIds(userIds : List<String>) : Flow<List<UiUserModel>>
 
+    @Query("""
+        SELECT u.* , f.* 
+        FROM users as u 
+        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
+    """)
+    fun getAllUsersWithProfile(): Flow<List<UiUserModel>>
+
 }
