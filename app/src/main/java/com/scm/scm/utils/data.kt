@@ -8,6 +8,7 @@ import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
+import com.scm.scm.data.model.VLanEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,6 +18,7 @@ import java.util.Date
 import java.util.UUID
 import kotlin.arrayOf
 import kotlin.random.Random
+import kotlin.random.nextInt
 
 object data {
 
@@ -243,6 +245,36 @@ object data {
     }
 
 
+    val vLands : List<VLanEntity> by lazy {
+        val existingVlanIds = mutableSetOf<String>()
+        val activeVLanIndex = Random.nextInt(10)
+        List(10) {index ->
+            var uniqueVlanId: String
+            do {
+                uniqueVlanId = (1..6).joinToString("") { Random.nextInt(16).toString(16).uppercase() } // // Generate 6-digit hex
+            } while (existingVlanIds.contains(uniqueVlanId))
+            existingVlanIds.add(uniqueVlanId)
+            val isActive = index == activeVLanIndex
+            VLanEntity(
+                vlanId = uniqueVlanId, // Unique vlanId
+                name = generateRandomString(8), // Random name of 8 characters
+                status = isActive,
+                lastConnection = if (isActive) {
+                    Date(System.currentTimeMillis() - 3_600_000) // 1 hour ago for the active VLAN
+                } else {
+                    Date(System.currentTimeMillis() - Random.nextLong(3_600_000, 1_000_000_000)) // Random past date
+                },
+                ipAddress = generateRandomIp(),
+                netmask = generateRandomIp(),
+                gateway = generateRandomIp(),
+                dns = generateRandomIp(),
+                activePeers = if (isActive) Random.nextInt(5, 20) else Random.nextInt(0, 5) // More peers for active VLAN
+            )
+        }
+    }
+
+
+
 
     fun addMockData(scope : CoroutineScope = CoroutineScope(Dispatchers.IO + Job()), context : Context) {
         if (!context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
@@ -274,6 +306,7 @@ object data {
                 db.messageDao().insert(*data.messages.toTypedArray())
                 Log.i("Tag", "onCreate: Messages")
                 db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
+                db.vLanDao().insert(*data.vLands.toTypedArray())
                 Log.i("Tag", "onCreate: LastMessages")
                 context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE).edit().apply {
                     putBoolean("oneTimeMock" , true)

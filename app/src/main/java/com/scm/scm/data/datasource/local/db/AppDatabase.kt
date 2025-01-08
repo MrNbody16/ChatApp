@@ -10,16 +10,18 @@ import com.scm.scm.data.datasource.local.dao.FileListDao
 import com.scm.scm.data.datasource.local.dao.LastMessageDao
 import com.scm.scm.data.datasource.local.dao.MessageDao
 import com.scm.scm.data.datasource.local.dao.UserDao
+import com.scm.scm.data.datasource.local.dao.VLanDao
 import com.scm.scm.data.datasource.local.db.converters.Converters
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
+import com.scm.scm.data.model.VLanEntity
 
 @Database(
     entities = [UserEntity::class, ChatEntity::class, FileItemEntity::class,
-        MessageEntity::class, LastMessageEntity::class], version = 1
+        MessageEntity::class, LastMessageEntity::class , VLanEntity::class], version = 1
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -28,6 +30,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun lastMessageDao(): LastMessageDao
     abstract fun messageDao(): MessageDao
     abstract fun userDao(): UserDao
+    abstract fun vLanDao() : VLanDao
 
     companion object {
         @Volatile

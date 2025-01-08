@@ -24,17 +24,20 @@ import com.scm.scm.presentation.screens.contacts.ContactsScreen
 import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
+import com.scm.scm.presentation.screens.vlan.VLanScreen
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
+import com.scm.scm.presentation.viewmodel.VLanViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
+import com.scm.scm.presentation.viewmodel.factories.VLanVmFactory
 import kotlinx.serialization.Serializable
 
 
 enum class Screen {
-    SPLASH, LOGIN, ACTIVATE, HOME, CHAT, CHAT_DETAILS, PROFILE, SETTINGS , CONTACTS
+    SPLASH, LOGIN, ACTIVATE, HOME, CHAT, CHAT_DETAILS, PROFILE, SETTINGS , CONTACTS , VLAN
 }
 
 @Serializable
@@ -53,6 +56,9 @@ sealed class NavigationItem(val route: String) {
 
     @Serializable
     object CHAT : NavigationItem(Screen.CHAT.name)
+
+    @Serializable
+    object VLan : NavigationItem(Screen.VLAN.name)
 
     @Serializable
     object CHAT_DETAILS : NavigationItem(Screen.CHAT_DETAILS.name)
@@ -116,6 +122,11 @@ fun Navigation() {
                     factory = ContactsVmFactory(LocalContext.current)
                 )
                 ContactsScreen(viewModel = contactsVm)
+            }
+
+            composable(NavigationItem.VLan.route) {
+                val vlanVm = viewModel<VLanViewModel>(factory = VLanVmFactory(LocalContext.current))
+                VLanScreen(vlanVm)
             }
         }
     }

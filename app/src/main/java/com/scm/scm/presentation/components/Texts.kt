@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +41,7 @@ import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
+import java.time.LocalDateTime
 import java.util.Date
 
 enum class MessageTextPosition {
@@ -168,4 +173,41 @@ private fun MessageTextPrev() {
 
     }
 
+}
+
+@Composable
+fun CountUpTimer(startDate: Date) {
+    var elapsedTime by remember { mutableStateOf(0L) }
+    // LaunchedEffect to continuously update the elapsed time
+    LaunchedEffect (startDate) {
+        while (true) {
+            // Calculate the duration between the current time and the start date
+            elapsedTime = Date().time - startDate.time
+            // Delay for a short time before updating again
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+
+    val animatedHours = animateFloatAsState(targetValue = (elapsedTime.toFloat() / (1000 * 60 * 60)) % 24)
+    val animatedMinutes = animateFloatAsState(targetValue = (elapsedTime.toFloat() / (1000 * 60)) % 60)
+    val animatedSeconds = animateFloatAsState(targetValue = (elapsedTime.toFloat() / 1000) % 60)
+
+    // Display the elapsed time in a Text composable with animated values
+    Text(
+        text = "${animatedHours.value.toInt()} : ${animatedMinutes.value.toInt()} : ${animatedSeconds.value.toInt()} ago",
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(16.dp) ,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun CountUpTimerPreview() {
+    // Example start time
+    val startDate = Date(System.currentTimeMillis() - (2 * 60 * 60 * 1000 + 45 * 60 * 1000)) // 2 hours 45 minutes ago
+    Row {
+        CountUpTimer(startDate = startDate)
+    }
 }

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -25,6 +26,11 @@ data class DrawerNavItem(
                 title = "New Group",
                 selectedIcon = Icons.Outlined.Group ,
                 unSelectedIcon = Icons.Outlined.Group,
+            ),
+            DrawerNavItem(
+                title = "VLan" ,
+                selectedIcon = Icons.Outlined.Lan ,
+                unSelectedIcon = Icons.Outlined.Lan
             ),
             DrawerNavItem(
                 title = "Contacts",

@@ -78,6 +78,8 @@ fun Modifier.safeClickable(
 
 
 
+
+
 fun formatNewMessages(value: Int): String {
     return if (value >= 1000 && value < 100000) {
         // Divide by 1000 and format to 1 decimal place

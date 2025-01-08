@@ -37,6 +37,12 @@ fun generateRandomString(length: Int): String {
         .joinToString("")
 }
 
+// Helper function to generate random IP addresses
+fun generateRandomIp(): String {
+    return (1..4).joinToString(".") { Random.nextInt(0, 256).toString() }
+}
+
+
 fun generateRandomScm(length: Int): String {
     val chars = "0123456789"
     return (1..length)

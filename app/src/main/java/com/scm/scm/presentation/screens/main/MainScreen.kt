@@ -195,6 +195,8 @@ fun MainScreen(
                                     }
                                     if (navItem.title.equals("Contacts"))
                                         navController.navigate(NavigationItem.Contacts.route)
+                                    else if (navItem.title.equals("VLan"))
+                                        navController.navigate(NavigationItem.VLan.route)
                                 },
                                 icon = {
                                     Icon(
