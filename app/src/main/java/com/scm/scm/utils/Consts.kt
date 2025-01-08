@@ -7,7 +7,7 @@ object Consts {
     const val ConfigSp = "configs"
 
     val IconSize = 28.dp
-    val SmallProfileImageSize = 48.dp
+    val SmallProfileImageSize = 52.dp
     val BiggerProfileImageSize = 72.dp
 
     val MessageTopStartRadius = 18.dp

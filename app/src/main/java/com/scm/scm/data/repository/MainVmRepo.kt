@@ -1,8 +1,11 @@
 package com.scm.scm.data.repository
 
+import android.content.Context
 import com.scm.scm.data.datasource.local.db.AppDatabase
 
-class DatabaseRepo(private val db : AppDatabase) {
+class MainVmRepo(override val context: Context) : Repository {
+
+    private val db = AppDatabase.getInstance(context)
 
     fun uiChatsAsFlow() = db.chatDao().getUiChats()
     suspend fun uiChat(chatId :String) = db.chatDao().getUiChat(chatId)
@@ -14,5 +17,6 @@ class DatabaseRepo(private val db : AppDatabase) {
     fun getAllLastMessages() = db.lastMessageDao().getAllLastMessages()
     fun getAllFilesList() = db.fileListDao().getAllFiles()
     fun getFile(fileId : Int) = db.fileListDao().getFileItem(fileId)
-    fun getContacts() = db.userDao().getAllUsersWithProfile()
+    fun getContacts() = db.userDao().getAllContacts()
+
 }

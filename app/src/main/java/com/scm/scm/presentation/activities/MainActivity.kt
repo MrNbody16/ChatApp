@@ -1,50 +1,26 @@
 package com.scm.scm.presentation.activities
 
 import android.content.Context
-import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
-import android.view.View
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
 
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.scm.scm.LocalLightMode
 import com.scm.scm.data.datasource.local.db.AppDatabase
-import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.theme.ScmTheme
-import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
-import com.scm.scm.utils.storeFilesFromRemote
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import com.scm.scm.R
-import com.scm.scm.data.repository.ChatsRepo
-import com.scm.scm.data.repository.DatabaseRepo
+import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.presentation.navigation.Navigation
-import com.scm.scm.presentation.screens.chats.ChatScreen
-import com.scm.scm.presentation.screens.main.MainScreen
-import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
-import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
-import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
-import kotlinx.coroutines.GlobalScope
-import kotlin.getValue
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,7 +90,7 @@ fun StartViews() {
 private fun TopAppBarStatePrev() {
     val context = LocalContext.current
     val viewModel = remember {
-        MainScreenViewModel(context, DatabaseRepo(AppDatabase.getInstance(context)), RemoteRepo())
+        MainScreenViewModel(context, MainVmRepo(context), RemoteRepo(context))
     }
     StartViews()
 }

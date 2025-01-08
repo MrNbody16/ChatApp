@@ -4,9 +4,11 @@ import android.R
 import android.content.Context
 import android.util.TypedValue
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -14,6 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.scm.scm.LocalLightMode
+import com.scm.scm.presentation.theme.Chambray
+import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import kotlinx.coroutines.CoroutineScope
 
@@ -53,13 +58,14 @@ class ClickState(private val debounceTime: Long) {
         }
     }
 }
+
+
 @Composable
 fun Modifier.safeClickable(
     debounceTime: Long = 1000L, // Optional: Set a debounce time (default 1 second)
     onClick: () -> Unit
 ): Modifier {
     val clickState = remember { ClickState(debounceTime) }
-
     return clickable(
         onClick = {
             if (clickState.isClickable()) {
@@ -98,6 +104,17 @@ fun TextFieldDefaults.chatTextFieldColors() = colors(
     unfocusedIndicatorColor = Color.Transparent,
 
 )
+
+
+
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+fun TopAppBarDefaults.scmTopAppBarColor() =
+    topAppBarColors(
+        containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
+            0.9f
+        ) else DarkModeColorTopBars
+    )
 
 
 

@@ -66,7 +66,7 @@ import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.AppDatabase
-import com.scm.scm.data.repository.DatabaseRepo
+import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.DrawerNavItem
 import com.scm.scm.presentation.navigation.NavigationItem
@@ -74,7 +74,6 @@ import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
-import com.scm.scm.presentation.theme.NileBlue
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
@@ -194,6 +193,8 @@ fun MainScreen(
                                         drawerState.close()
                                         selectedItemIndex = -1
                                     }
+                                    if (navItem.title.equals("Contacts"))
+                                        navController.navigate(NavigationItem.Contacts.route)
                                 },
                                 icon = {
                                     Icon(
@@ -239,6 +240,7 @@ fun MainScreen(
                                 modifier = Modifier.padding(start = 8.dp)
                             )
                         else {
+                            //  add the component
                             BasicTextField(
                                 value = querySearch,
                                 onValueChange = { newText ->
@@ -252,7 +254,8 @@ fun MainScreen(
                                 keyboardActions = KeyboardActions(
                                     onDone = {
                                         keyboardController?.hide()
-                                        focusManager.clearFocus()}),
+                                        focusManager.clearFocus()
+                                    }),
                                 cursorBrush = SolidColor(IconsColor),
                                 decorationBox = { innerTextField ->
                                     if (querySearch.isEmpty()) {
@@ -260,8 +263,12 @@ fun MainScreen(
                                             text = "Search",
                                             style = TextStyle(
                                                 color = Color.White,
-                                                fontSize = 18.sp),) }
-                                    innerTextField() })
+                                                fontSize = 18.sp
+                                            ),
+                                        )
+                                    }
+                                    innerTextField()
+                                })
                         }
                     },
                     navigationIcon = {
@@ -323,9 +330,7 @@ fun MainScreen(
             floatingActionButtonPosition = FabPosition.End,
             floatingActionButton = {
                 FloatingActionButton(
-                    onClick = {
-
-                    },
+                    onClick = {},
                     shape = CircleShape,
                     containerColor = IconsColor,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp)
@@ -361,7 +366,11 @@ fun MainScreen(
                             .padding(8.dp)
                     ) {
                         if (querySearch != "") {
-                            Text("Chats", style = MaterialTheme.typography.bodyMedium , color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                "Chats",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
 
                         }
                         LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
@@ -380,7 +389,11 @@ fun MainScreen(
                             .navigationBarsPadding()
                     ) {
                         if (querySearch != "") {
-                            Text("Contacts", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                "Contacts",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
                         }
                         LazyColumn(modifier = Modifier.padding(8.dp)) {
                             itemsIndexed(filteredAllUsers ?: emptyList()) { index, contact ->
@@ -403,8 +416,8 @@ private fun MainScreenPrev() {
         factory =
         MainScreenVwFactory(
             LocalContext.current,
-            DatabaseRepo(AppDatabase.getInstance(LocalContext.current)),
-            RemoteRepo()
+            MainVmRepo(LocalContext.current),
+            RemoteRepo(LocalContext.current)
         )
     )
     MainScreen(viewModel = viewModel) {

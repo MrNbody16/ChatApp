@@ -8,7 +8,7 @@ import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
-import com.scm.scm.data.repository.DatabaseRepo
+import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.domain.model.UiUserModel
@@ -18,14 +18,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class MainScreenViewModel(
     private val context: Context,
-    private val dbRepo: DatabaseRepo,
+    private val dbRepo: MainVmRepo,
     private val remoteRepo: RemoteRepo
 ) : ViewModel() {
 

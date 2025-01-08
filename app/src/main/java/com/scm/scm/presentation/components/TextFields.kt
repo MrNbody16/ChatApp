@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -23,14 +25,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.chatTextFieldColors
@@ -106,9 +114,11 @@ fun ChatInputEditText(
     // Animate the height
     val animatedHeight by animateDpAsState(targetValue = desiredHeight)
     Box(
-        modifier = Modifier.then(
-            modifier
-        ).height(animatedHeight)
+        modifier = Modifier
+            .then(
+                modifier
+            )
+            .height(animatedHeight)
             .verticalScroll(inputTextScrollState)
     ) {
         BasicTextField(
@@ -173,3 +183,34 @@ fun ChatInputEditText(
     }
 
 }
+
+@Composable
+fun SearchTextField(modifier: Modifier = Modifier , value : String ,
+                   onValueChange : (String) -> Unit  ,
+                    focusRequester : FocusRequester ,
+                    keyboardController : SoftwareKeyboardController? ,
+                    focusManager : FocusManager) {
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange ,
+        modifier = Modifier
+            .focusRequester(focusRequester)
+            .padding(16.dp),
+        textStyle = TextStyle(color = Color.White, fontSize = 18.sp),
+        keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(
+            onDone = {
+                keyboardController?.hide()
+                focusManager.clearFocus()}),
+        cursorBrush = SolidColor(IconsColor),
+        decorationBox = { innerTextField ->
+            if (value.isEmpty()) {
+                Text(
+                    text = "Search",
+                    style = TextStyle(
+                        color = Color.White,
+                        fontSize = 18.sp),) }
+            innerTextField() })
+}
+
+

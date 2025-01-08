@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 
-class ChatsViewModelFactory(
+class ChatsVmFactory(
     private val chatId : String ,
     private val context : Context ,
     private val chatsRepo : ChatsRepo

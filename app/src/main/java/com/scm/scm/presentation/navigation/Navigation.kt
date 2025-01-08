@@ -17,22 +17,24 @@ import androidx.navigation.navArgument
 import com.scm.scm.LocalNavController
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.ChatsRepo
-import com.scm.scm.data.repository.DatabaseRepo
+import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.presentation.screens.chats.ChatScreen
+import com.scm.scm.presentation.screens.contacts.ContactsScreen
 import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
+import com.scm.scm.presentation.viewmodel.ContactsViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
-import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
+import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
+import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
-import com.scm.scm.utils.data
 import kotlinx.serialization.Serializable
 
 
 enum class Screen {
-    SPLASH, LOGIN, ACTIVATE, HOME, CHAT, CHAT_DETAILS, PROFILE, SETTINGS
+    SPLASH, LOGIN, ACTIVATE, HOME, CHAT, CHAT_DETAILS, PROFILE, SETTINGS , CONTACTS
 }
 
 @Serializable
@@ -42,6 +44,9 @@ sealed class NavigationItem(val route: String) {
 
     @Serializable
     object Activate : NavigationItem(Screen.ACTIVATE.name)
+
+    @Serializable
+    object Contacts : NavigationItem(Screen.CONTACTS.name)
 
     @Serializable
     object HOME : NavigationItem(Screen.HOME.name)
@@ -87,8 +92,8 @@ fun Navigation() {
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
                     factory = MainScreenVwFactory(
                         LocalContext.current,
-                        DatabaseRepo(AppDatabase.getInstance(LocalContext.current)),
-                        RemoteRepo()
+                        MainVmRepo(LocalContext.current),
+                        RemoteRepo(LocalContext.current)
                     )
                 ), updateTitle = {})
 
@@ -97,13 +102,20 @@ fun Navigation() {
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType })
             ) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
-                    factory = ChatsViewModelFactory(
+                    factory = ChatsVmFactory(
                         backStackEntry.arguments?.getString("chatId") ?: "",
                         LocalContext.current,
-                        ChatsRepo(AppDatabase.getInstance(LocalContext.current))
+                        ChatsRepo(LocalContext.current)
                     )
                 )
                 ChatScreen(viewModel = chatScreenViewModel)
+            }
+
+            composable(NavigationItem.Contacts.route) {
+                val contactsVm = viewModel<ContactsViewModel>(
+                    factory = ContactsVmFactory(LocalContext.current)
+                )
+                ContactsScreen(viewModel = contactsVm)
             }
         }
     }

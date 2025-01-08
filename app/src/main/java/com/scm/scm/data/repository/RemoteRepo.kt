@@ -1,4 +1,7 @@
 package com.scm.scm.data.repository
 
-class RemoteRepo {
+import android.content.Context
+
+class RemoteRepo(override val context: Context) : Repository {
+
 }

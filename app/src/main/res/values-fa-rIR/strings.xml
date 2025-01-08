@@ -23,6 +23,11 @@
 
     <string name="lightModeSwitch">Change Light Mode icon</string>
 
+    <string name="contacts">Contacts</string>
+
+    <string name="newContact">New Contacts</string>
+    <string name="newGroups">New Groups</string>
+    <string name="newChannel">New Channel</string>
 
 
 </resources>

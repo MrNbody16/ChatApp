@@ -64,6 +64,15 @@ interface UserDao {
         WHERE isContacted = 1
     """
     )
-    fun getAllUsersWithProfile(): Flow<List<UiUserModel>>
+    fun getAllContacts(): Flow<List<UiUserModel>>
+
+    @Query(
+        """
+        SELECT u.* , f.* 
+        FROM users as u 
+        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
+    """
+    )
+    fun getAllUiUsers() : Flow<List<UiUserModel>>
 
 }

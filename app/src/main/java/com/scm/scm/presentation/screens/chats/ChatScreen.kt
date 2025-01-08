@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,9 +52,8 @@ import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
-import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
-import com.scm.scm.presentation.viewmodel.factories.ChatsViewModelFactory
+import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Keyboard
 import com.scm.scm.utils.Logger
@@ -117,9 +115,11 @@ fun ChatScreen(
             containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColor,
             modifier = modifier
                 .imePadding(),
+            // remove this snackbar
             snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
             topBar = {
                 TopAppBar(
+                    // use the extension
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
                             0.9f
@@ -265,10 +265,10 @@ fun ChatScreen(
 private fun ChatScreenPrev() {
     val context = LocalContext.current
     val chatsViewModel = viewModel<ChatsViewModel>(
-        factory = ChatsViewModelFactory(
+        factory = ChatsVmFactory(
             "913a6403-a98c-4dd3-8078-9a195ffd0f46",
             LocalContext.current,
-            ChatsRepo(AppDatabase.getInstance(LocalContext.current.applicationContext))
+            ChatsRepo(LocalContext.current)
         )
     )
     SnackBarLauncher.apply {
