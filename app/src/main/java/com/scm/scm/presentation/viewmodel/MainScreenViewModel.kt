@@ -1,12 +1,8 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
@@ -16,27 +12,16 @@ import com.scm.scm.data.repository.DatabaseRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.domain.model.UiUserModel
-import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
-import com.scm.scm.utils.generateRandomString
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.random.Random
-import kotlin.random.nextInt
 
 class MainScreenViewModel(
     private val context: Context,
@@ -54,7 +39,6 @@ class MainScreenViewModel(
 
     private val messages = MutableStateFlow(emptyList<MessageEntity>())
 
-    private val db = AppDatabase.getInstance(context)
 
     private val _uiState = MutableStateFlow(emptyList<UiChatModel>())
     val uiState = _uiState.asStateFlow()
@@ -71,35 +55,31 @@ class MainScreenViewModel(
     init {
         viewModelScope.launch(Dispatchers.IO) {
 
+
             launch {
-                db.messageDao().getNewMessagesCountAsFlow().collect {
-                    _messageCount.value = it
-                }
-            }
-            launch {
-                db.chatDao().getAllChats().collect {
+                dbRepo.getAllChats().collect {
                     _chat.value = it
                 }
             }
             launch {
-                db.lastMessageDao().getAllLastMessages().collect {
+                dbRepo.getAllLastMessages().collect {
                     _lastMessages.value = it
                 }
             }
             launch {
-                db.fileListDao().getAllFiles().collect {
+                dbRepo.getAllFilesList().collect {
                     _filesList.value = it
                 }
             }
             launch {
-                db.messageDao().getAllMessages().collect {
+                dbRepo.getAllMessages().collect {
                     messages.value = it
                 }
             }
 
             launch{
                 if (mainUser.profilePicFileId != null) {
-                    db.fileListDao().getFileItem(mainUser.profilePicFileId!!).collect {
+                    dbRepo.getFile(mainUser.profilePicFileId!!).collect {
                         mainUserProfile.value = it
                     }
                 }
@@ -147,7 +127,7 @@ class MainScreenViewModel(
 
     fun startUserSearchMode(){
         searchJob = viewModelScope.launch(Dispatchers.IO){
-            db.userDao().getAllUsersWithProfile().collect {
+            dbRepo.getContacts().collect {
                 _searchUsersState.value = it
             }
         }

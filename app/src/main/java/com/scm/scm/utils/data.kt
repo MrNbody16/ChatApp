@@ -245,8 +245,8 @@ object data {
 
 
     fun addMockData(scope : CoroutineScope = CoroutineScope(Dispatchers.IO + Job()), context : Context) {
-        if (context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
-                .getBoolean("oneTimeMock", true)) {
+        if (!context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+                .getBoolean("oneTimeMock", false)) {
             scope.launch(Dispatchers.IO) {
                 val db = AppDatabase.getInstance(context.applicationContext)
                 Log.i("Tag", "onCreate: Starting")
@@ -276,8 +276,9 @@ object data {
                 db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
                 Log.i("Tag", "onCreate: LastMessages")
                 context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE).edit().apply {
-                    putBoolean("oneTimeMock" , false)
+                    putBoolean("oneTimeMock" , true)
                     apply()
+                    commit()
                 }
             }
         }

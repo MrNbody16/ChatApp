@@ -13,50 +13,57 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface UserDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(user : UserEntity)
+    suspend fun insert(user: UserEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg users : UserEntity)
+    suspend fun insert(vararg users: UserEntity)
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun update(user : UserEntity)
+    suspend fun update(user: UserEntity)
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun update(vararg users : UserEntity)
+    suspend fun update(vararg users: UserEntity)
 
     @Delete
-    suspend fun delete(user : UserEntity)
+    suspend fun delete(user: UserEntity)
 
     @Delete
-    suspend fun delete(vararg user : UserEntity)
+    suspend fun delete(vararg user: UserEntity)
 
     @Query("SELECT * FROM users")
-    fun getAllUsers() : Flow<List<UserEntity>>
+    fun getAllUsers(): Flow<List<UserEntity>>
 
     @Query("SELECT * FROM users WHERE uuid = :uuid LIMIT 1")
-    suspend fun getUserById(uuid : String) : UserEntity
+    suspend fun getUserById(uuid: String): UserEntity
 
-    @Query("""
+    @Query(
+        """
         SELECT u.* , f.* 
         FROM users as u 
         LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
         WHERE u.uuid IN (:uuid)
-    """)
-    suspend fun getUserByIdUiUser(uuid : String) : UiUserModel
+    """
+    )
+    suspend fun getUserByIdUiUser(uuid: String): UiUserModel
 
-    @Query("""
+    @Query(
+        """
         SELECT u.* , f.* 
         FROM users as u 
         LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
         WHERE u.uuid IN (:userIds)
-    """)
-    fun getUsersWithProfileIds(userIds : List<String>) : Flow<List<UiUserModel>>
+    """
+    )
+    fun getUsersWithProfileIds(userIds: List<String>): Flow<List<UiUserModel>>
 
-    @Query("""
+    @Query(
+        """
         SELECT u.* , f.* 
         FROM users as u 
         LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
-    """)
+        WHERE isContacted = 1
+    """
+    )
     fun getAllUsersWithProfile(): Flow<List<UiUserModel>>
 
 }
