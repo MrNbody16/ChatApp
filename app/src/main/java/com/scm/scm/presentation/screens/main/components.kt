@@ -1,5 +1,8 @@
 package com.scm.scm.presentation.screens.main
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,13 +22,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.ModeNight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -206,6 +216,20 @@ fun DrawerProfilePreview(
     scmNum: String
 ) {
     val lightMode = LocalLightMode.current
+
+    var isRotating by remember {
+        mutableStateOf(false)
+    }
+    val rotation by animateFloatAsState(
+        targetValue = if (isRotating) 0f else 360f,
+        animationSpec = tween(durationMillis = 400, easing = LinearEasing),
+        finishedListener = {
+            if (isRotating) {
+                lightMode.value = !lightMode.value
+                isRotating = false
+            }
+        }
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -226,11 +250,14 @@ fun DrawerProfilePreview(
             imageVector = if (lightMode.value) Icons.Outlined.LightMode else Icons.Outlined.ModeNight,
             contentDescription = stringResource(R.string.lightModeSwitch),
             modifier = Modifier
+                .rotate(30f)
+                .graphicsLayer(rotationZ = rotation)
                 .align(Alignment.TopEnd)
+                .clip(CircleShape)
                 .padding(end = 24.dp , top = 32.dp , start = 32.dp , bottom = 32.dp)
                 .size(Consts.IconSize)
                 .safeClickable {
-                    lightMode.value = !lightMode.value
+                    isRotating = true
                 },
             tint = Color.White
         )

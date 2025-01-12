@@ -77,7 +77,7 @@ fun ChatInputRow(
         modifier = Modifier
             .fillMaxWidth()
             .imePadding()
-            .padding(top = 16.dp , end = 16.dp , start =  16.dp , bottom = 24.dp)
+            .padding(top = 16.dp, end = 16.dp, start = 16.dp, bottom = 24.dp)
     ) {
         Icon(imageVector = Icons.Rounded.Mood,
             tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
@@ -177,7 +177,7 @@ fun MessageItemModel(
         modifier = Modifier
             .then(modifier)
             .fillMaxWidth()
-            .padding(horizontal =  8.dp , vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ){
@@ -313,6 +313,20 @@ private fun Some() {
         }
 
     }
+}
+
+
+@Composable
+fun ImageFileItemModel(
+
+) {
+
+}
+
+@Preview
+@Composable
+private fun ImageFileItemModelPrev() {
+    ImageFileItemModel()
 }
 
 

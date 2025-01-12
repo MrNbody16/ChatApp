@@ -29,6 +29,7 @@ import java.util.Calendar
 import java.util.Collections
 import java.util.UUID
 import kotlin.random.Random
+import kotlin.random.nextInt
 
 class ChatsViewModel(
     private val context: Context,
@@ -81,7 +82,7 @@ class ChatsViewModel(
     init {
         Logger.i("uiMessageItems - ChatId", chatId)
         viewModelScope.launch(Dispatchers.IO) {
-            launch{
+            launch {
                 chatsRepo.getChat(chatId).collect {
                     _chat.value = it
                     _chat.value.let {
@@ -93,7 +94,7 @@ class ChatsViewModel(
                     }
                 }
             }
-            launch{
+            launch {
                 chatsRepo.getChatMessages(chatId).collect {
                     _messages.value = it
                 }
@@ -103,17 +104,41 @@ class ChatsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             while (true) {
                 delay(5000)
-                val sendingItems = messages.value.filter { it.message.state == MessageEntity.State.SENDING && it.message.sender == data.mainUser.uuid }
+                val sendingItems =
+                    messages.value.filter { it.message.state == MessageEntity.State.SENDING && it.message.sender == data.mainUser.uuid }
                 sendingItems.forEach {
                     chatsRepo.updateMessage(it.message.copy(state = MessageEntity.State.SENT))
                 }
                 delay(5000)
-                val sentItems = messages.value.filter { it.message.state == MessageEntity.State.SENT}
+                val sentItems =
+                    messages.value.filter { it.message.state == MessageEntity.State.SENT }
                 sentItems.forEach {
                     chatsRepo.updateMessage(it.message.copy(state = MessageEntity.State.SEEN))
                 }
             }
         }
+
+        /*viewModelScope.launch(Dispatchers.IO) {
+            while (true) {
+                delay(3000)
+                if (participans.value.isNullOrEmpty()) {
+                    val time = Calendar.getInstance().time
+                    val messages = MessageEntity(
+                        messageId = UUID.randomUUID().toString(),
+                        messageType = MessageEntity.Type.TEXT,
+                        content = generateRandomString(Random.nextInt(40)),
+                        fileId = emptyArray(),
+                        state = MessageEntity.State.RECEIVE,
+                        sender = participans.value.random().user.uuid,
+                        chatId = chatId,
+                        sendTime = time,
+                        sendTimeInMillis = time.time
+                    )
+                    chatsRepo.sendNewMessage(messages)
+                }
+            }
+        }*/
+
     }
 
     fun updateMessage(message: MessageEntity) {
