@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.domain.model.ProfiledChatModel
 import com.scm.scm.domain.model.UiChatModel
 import kotlinx.coroutines.flow.Flow
@@ -38,28 +39,26 @@ interface ChatDao {
     @Query("SELECT * FROM chats WHERE chatName LIKE :searchQuery")
     fun searchChatNamesByFlow(searchQuery : String) : Flow<List<ChatEntity>>
 
-    @Query("""
-        SELECT m.* , c.* , f.* 
-        FROM last_messages AS m 
-        INNER JOIN chats AS c 
-        ON m.last_msg_chat_id = c.chatId
+   /* @Query("""
+        SELECT c.* , f.*
+        FROM chats AS c 
         LEFT JOIN files AS f 
-        ON c.imageFileId = f.fileId
+        ON c.chatId = f.relatedId
+        WHERE f.purpose =:purpose
     """)
-    fun getUiChats() : Flow<List<UiChatModel>>
+    fun getUiChats(purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.CHAT) : Flow<List<UiChatModel>>*/
 
 
 
-    @Query("""
-        SELECT m.* , c.* , f.*
-        FROM last_messages AS m 
-        INNER JOIN chats AS c 
-        ON m.last_msg_chat_id = c.chatId
+   /* @Query("""
+        SELECT c.* , f.*
+        FROM chats AS c 
         LEFT JOIN files AS f 
-        ON c.imageFileId = f.fileId
-        WHERE c.chatId = :chatId
+        ON c.chatId = f.relatedId
+        WHERE f.purpose =:purpose AND c.chatId =:chatId
+        LIMIT 1
     """)
-    suspend fun getUiChat(chatId : String) : UiChatModel
+    suspend fun getUiChat(chatId:String , purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.CHAT) : UiChatModel*/
 
 
 
@@ -76,33 +75,31 @@ interface ChatDao {
     * but needs more thoughts and tests
     * for now i do create a join
     * */
-    @Query("""
+   /* @Query("""
         SELECT c.* , f.* 
         FROM chats AS c 
         LEFT JOIN files AS f 
         ON c.imageFileId = f.fileId 
         WHERE c.chatId = :chatId
         LIMIT 1
+    """)*/
+    @Query("""
+        SELECT c.* , f.*
+        FROM chats AS c 
+        LEFT JOIN files AS f 
+        ON c.chatId = f.fRelatedId
+        WHERE f.fPurpose =:purpose AND c.chatId =:chatId
+        LIMIT 1
     """)
-    fun getProfiledChatModel(chatId:String) : Flow<ProfiledChatModel>
+    fun getProfiledChatModel(chatId:String , purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.CHAT) : Flow<ProfiledChatModel>
 
-
-
-
-
-
-
-
-
-
-
-
-
-    //we have to add queries to search for anything.
-    // like search by userids
-    // like search by keywords in message contents
-    // like search for chat names (id)
-
-
+    @Query("""
+        SELECT c.* , f.*
+        FROM chats AS c 
+        LEFT JOIN files AS f 
+        ON c.chatId = f.fRelatedId
+        WHERE f.fPurpose =:purpose
+    """)
+    fun getProfiledChatModel(purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.CHAT) : Flow<List<ProfiledChatModel>>
 
 }

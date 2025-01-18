@@ -8,7 +8,6 @@ import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
-import com.scm.scm.domain.model.UiMessageModel
 import kotlinx.coroutines.flow.Flow
 
 
@@ -40,17 +39,6 @@ interface MessageDao {
     fun getChatMessages(chatId : String) : Flow<List<MessageEntity>>
 
 
-    /*
-    *
-    * SELECT c.chatId, COUNT(m.id) AS messageCount
-    FROM messages AS m
-    INNER JOIN chats AS c
-    ON m.chatId = c.chatId
-    WHERE m.state = 2  -- State.RECEIVE
-    GROUP BY c.chatId
-    *
-    * */
-
     @Query("""
     SELECT chatId, COUNT(m.messageId) AS messageCount
     FROM messages AS m
@@ -68,13 +56,8 @@ interface MessageDao {
     """)
     suspend fun getNewMessageCount(chatId : String): MessageCountModel
 
-    @Query("""
-        SELECT m.*, f.* 
-        FROM messages AS m
-        LEFT JOIN files AS f ON m.messageFiles = f.fileId
-        WHERE m.chatId = :chatId
-    """)
-    fun getMessagesWithTheirFiles(chatId : String) : Flow<List<UiMessageModel>>
+    @Query("SELECT * FROM messages WHERE chatId = :chatId ORDER BY sendTimeInMillis ASC")
+    fun getMessagesByChat(chatId : String) : Flow<List<MessageEntity>>
 
 
     @Query("SELECT * FROM messages")

@@ -54,7 +54,6 @@ import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.components.ErrorText
 import com.scm.scm.presentation.navigation.NavigationItem
-import com.scm.scm.presentation.screens.chats.X
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.DataStoreActions

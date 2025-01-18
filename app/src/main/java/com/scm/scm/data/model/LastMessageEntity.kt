@@ -24,7 +24,7 @@ data class LastMessageEntity (
     var messageId : String = "",
     var messageEntityType : MessageEntity.Type = MessageEntity.Type.TEXT,
     var content : String = "",
-    @ColumnInfo(name = "lastMessageFiles")var fileId : Array<Int> = arrayOf(),
+//    @ColumnInfo(name = "lastMessageFiles")var fileId : Array<Int> = arrayOf(),
     var state : MessageEntity.State = MessageEntity.State.SENDING,
     var mode : Int = 0,
     var sendTime : Date = Date(),
@@ -38,7 +38,7 @@ data class LastMessageEntity (
                     messageId = messageId ,
                     messageEntityType = messageType ,
                     content = content ,
-                    fileId = fileId ,
+//                    fileId = fileId ,
                     state = state ,
                     mode = mode ,
                     sendTime = sendTime,
@@ -47,4 +47,14 @@ data class LastMessageEntity (
             }
         }
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other ) return true
+        if (other !is LastMessageEntity) return false
+        return chatId == other.chatId &&
+                messageId == other.messageId &&
+                content == other.content &&
+                state == other.state
+    }
+
 }

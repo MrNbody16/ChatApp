@@ -47,6 +47,7 @@ import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
+import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.components.ChatInputEditText
@@ -61,6 +62,7 @@ import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
 import java.util.Date
+import java.util.UUID
 
 
 @Composable
@@ -180,14 +182,18 @@ fun MessageItemModel(
             .padding(horizontal = 8.dp, vertical = 4.dp),
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
-    ){
+    ) {
         when (position) {
             MessageTextPosition.LEFT -> {
                 if (showProfile)
-                    ProfileImage(
-                        profileFileItem = message.senderInfo!!.profileFile,
-                        name = message.senderInfo!!.user.username
-                    )
+                    if (message.senderInfo != null)
+                        ProfileImage(
+                            profileFileItem = ProfileModel(
+                                file = message.senderInfo!!.profileFile,
+                                bitSpecs = message.senderInfo!!.profileBitmapColor
+                            ),
+                            name = message.senderInfo!!.user.username
+                        )
                 Spacer(modifier = Modifier.width(8.dp))
                 MessageText(message = message, position = position)
             }
@@ -195,10 +201,14 @@ fun MessageItemModel(
                 MessageText(message = message, position = position)
                 Spacer(modifier = Modifier.width(8.dp))
                 if (showProfile)
-                    ProfileImage(
-                        profileFileItem = message.senderInfo!!.profileFile,
-                        name = message.senderInfo!!.user.username
-                    )
+                    if (message.senderInfo != null)
+                        ProfileImage(
+                            profileFileItem = ProfileModel(
+                                file = message.senderInfo!!.profileFile,
+                                bitSpecs = message.senderInfo!!.profileBitmapColor
+                            ),
+                            name = message.senderInfo!!.user.username
+                        )
             }
         }
     }
@@ -214,7 +224,6 @@ private fun SendMessageItemModelPrev() {
             messageId = generateRandomString(10),
             messageType = MessageEntity.Type.TEXT,
             content = generateRandomString(15),
-            fileId = emptyArray(),
             state = MessageEntity.State.SENT,
             mode = 0,
             sendTime = Date(sendTime),
@@ -227,12 +236,11 @@ private fun SendMessageItemModelPrev() {
         it.senderInfo = UiUserModel(
             UserEntity(
                 userId = 0,
-                uuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
                 username = "AR",
                 publicKey = "",
                 scmNumber = generateRandomScm(8),
-                profilePicFileId = 2,
                 isContacted = true,
             ),
             profileFile = FileItemEntity(
@@ -241,7 +249,10 @@ private fun SendMessageItemModelPrev() {
                 mimeType = "jpg",
                 originalFileName = "image_2",
                 fileHash = "4270b6d0db6c6992883f595d8b748058",
-                fullPath = "/files/qjfGw1735048399699.jpg"
+                fullPath = "/files/qjfGw1735048399699.jpg",
+                fileUuid = UUID.randomUUID().toString(),
+                fRelatedId = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                fPurpose = FileItemEntity.Purpose.PROFILE
             )
         )
     }
@@ -306,10 +317,22 @@ private fun Some() {
 
         val messageState = MessageEntity.State.SENDING // Example state
         when (messageState) {
-            MessageEntity.State.SENDING -> Icon(imageVector = Icons.Default.AccessTime, contentDescription = "Sending")
-            MessageEntity.State.SENT -> Icon(imageVector = Icons.Default.Check, contentDescription = "Sent")
-            MessageEntity.State.SEEN -> Icon(imageVector = Icons.Default.Visibility, contentDescription = "Seen")
-            else ->     {}
+            MessageEntity.State.SENDING -> Icon(
+                imageVector = Icons.Default.AccessTime,
+                contentDescription = "Sending"
+            )
+
+            MessageEntity.State.SENT -> Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = "Sent"
+            )
+
+            MessageEntity.State.SEEN -> Icon(
+                imageVector = Icons.Default.Visibility,
+                contentDescription = "Seen"
+            )
+
+            else -> {}
         }
 
     }
@@ -323,7 +346,7 @@ fun ImageFileItemModel(
 
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun ImageFileItemModelPrev() {
     ImageFileItemModel()

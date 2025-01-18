@@ -11,7 +11,7 @@ data class ChatEntity(
     @PrimaryKey(autoGenerate = false) @ColumnInfo(index = true) var chatId: String = "",
     var type: Type = Type.PEER,
     var chatName: String = "",
-    var imageFileId : Int? = null,
+//    var imageFileId : Int? = null,
     // the list of user uuids
     var participantUUIDs: List<String> = emptyList<String>(),
     // ignore
@@ -20,6 +20,14 @@ data class ChatEntity(
     enum class Type(val value : Int) {
         PEER(0), GP(1), CHAN(2), BOT(3)
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if( other !is ChatEntity) return false
+        return chatId == other.chatId &&
+                chatName == other.chatName
+    }
+
 }
 
 

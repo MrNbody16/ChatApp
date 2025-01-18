@@ -1,10 +1,10 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
-import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.BitMapSpecsEntity
+import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.data.repository.ChatsRepo
@@ -13,23 +13,19 @@ import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
-import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectIndexed
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.forEach
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Calendar
-import java.util.Collections
 import java.util.UUID
 import kotlin.random.Random
-import kotlin.random.nextInt
 
 class ChatsViewModel(
     private val context: Context,
@@ -37,66 +33,98 @@ class ChatsViewModel(
     private val chatsRepo: ChatsRepo
 ) : ViewModel() {
 
-    private val _messages = MutableStateFlow(emptyList<UiMessageModel>())
-    val messages: StateFlow<List<UiMessageModel>> get() = _messages
-
-    private val _chat = MutableStateFlow(ProfiledChatModel())
-    val chat: StateFlow<ProfiledChatModel> get() = _chat
-
+    private val _messages = MutableStateFlow(emptyList<MessageEntity>())
+    private val _files = MutableStateFlow<List<FileItemEntity>>(emptyList())
     private val _participants = MutableStateFlow(emptyList<UiUserModel>())
-    val participans: StateFlow<List<UiUserModel>> get() = _participants
+    private val _chat = MutableStateFlow(ProfiledChatModel())
+    private val _participantsColorProfiles = MutableStateFlow<List<BitMapSpecsEntity>>(emptyList())
 
+
+    val participans: StateFlow<List<UiUserModel>> get() = _participants.asStateFlow()
+    val chat = combine(_chat, _participantsColorProfiles) { c, cpb ->
+        c.bitMapSpecs = cpb.find { it.bitmapRelatedId == c.chat.chatId }
+        c
+    }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Lazily, ProfiledChatModel())
 
     val uiMessageItems: StateFlow<List<UiMessageModel>> = combine(
         _messages,
-        _participants
-    ) { messages, users ->
-        val usersMap = users.associateBy { it.user.uuid }
-        val temp = messages.sortedBy { it.message.sendTimeInMillis }.map { messageModel ->
-            var matchingMessageSender = usersMap[messageModel.message.sender]
+        _files,
+        _participants,
+        _participantsColorProfiles
+    ) { messages, files, users, cpb ->
+        val uiMessages = mutableListOf<UiMessageModel>()
+        val userMap = users.associateBy { it.user.userUuid }
+        val profileBitmaps = cpb.associateBy { it.bitmapRelatedId }
+        var matchingMessageSender: UiUserModel? = null
+        var matchingFile: List<FileItemEntity>? = null
+        messages.map { messageModel ->
+            // reset
+            matchingFile = null
+            matchingMessageSender = null
+            //
+            matchingMessageSender = userMap[messageModel.sender]
             if (matchingMessageSender == null) {
-                val result = chatsRepo.getUserInfo(messageModel.message.sender)
-                matchingMessageSender = result
+                matchingMessageSender = chatsRepo.getUserInfo(messageModel.sender)
             }
-            Logger.i("uiMessageItems", "message.Sender ${messageModel.message.sender}")
-            Logger.i("uiMessageItems", "matchingMessageSender ${matchingMessageSender}")
-            if (matchingMessageSender == null) {
-                Logger.i(
-                    "uiMessageItems",
-                    "matchingSender data is null still for user ${messageModel.message.sender}"
+            matchingFile = files.filter { it.misc == messageModel.messageId }
+            if (matchingFile == null) {
+                matchingFile = chatsRepo.messageFiles(messageModel.messageId, chatId)
+                if (matchingFile.isEmpty())
+                    matchingFile = null
+            }
+
+            if (matchingMessageSender != null) {
+                matchingMessageSender.also {
+                    it.profileBitmapColor = profileBitmaps[it.user.userUuid]
+                }
+            }
+
+            uiMessages.add(
+                UiMessageModel(
+                    message = messageModel,
+                    file = matchingFile,
+                    senderInfo = matchingMessageSender
                 )
-            }
-            // test - dev
-            messageModel.copy().apply { senderInfo = matchingMessageSender }
-        }.toMutableList()
-        // experimental
-        val nulls = mutableListOf<UiMessageModel>()
-        temp.forEach {
-            if (it.senderInfo == null)
-                nulls.add(it)
+            )
         }
-        temp.removeAll(nulls)
-        temp
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+        uiMessages
+    }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
 
     init {
-        Logger.i("uiMessageItems - ChatId", chatId)
         viewModelScope.launch(Dispatchers.IO) {
             launch {
-                chatsRepo.getChat(chatId).collect {
+                chatsRepo.chatInfo(chatId).collect {
+                    Logger.i("ChatsVm" , "profiledChat : ${it}")
                     _chat.value = it
-                    _chat.value.let {
-                        chatsRepo.getParticipantsInfo(_chat.value.chat.participantUUIDs).collect {
-                            _participants.value = it
-                            Logger.i("participants", "${_participants.value}")
-                            Logger.i("participants", "${_participants.value.size}")
+                    chatsRepo.chatParticipants(it.chat.participantUUIDs).collect {
+                        it.forEach {
+                            Logger.i("ChatsVm" , "chatParticipants : ${it}")
                         }
+                        _participants.value = it
+                    }
+                    chatsRepo.chatProfileBitmapSpecs(
+                        it.chat.participantUUIDs.toMutableList()
+                            .also { it.add(chatId) }).collect {
+                                it.forEach {
+                                    Logger.i("ChatsVm" , "participantUUIDs : ${it}")
+                                }
+                        _participantsColorProfiles.value = it
                     }
                 }
             }
             launch {
-                chatsRepo.getChatMessages(chatId).collect {
+                chatsRepo.chatMessages(chatId).collect {
                     _messages.value = it
+                }
+            }
+            launch {
+                chatsRepo.chatFiles(chatId).collect {
+                    _files.value = it
                 }
             }
 
@@ -105,13 +133,13 @@ class ChatsViewModel(
             while (true) {
                 delay(5000)
                 val sendingItems =
-                    messages.value.filter { it.message.state == MessageEntity.State.SENDING && it.message.sender == data.mainUser.uuid }
+                    uiMessageItems.value.filter { it.message.state == MessageEntity.State.SENDING && it.message.sender == data.mainUser.userUuid }
                 sendingItems.forEach {
                     chatsRepo.updateMessage(it.message.copy(state = MessageEntity.State.SENT))
                 }
                 delay(5000)
                 val sentItems =
-                    messages.value.filter { it.message.state == MessageEntity.State.SENT }
+                    uiMessageItems.value.filter { it.message.state == MessageEntity.State.SENT }
                 sentItems.forEach {
                     chatsRepo.updateMessage(it.message.copy(state = MessageEntity.State.SEEN))
                 }
@@ -154,13 +182,12 @@ class ChatsViewModel(
             messageId = UUID.randomUUID().toString(),
             messageType = MessageEntity.Type.TEXT,
             content = content,
-            fileId = arrayOf(),
             state = MessageEntity.State.SENDING,
             mode = Random.nextInt(0, 2),
             sendTime = sendTime,
             sendTimeInMillis = sendTime.time,
             chatId = chatId,
-            sender = data.mainUser.uuid
+            sender = data.mainUser.userUuid
         )
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.sendNewMessage(newMessage)

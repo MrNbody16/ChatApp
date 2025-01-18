@@ -1,7 +1,9 @@
 package com.scm.scm.data.datasource.local.db.converters
 
 import androidx.room.TypeConverter
+import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.utils.Logger
 import java.text.SimpleDateFormat
@@ -108,6 +110,31 @@ class Converters {
     } as MessageEntity.State
 
     private fun defaultDate() = Date(0)
+
+
+
+    @TypeConverter
+    fun fromFilePurpose(value : FileItemEntity.Purpose) = value.value
+
+    @TypeConverter
+    fun toFilePurpose(value : Int) = when(value) {
+        0 -> FileItemEntity.Purpose.PROFILE
+        1 -> FileItemEntity.Purpose.CHAT
+        2 -> FileItemEntity.Purpose.CHAT_MESSAGES
+        else -> FileItemEntity.Purpose.OTHER
+    } as FileItemEntity.Purpose
+
+
+    @TypeConverter
+    fun fromBitMapPurpose(value : BitMapSpecsEntity.Purpose) = value.value
+
+    @TypeConverter
+    fun toBitMapPurpose(value : Int) = when(value) {
+        0 -> BitMapSpecsEntity.Purpose.PROFILE
+        else -> BitMapSpecsEntity.Purpose.OTHER
+    } as BitMapSpecsEntity.Purpose
+
+
 
 
 }

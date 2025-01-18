@@ -7,10 +7,10 @@ import androidx.room.PrimaryKey
 import java.util.Date
 
 @Entity(
-    tableName = "messages" ,
+    tableName = "messages",
     foreignKeys = [
         ForeignKey(
-            entity = ChatEntity::class ,
+            entity = ChatEntity::class,
             parentColumns = ["chatId"],
             childColumns = ["chatId"],
             onDelete = ForeignKey.CASCADE
@@ -18,22 +18,23 @@ import java.util.Date
     ]
 )
 data class MessageEntity(
-    @PrimaryKey(autoGenerate = true) var id : Int = 0,
-    var messageId : String = "",
-    val messageType : Type = Type.TEXT,
-    var content : String,
-    @ColumnInfo(name = "messageFiles") var fileId : Array<Int> = arrayOf(),
-    var state : State = State.SENDING,
-    var mode : Int = 0, // we have to decide the value we have encrypted and plain mode
-    val sendTime : Date,
-    val sendTimeInMillis : Long,
-    @ColumnInfo(index = true) val chatId : String ,
-    val sender : String
-    ) {
-   enum class Type(val value : Int) {
-       TEXT(0) , PHOTO (1), MUSIC(2) , FILE(3) , VIDEO(4) , VOICE(5)
-   }
-    enum class State(val value : Int) {
-        SENDING(0) , SENT(1) , RECEIVE(2) , SEEN (3), EDITED(4)
+    @PrimaryKey(autoGenerate = true) var id: Int = 0,
+    var messageId: String = "",
+    val messageType: Type = Type.TEXT,
+    var content: String,
+//    @ColumnInfo(name = "messageFiles") var fileId : Array<Int> = arrayOf(),
+    var state: State = State.SENDING,
+    var mode: Int = 0, // we have to decide the value we have encrypted and plain mode
+    val sendTime: Date,
+    val sendTimeInMillis: Long,
+    @ColumnInfo(index = true) val chatId: String,
+    val sender: String
+) {
+    enum class Type(val value: Int) {
+        TEXT(0), PHOTO(1), MUSIC(2), FILE(3), VIDEO(4), VOICE(5)
+    }
+
+    enum class State(val value: Int) {
+        SENDING(0), SENT(1), RECEIVE(2), SEEN(3), EDITED(4)
     }
 }

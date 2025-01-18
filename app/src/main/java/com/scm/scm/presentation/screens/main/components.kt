@@ -47,9 +47,11 @@ import com.scm.scm.LocalLightMode
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.utils.data
 import com.scm.scm.R
+import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
@@ -66,24 +68,14 @@ import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
 
 @Composable
-fun ChatItemModel(
+fun
+        ChatItemModel(
     modifier: Modifier = Modifier,
     uiChatModel: UiChatModel,
     onItemClicked: (String) -> Unit,
 ) {
     if (uiChatModel.newMessageCount == null)
         uiChatModel.newMessageCount = 0
-    val imageSrc = when (uiChatModel.chatProfile) {
-        null -> {
-            val bitmap = generateColoredBitmap(width = 240, height = 240)
-//            BitmapPainter(bitmap.asImageBitmap())
-            bitmap
-        }
-
-        else -> {
-            "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${uiChatModel.chatProfile!!.fileName}.${uiChatModel.chatProfile!!.mimeType}"
-        }
-    }
     Row(modifier = Modifier.safeClickable() {
         onItemClicked(uiChatModel.chat.chatId)
     }) {
@@ -95,30 +87,20 @@ fun ChatItemModel(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(
-                modifier = Modifier.wrapContentSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                AsyncImage(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape),
-                    model = imageSrc,
-                    contentDescription = stringResource(R.string.chatProfileImage),
-                    contentScale = ContentScale.FillBounds
-                )
-                if (uiChatModel.chat.imageFileId == null) {
-                    Text(uiChatModel.chat.chatName.slice(0..1).uppercase()  ,
-                        color = Color.White)
-                }
-            }
+            ProfileImage(
+                profileFileItem = ProfileModel(
+                    file = uiChatModel.chatProfile,
+                    bitSpecs = uiChatModel.profileBitmapColor
+                ),
+                name = uiChatModel.chat.chatName
+            )
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(2f)) {
                 Text(
                     uiChatModel.chat.chatName,
                     style = MaterialTheme.typography.titleMedium,
                     overflow = TextOverflow.Ellipsis,
-                    maxLines = 1 ,
+                    maxLines = 1,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(2.dp))
@@ -164,14 +146,13 @@ fun ChatItemModel(
 
         }
     }
-
 }
 
 
 @Preview(showBackground = true)
 @Composable
 private fun ChatItemModelPrev() {
-    val users = data.users
+    /*val users = data.users
     val files = data.fileItem
     val chats = data.chats
     val messages = data.messages
@@ -203,14 +184,14 @@ private fun ChatItemModelPrev() {
         uiChatModel = selectedChatWithLastMessage!!,
     ) {
 
-    }
+    }*/
 }
 
 
 @Composable
 fun DrawerProfilePreview(
     modifier: Modifier = Modifier,
-    mainUserProfile: FileItemEntity? = null,
+    mainUserProfile: ProfileModel,
     username: String,
     userFullName: String,
     scmNum: String
@@ -234,15 +215,20 @@ fun DrawerProfilePreview(
         modifier = Modifier
             .fillMaxWidth()
             .height(180.dp)
-            .background(if (LocalLightMode.current.value) Chambray.lesserAlpha(
-                0.9f
-            ) else DarkModeColorTopBars)
+            .background(
+                if (LocalLightMode.current.value) Chambray.lesserAlpha(
+                    0.9f
+                ) else DarkModeColorTopBars
+            )
     ) {
         ProfileImage(
-            profileFileItem = mainUserProfile,
+            profileFileItem = ProfileModel(
+                file = mainUserProfile.file,
+                bitSpecs = mainUserProfile.bitSpecs
+            ),
             name = username,
             modifier = Modifier
-                .padding(end = 32.dp , top = 32.dp , bottom = 32.dp, start = 24.dp)
+                .padding(end = 32.dp, top = 32.dp, bottom = 32.dp, start = 24.dp)
                 .align(Alignment.TopStart),
             imageSize = Consts.BiggerProfileImageSize
         )
@@ -254,7 +240,7 @@ fun DrawerProfilePreview(
                 .graphicsLayer(rotationZ = rotation)
                 .align(Alignment.TopEnd)
                 .clip(CircleShape)
-                .padding(end = 24.dp , top = 32.dp , start = 32.dp , bottom = 32.dp)
+                .padding(end = 24.dp, top = 32.dp, start = 32.dp, bottom = 32.dp)
                 .size(Consts.IconSize)
                 .safeClickable {
                     isRotating = true
@@ -264,7 +250,7 @@ fun DrawerProfilePreview(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 32.dp , bottom = 8.dp)
+                .padding(start = 32.dp, bottom = 8.dp)
                 .align(Alignment.BottomStart),
             horizontalAlignment = Alignment.Start,
         ) {
@@ -301,7 +287,14 @@ fun ContactItemModel(
                 modifier = Modifier.wrapContentSize(),
                 contentAlignment = Alignment.Center
             ) {
-                ProfileImage(modifier = Modifier , profileFileItem = uiUserModel.profileFile , name =uiUserModel.user.name )
+                ProfileImage(
+                    modifier = Modifier,
+                    profileFileItem = ProfileModel(
+                        file = uiUserModel.profileFile,
+                        bitSpecs = uiUserModel.profileBitmapColor
+                    ),
+                    name = uiUserModel.user.name,
+                )
             }
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(2f)) {
@@ -325,13 +318,13 @@ fun ContactItemModel(
 }
 
 
-
 @Preview(showBackground = true)
 @Composable
 private fun DrawerProfilePreviewPrev() {
     DrawerProfilePreview(
         username = data.mainUser.username,
         userFullName = data.mainUser.name,
-        scmNum = data.mainUser.scmNumber
+        scmNum = data.mainUser.scmNumber,
+        mainUserProfile = ProfileModel(bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(relatedId = data.mainUser.userUuid))
     )
 }

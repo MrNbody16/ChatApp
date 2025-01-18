@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.UiUserModel
 import kotlinx.coroutines.flow.Flow
@@ -33,46 +34,44 @@ interface UserDao {
     @Query("SELECT * FROM users")
     fun getAllUsers(): Flow<List<UserEntity>>
 
-    @Query("SELECT * FROM users WHERE uuid = :uuid LIMIT 1")
+    @Query("SELECT * FROM users WHERE userUuid = :uuid LIMIT 1")
     suspend fun getUserById(uuid: String): UserEntity
 
-    @Query(
-        """
-        SELECT u.* , f.* 
-        FROM users as u 
-        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
-        WHERE u.uuid IN (:uuid)
-    """
-    )
-    suspend fun getUserByIdUiUser(uuid: String): UiUserModel
+    @Query("""
+        SELECT  u.* , f.* 
+        FROM users AS u 
+        LEFT JOIN files AS f 
+        ON u.userUuid = f.fRelatedId
+        WHERE f.fPurpose =:purpose AND u.userUuid in (:uuid)
+    """)
+    suspend fun getUserByIdUiUser(uuid: String , purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.PROFILE): UiUserModel
 
-    @Query(
-        """
-        SELECT u.* , f.* 
-        FROM users as u 
-        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
-        WHERE u.uuid IN (:userIds)
-    """
-    )
-    fun getUsersWithProfileIds(userIds: List<String>): Flow<List<UiUserModel>>
+    @Query("""
+        SELECT  u.* , f.* 
+        FROM users AS u 
+        LEFT JOIN files AS f 
+        ON u.userUuid = f.fRelatedId
+        WHERE f.fPurpose =:purpose AND u.userUuid in (:userIds)
+    """)
+    fun getUsersWithProfileIds(userIds: List<String> , purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.PROFILE): Flow<List<UiUserModel>>
 
-    @Query(
-        """
-        SELECT u.* , f.* 
-        FROM users as u 
-        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
-        WHERE isContacted = 1
-    """
-    )
-    fun getAllContacts(): Flow<List<UiUserModel>>
+    @Query("""
+        SELECT  u.* , f.* 
+        FROM users AS u 
+        LEFT JOIN files AS f 
+        ON u.userUuid = f.fRelatedId
+        WHERE f.fPurpose =:purpose AND isContacted = 1
+    """)
+    fun getAllContacts(purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.PROFILE): Flow<List<UiUserModel>>
 
-    @Query(
-        """
-        SELECT u.* , f.* 
-        FROM users as u 
-        LEFT JOIN files AS f ON u.profilePicFileId = f.fileId
-    """
-    )
-    fun getAllUiUsers() : Flow<List<UiUserModel>>
+
+    @Query("""
+        SELECT  u.* , f.* 
+        FROM users AS u 
+        LEFT JOIN files AS f 
+        ON u.userUuid = f.fRelatedId
+        WHERE f.fPurpose =:purpose
+    """)
+    fun getAllUiUsers(purpose: FileItemEntity.Purpose = FileItemEntity.Purpose.PROFILE) : Flow<List<UiUserModel>>
 
 }

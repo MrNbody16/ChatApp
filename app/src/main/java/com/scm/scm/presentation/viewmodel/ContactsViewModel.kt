@@ -30,7 +30,7 @@ class ContactsViewModel(
                 val nonRe = mutableListOf<UiUserModel>()
                 val sorted = it.sortedBy { it.user.name }
                 sorted.forEach { sort ->
-                    if(nonRe.find { it.user.uuid == sort.user.uuid } == null)
+                    if(nonRe.find { it.user.userUuid == sort.user.userUuid } == null)
                         nonRe.add(sort)
                 }
                 _contacts.value =nonRe
@@ -43,11 +43,10 @@ class ContactsViewModel(
     fun addNewContact(name : String , lastname : String = "" , scmNumber : String) {
         viewModelScope.launch(Dispatchers.IO){
             repo.newContact(UserEntity(
-                uuid = UUID.randomUUID().toString(),
+                userUuid = UUID.randomUUID().toString(),
                 name = "$name $lastname",
                 username = name + generateRandomString(3),
                 publicKey = "",
-                profilePicFileId = 2,
                 isContacted = true,
                 scmNumber = scmNumber,
             ))

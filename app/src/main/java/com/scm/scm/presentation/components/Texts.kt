@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
+import com.scm.scm.R
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
@@ -41,8 +42,10 @@ import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
+import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.util.Date
+import java.util.UUID
 
 enum class MessageTextPosition {
     RIGHT, LEFT
@@ -122,7 +125,6 @@ private fun MessageTextPrev() {
             messageId = generateRandomString(10),
             messageType = MessageEntity.Type.TEXT,
             content = generateRandomString(15),
-            fileId = emptyArray(),
             state = MessageEntity.State.SENT,
             mode = 0,
             sendTime = Date(sendTime),
@@ -135,12 +137,11 @@ private fun MessageTextPrev() {
         it.senderInfo = UiUserModel(
             UserEntity(
                 userId = 0,
-                uuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
                 username = "AR",
                 publicKey = "",
                 scmNumber = generateRandomScm(8),
-                profilePicFileId = 2,
                 isContacted = true,
             ),
             profileFile = FileItemEntity(
@@ -149,7 +150,10 @@ private fun MessageTextPrev() {
                 mimeType = "jpg",
                 originalFileName = "image_2",
                 fileHash = "4270b6d0db6c6992883f595d8b748058",
-                fullPath = "/files/qjfGw1735048399699.jpg"
+                fullPath = "/files/qjfGw1735048399699.jpg",
+                fileUuid = UUID.randomUUID().toString(),
+                fRelatedId = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                fPurpose = FileItemEntity.Purpose.PROFILE,
             )
         )
     }
@@ -157,7 +161,7 @@ private fun MessageTextPrev() {
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
                 modifier = Modifier.fillMaxSize(),
-                painter = painterResource(com.scm.scm.R.drawable.light_background),
+                painter = painterResource(R.drawable.light_background),
                 contentScale = ContentScale.Crop,
                 contentDescription = null
             )
@@ -184,7 +188,7 @@ fun CountUpTimer(startDate: Date) {
             // Calculate the duration between the current time and the start date
             elapsedTime = Date().time - startDate.time
             // Delay for a short time before updating again
-            kotlinx.coroutines.delay(1000)
+            delay(1000)
         }
     }
 

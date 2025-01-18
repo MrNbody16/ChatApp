@@ -2,21 +2,29 @@ package com.scm.scm.data.repository
 
 import android.content.Context
 import com.scm.scm.data.datasource.local.db.AppDatabase
+import com.scm.scm.data.model.BitMapSpecsEntity
+import com.scm.scm.data.model.FileItemEntity
 
 class MainVmRepo(override val context: Context) : Repository {
 
     private val db = AppDatabase.getInstance(context)
 
-    fun uiChatsAsFlow() = db.chatDao().getUiChats()
-    suspend fun uiChat(chatId :String) = db.chatDao().getUiChat(chatId)
-    fun newMessagesCountFlow() = db.messageDao().getNewMessagesCountAsFlow()
-
-    suspend fun messageCountFor(chatId : String) = db.messageDao().getNewMessageCount(chatId)
-    fun getAllMessages () = db.messageDao().getAllMessages()
-    fun getAllChats() = db.chatDao().getAllChats()
+    // fetches all the messages last message to preview in the chats list
     fun getAllLastMessages() = db.lastMessageDao().getAllLastMessages()
-    fun getAllFilesList() = db.fileListDao().getAllFiles()
-    fun getFile(fileId : Int) = db.fileListDao().getFileItem(fileId)
+    // each chat's new messages counter
+    fun newMessagesCountAsFlow() = db.messageDao().getNewMessagesCountAsFlow()
+    // fetches chats with their info about their profile
+    fun chats () = db.chatDao().getAllChats()
+    fun profiles () = db.fileListDao().getFilesAsFlow(FileItemEntity.Purpose.CHAT)
+    // we use this to search contacts
     fun getContacts() = db.userDao().getAllContacts()
+    fun profileBitmapColors() = db.bitMapsDao().getSpecsAsFlow(purpose = BitMapSpecsEntity.Purpose.PROFILE)
+    // for mainUser profile.
+    fun getFileAsFlow (related : String , purpose: FileItemEntity.Purpose) = db.fileListDao().getFileAsFlow(purpose , related)
+
+
+    suspend fun getFile(related : String , purpose: FileItemEntity.Purpose) = db.fileListDao().getFile(purpose , related)
+    suspend fun messageCountFor(chatId : String) = db.messageDao().getNewMessageCount(chatId)
+    suspend fun addProfileBitmapColor(specs : BitMapSpecsEntity) = db.bitMapsDao().insertSpec(specs)
 
 }

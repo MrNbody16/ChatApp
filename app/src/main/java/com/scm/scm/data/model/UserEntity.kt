@@ -7,11 +7,11 @@ import androidx.room.PrimaryKey
 data class UserEntity(
     @PrimaryKey(autoGenerate = true)
     var userId : Int = 0,
-    val uuid: String,
+    val userUuid: String,
     var name: String,
     var username: String,
     val publicKey: String,
     val scmNumber: String ,
-    var profilePicFileId : Int ? = null,
+//    var profilePicFileId : Int ? = null,
     var isContacted : Boolean = true
 )

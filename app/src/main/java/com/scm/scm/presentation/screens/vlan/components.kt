@@ -137,8 +137,8 @@ fun VLanItemModel(title: String, vlan: VLanEntity, onItemActivated: () -> Unit) 
             exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()
         ) {
             val color = MaterialTheme.colorScheme.onSurface
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                Canvas(modifier = Modifier.matchParentSize()) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp)){
+                Canvas(modifier = Modifier.matchParentSize()){
                     val strokePx = 1.dp.value
                     val corners = 24.dp.value
                     // Draw the bottom border

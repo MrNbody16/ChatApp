@@ -21,8 +21,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.scm.scm.R
+import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
@@ -31,17 +33,19 @@ import com.scm.scm.utils.generateColoredBitmap
 @Composable
 fun ProfileImage(
     modifier: Modifier = Modifier,
-    profileFileItem: FileItemEntity? = null,
+    profileFileItem: ProfileModel ,
     imageSize : Dp? = null,
     name: String
 ) {
-    val imageSrc = when (profileFileItem) {
+    val imageSrc = when (profileFileItem.file) {
         null -> {
-            val bitmap = generateColoredBitmap(width = 240, height = 240)
-            bitmap
+            if(profileFileItem.bitSpecs !=null)
+                BitMapSpecsEntity.extractBitmapSpecs(profileFileItem.bitSpecs!!)
+            else
+                generateColoredBitmap(width = 240 , height = 240)
         }
         else -> {
-            "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${profileFileItem.fileName}.${profileFileItem.mimeType}"
+            "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${profileFileItem.file!!.fileName}.${profileFileItem.file!!.mimeType}"
         }
     }
     Box(
@@ -58,7 +62,7 @@ fun ProfileImage(
             contentDescription = stringResource(R.string.chatProfileImage),
             contentScale = ContentScale.FillBounds
         )
-        if (profileFileItem == null) {
+        if (profileFileItem.file == null) {
             Text(
                 if (name.isNotEmpty()) name.slice(0..1)
                     .uppercase() else "CH"

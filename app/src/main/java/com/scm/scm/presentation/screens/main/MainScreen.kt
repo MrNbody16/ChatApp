@@ -71,6 +71,7 @@ import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.DrawerNavItem
+import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
@@ -91,7 +92,11 @@ fun MainScreen(
     viewModel: MainScreenViewModel,
     updateTitle: (String) -> Unit,
 ) {
-    data.addMockData(context = LocalContext.current)
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        data.addMockData(context = context)
+    }
+
     val navController = LocalNavController.current
     val lazyState = rememberLazyListState()
     val chats by viewModel.uiState.collectAsStateWithLifecycle(emptyList())
@@ -384,13 +389,12 @@ fun MainScreen(
                             .weight(0.4f) // Take up 50% of the screen height
                             .padding(8.dp)
                     ) {
-                        if (querySearch != "") {
+                        if (querySearch != ""){
                             Text(
                                 "Chats",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-
                         }
                         LazyColumn(modifier = Modifier.padding(top = 8.dp)) {
                             itemsIndexed(filteredChats) { index, chat ->

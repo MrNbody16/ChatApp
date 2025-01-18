@@ -47,6 +47,7 @@ import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
+import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
@@ -79,7 +80,7 @@ fun ChatScreen(
     val navigation = LocalNavController.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val visibleItems = remember { mutableStateOf(emptyList<Int>())}
+    val visibleItems = remember { mutableStateOf(emptyList<Int>()) }
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo }
             .collect { visibleItemsInfo ->
@@ -142,7 +143,10 @@ fun ChatScreen(
                             }
                             Spacer(modifier = Modifier.width(16.dp))
                             ProfileImage(
-                                profileFileItem = profiledChat.chatProfileImage,
+                                profileFileItem = ProfileModel(
+                                    file = profiledChat.chatProfileImage,
+                                    bitSpecs = profiledChat.bitMapSpecs
+                                ),
                                 name = chat.chatName
                             )
                             Spacer(modifier = Modifier.width(4.dp))
@@ -224,13 +228,12 @@ fun ChatScreen(
                             message = message, chatType = chat.type,
                             showProfile = true,
                             position =
-                            if (message.senderInfo!!.user.uuid == data.mainUser.uuid)
+                            if (message.senderInfo!!.user.userUuid == data.mainUser.userUuid)
                                 MessageTextPosition.RIGHT
                             else MessageTextPosition.LEFT
                         )
-
                         if (visibleItems.value.contains(uiMessages.indexOf(message)) &&
-                            message.message.sender != data.mainUser.uuid && message.message.state == MessageEntity.State.RECEIVE
+                            message.message.sender != data.mainUser.userUuid && message.message.state == MessageEntity.State.RECEIVE
                         ) {
                             LaunchedEffect(message.message.messageId) {
                                 val visibleItems = listState.layoutInfo.visibleItemsInfo

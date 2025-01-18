@@ -3,6 +3,7 @@ package com.scm.scm.utils
 import android.content.Context
 import android.util.Log
 import com.scm.scm.data.datasource.local.db.AppDatabase
+import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
@@ -14,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.util.Date
 import java.util.UUID
 import kotlin.arrayOf
@@ -22,58 +24,23 @@ import kotlin.random.nextInt
 
 object data {
 
-    /*val users : List<UserEntity> by lazy {
-        listOf(
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = true),
-            ///////////////////////////////////////////////////////////////////////////
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = -1 , isContacted = true),
-            //////////////////////////////////////////////////////////////////////////////
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = false),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = false),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = false),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = false),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = false),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = false),
-            UserEntity(id = Random.nextInt(300) , uuid = UUID.randomUUID().toString(), name = generateRandomString(10) , username = generateRandomString(6) , publicKey = generateRandomString(15) , scmNumber =  generateRandomScm(8) , profilePicFileId = Random.nextInt(3) , isContacted = false),
-        )
-    }*/
-
-
     val mainUser: UserEntity by lazy {
         UserEntity(
-            uuid = "dfeba835-8d62-40b3-b142-dedad5e3c925",
+            userUuid = "dfeba835-8d62-40b3-b142-dedad5e3c925",
             name = "Ahmad",
             username = "SomeBody",
             publicKey = "",
             scmNumber = "11111111",
-            profilePicFileId = 1,
             isContacted = true
+        )
+    }
+
+    val mainUserProfile: FileItemEntity by lazy {
+        fileItem.random().copy(
+            fileUuid = UUID.randomUUID().toString(),
+            fileName = generateRandomString(6) + System.currentTimeMillis(),
+            fRelatedId = mainUser.userUuid,
+            fPurpose = FileItemEntity.Purpose.PROFILE,
         )
     }
 
@@ -84,52 +51,135 @@ object data {
             do {
                 uniqueId = Random.nextInt(300) // Random ID
             } while (existingIds.contains(uniqueId)) // Check if the ID already exists in the set
-
             // Add the unique ID to the set
             existingIds.add(uniqueId)
-
             // Create and return a UserEntity with the unique ID
             UserEntity(
 //                id = uniqueId, // Unique ID
-                uuid = UUID.randomUUID().toString(), // Random UUID
+                userUuid = UUID.randomUUID().toString(), // Random UUID
                 name = generateRandomString(10), // Random name
                 username = generateRandomString(6), // Random username
                 publicKey = generateRandomString(15), // Random publicKey
                 scmNumber = generateRandomScm(8), // Random SCM number
-                profilePicFileId = when (Random.nextInt(1, 5)) {
-                    4,5 -> null
-                    else -> Random.nextInt(1, 3)
-                }, // Random profilePicFileId ( 1, or 2)
+//                profilePicFileId = when (Random.nextInt(1, 5)) {
+//                    4, 5 -> null
+//                    else -> Random.nextInt(1, 3)
+//                }, // Random profilePicFileId ( 1, or 2)
                 isContacted = Random.nextBoolean() // Randomize isContacted (true or false)
             )
         }
     }
 
+
+    val userProfiles: List<FileItemEntity> by lazy {
+        val limit = Random.nextInt(10, 20)
+        val exitingIds = mutableSetOf<String>()
+        val existingUsers = mutableListOf<FileItemEntity>()
+        for (i in 0..limit) {
+            var uniqueId: String
+            var uniqueUser: UserEntity
+            do {
+                uniqueUser = users.random()
+                uniqueId = uniqueUser.userUuid
+            } while (exitingIds.contains(uniqueId))
+            existingUsers.add(
+                fileItem.random().copy(
+                    fileUuid = UUID.randomUUID().toString(),
+                    fileName = generateRandomString(5) + System.currentTimeMillis(),
+                    fRelatedId = uniqueId,
+                    fPurpose = FileItemEntity.Purpose.PROFILE,
+                )
+            )
+        }
+        existingUsers
+    }
+
+    val chatsProfiles: List<FileItemEntity> by lazy {
+        val exitingChats = mutableListOf<FileItemEntity>()
+        chats.forEach { chat ->
+            if (chat.type == ChatEntity.Type.PEER) {
+                val user = users.first { it.userUuid == chat.participantUUIDs.first() }
+                val userProfile = userProfiles.find { it.fRelatedId == user.userUuid }
+                if (userProfile != null) {
+                    exitingChats.add(
+                        userProfile.copy(
+                            fileUuid = UUID.randomUUID().toString(),
+                            fileName = generateRandomString(5) + System.currentTimeMillis(),
+                            fRelatedId = chat.chatId,
+                            fPurpose = FileItemEntity.Purpose.CHAT
+                        )
+                    )
+                }
+            } else {
+                if (Random.nextBoolean()) {
+                    exitingChats.add(
+                        fileItem.random().copy(
+                            fileUuid = UUID.randomUUID().toString(),
+                            fileName = generateRandomString(5) + System.currentTimeMillis(),
+                            fRelatedId = chat.chatId,
+                            fPurpose = FileItemEntity.Purpose.CHAT
+                        )
+                    )
+                }
+            }
+        }
+        exitingChats
+    }
+
+    val messagesFiles: List<FileItemEntity> by lazy {
+        val existingMessages = mutableListOf<FileItemEntity>()
+        chats.forEach { chat ->
+            val lclMessages =
+                messages.filter { it.chatId == chat.chatId && it.messageType == MessageEntity.Type.PHOTO }
+            lclMessages.forEach { message ->
+                existingMessages.add(
+                    fileItem.random().copy(
+                        fileUuid = UUID.randomUUID().toString(),
+                        fileName = generateRandomString(6) + System.currentTimeMillis(),
+                        fRelatedId = chat.chatId,
+                        fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES,
+                        misc = message.chatId
+                    )
+                )
+            }
+        }
+        existingMessages
+    }
+
+
     val fileItem: List<FileItemEntity> by lazy {
         listOf(
             FileItemEntity(
-                fileId = 1,
+
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
                 fileHash = "d803fd3781ea87d7553456e21947ba2c",
                 fullPath = "",
-                originalFileName = "image_1"
+                originalFileName = "image_1",
+                fileUuid = UUID.randomUUID().toString(),
+                fRelatedId = "",
+                fPurpose = FileItemEntity.Purpose.OTHER,
             ),
             FileItemEntity(
-                fileId = 2,
+
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
                 fileHash = "4270b6d0db6c6992883f595d8b748058",
                 fullPath = "",
-                originalFileName = "image_2"
+                originalFileName = "image_2",
+                fileUuid = UUID.randomUUID().toString(),
+                fRelatedId = "",
+                fPurpose = FileItemEntity.Purpose.OTHER,
             ),
             FileItemEntity(
-                fileId = 3,
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
                 fileHash = "f7da466e3161e506725f938a52e21667",
                 fullPath = "",
-                originalFileName = "image_3"
+                originalFileName = "image_3",
+                fileUuid = UUID.randomUUID().toString(),
+                fRelatedId = "",
+                fPurpose = FileItemEntity.Purpose.OTHER,
             )
         )
     }
@@ -141,63 +191,54 @@ object data {
                 ChatEntity.Type.PEER -> {
                     // For PEER, select one user who has isContacted = true
                     val contactedUser = users.filter { it.isContacted }.random()
-                    listOf(contactedUser.uuid)
+                    listOf(contactedUser.userUuid)
                 }
 
                 ChatEntity.Type.GP -> {
                     // For GP, participants can be multiple users
                     /*users.filter { it.isContacted }.take(Random.nextInt(2, 6)) // Random number of participants
                         .map { it.uuid }*/
-                    users.shuffled().take(Random.nextInt(2, 6)).map { it.uuid }
+                    users.shuffled().take(Random.nextInt(2, 6)).map { it.userUuid }
                 }
 
                 else -> emptyList()
             }
-
-            Logger.i(
-                "chats",
-                "type ${chatType.value} new participants ${participantUUIDs.toString()}"
-            )
-
             val imageFileId = when (chatType) {
                 ChatEntity.Type.PEER -> {
                     // For PEER, use the profilePicFileId of the participant user
-                    val contactedUser = users.first { it.uuid == participantUUIDs.first() }
-                    contactedUser.profilePicFileId
+                    val contactedUser = users.first { it.userUuid == participantUUIDs.first() }
+//                    contactedUser.profilePicFileId
                 }
 
                 ChatEntity.Type.GP -> {
                     // For GP, randomly select an image from fileItem list
                     when (Random.nextInt(1, 5)) {
-                        4,5 -> null
+                        4, 5 -> null
                         else -> fileItem.random().fileId
                     }
                 }
 
                 else -> null
             }
-
-            Logger.i("lazyLoadChats", "random id of $imageFileId")
-
             ChatEntity(
                 id = Random.nextInt(300),
                 chatId = UUID.randomUUID().toString(),
                 type = chatType,
                 chatName = if (chatType == ChatEntity.Type.PEER) {
-                    users.find { it.uuid == participantUUIDs[0] }?.name ?: generateRandomString(
+                    users.find { it.userUuid == participantUUIDs[0] }?.name ?: generateRandomString(
                         10
                     )
                 } else generateRandomString(10),
                 participantUUIDs = participantUUIDs,
                 participant = emptyList(), // We can later populate this if needed
-                imageFileId = imageFileId
+//                imageFileId = imageFileId
             )
         }
     }
 
     val messages: List<MessageEntity> by lazy {
         chats.flatMap { chat ->
-            val mainUserUuid = mainUser.uuid // Replace this with your actual main user UUID.
+            val mainUserUuid = mainUser.userUuid // Replace this with your actual main user UUID.
             Logger.i("message", "$chat")
             List(20) { messageIndex ->
                 val sender = if (chat.type == ChatEntity.Type.PEER) {
@@ -209,20 +250,20 @@ object data {
                     (chat.participantUUIDs + mainUserUuid).random() // GP chat can include any participant or the main user
                 }
                 val sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000))
-               MessageEntity(
+                MessageEntity(
                     messageId = UUID.randomUUID().toString(),
                     messageType = MessageEntity.Type.values().random(),
                     content = generateRandomString(Random.nextInt(10, 50)),
-                    fileId = if (Random.nextBoolean()) {
-                        val list = mutableListOf<Int>()
-                        for(i in 0 .. Random.nextInt(4)) {
-                            list.add(Random.nextInt(1,3))
-                        }
-                        list.toTypedArray()
-                    } else arrayOf<Int>(),
+//                    fileId = if (Random.nextBoolean()) {
+//                        val list = mutableListOf<Int>()
+//                        for (i in 0..Random.nextInt(4)) {
+//                            list.add(Random.nextInt(1, 3))
+//                        }
+//                        list.toTypedArray()
+//                    } else arrayOf<Int>(),
                     state = MessageEntity.State.values().random(),
                     mode = Random.nextInt(0, 2),
-                    sendTime = sendTime ,
+                    sendTime = sendTime,
                     sendTimeInMillis = sendTime.time,
                     chatId = chat.chatId,
                     sender = sender
@@ -245,13 +286,15 @@ object data {
     }
 
 
-    val vLands : List<VLanEntity> by lazy {
+    val vLands: List<VLanEntity> by lazy {
         val existingVlanIds = mutableSetOf<String>()
         val activeVLanIndex = Random.nextInt(10)
-        List(10) {index ->
+        List(10) { index ->
             var uniqueVlanId: String
             do {
-                uniqueVlanId = (1..6).joinToString("") { Random.nextInt(16).toString(16).uppercase() } // // Generate 6-digit hex
+                uniqueVlanId = (1..6).joinToString("") {
+                    Random.nextInt(16).toString(16).uppercase()
+                } // // Generate 6-digit hex
             } while (existingVlanIds.contains(uniqueVlanId))
             existingVlanIds.add(uniqueVlanId)
             val isActive = index == activeVLanIndex
@@ -262,28 +305,39 @@ object data {
                 lastConnection = if (isActive) {
                     Date(System.currentTimeMillis() - 3_600_000) // 1 hour ago for the active VLAN
                 } else {
-                    Date(System.currentTimeMillis() - Random.nextLong(3_600_000, 1_000_000_000)) // Random past date
+                    Date(
+                        System.currentTimeMillis() - Random.nextLong(
+                            3_600_000,
+                            1_000_000_000
+                        )
+                    ) // Random past date
                 },
                 ipAddress = generateRandomIp(),
                 netmask = generateRandomIp(),
                 gateway = generateRandomIp(),
                 dns = generateRandomIp(),
-                activePeers = if (isActive) Random.nextInt(5, 20) else Random.nextInt(0, 5) // More peers for active VLAN
+                activePeers = if (isActive) Random.nextInt(5, 20) else Random.nextInt(
+                    0,
+                    5
+                ) // More peers for active VLAN
             )
         }
     }
 
 
-
-
-    fun addMockData(scope : CoroutineScope = CoroutineScope(Dispatchers.IO + Job()), context : Context) {
+    fun addMockData(
+        scope: CoroutineScope = CoroutineScope(Dispatchers.IO + Job()),
+        context: Context
+    ) {
         if (!context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
-                .getBoolean("oneTimeMock", false)) {
+                .getBoolean("oneTimeMock", false)
+        ) {
             scope.launch(Dispatchers.IO) {
                 val db = AppDatabase.getInstance(context.applicationContext)
                 Log.i("Tag", "onCreate: Starting")
-                val files = data.fileItem
-                files.forEach {
+                val files = fileItem
+
+                mainUserProfile.let {
                     val result = storeFilesFromRemote(
                         context,
                         it.originalFileName,
@@ -293,27 +347,228 @@ object data {
                     )
                     it.fullPath = "/files/${it.fileName}.${it.mimeType}"
                     db.fileListDao().insert(it)
-                    delay(1000)
                     Log.i("Tag", "onCreate: File ${it.toString()}")
                     if (it.fileHash == result)
                         Log.i("Tag", "onCreate: File good hash")
                 }
-                db.userDao().insert(*data.users.toTypedArray())
-                db.userDao().insert(data.mainUser)
-                Log.i("Tag", "onCreate: Users")
-                db.chatDao().insert(*data.chats.toTypedArray())
-                Log.i("Tag", "onCreate: Chats")
-                db.messageDao().insert(*data.messages.toTypedArray())
-                Log.i("Tag", "onCreate: Messages")
-                db.lastMessageDao().insert(*data.lastMessages.toTypedArray())
-                db.vLanDao().insert(*data.vLands.toTypedArray())
-                Log.i("Tag", "onCreate: LastMessages")
-                context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE).edit().apply {
-                    putBoolean("oneTimeMock" , true)
-                    apply()
-                    commit()
+
+                userProfiles.forEach {
+                    val result = storeFilesFromRemote(
+                        context,
+                        it.originalFileName,
+                        fileName = it.fileName,
+                        mimeType = it.mimeType,
+                        subDirs = "/files"
+                    )
+                    it.fullPath = "/files/${it.fileName}.${it.mimeType}"
+                    db.fileListDao().insert(it)
+                    Log.i("Tag", "onCreate: File ${it.toString()}")
+                    if (it.fileHash == result)
+                        Log.i("Tag", "onCreate: File good hash")
                 }
+
+                delay(500)
+                Log.i("Tag2", "onCreate: chatPics size  ${chatsProfiles.size}")
+                chatsProfiles.forEach {
+                    val result = storeFilesFromRemote(
+                        context,
+                        it.originalFileName,
+                        fileName = it.fileName,
+                        mimeType = it.mimeType,
+                        subDirs = "/files"
+                    )
+                    it.fullPath = "/files/${it.fileName}.${it.mimeType}"
+                    db.fileListDao().insert(it)
+                    Log.i("Tag2", "onCreate: chatPic ${it.toString()}")
+                    if (it.fileHash == result)
+                        Log.i("Tag2", "onCreate: File good hash")
+                }
+
+                delay(500)
+
+                messagesFiles.forEach {
+                    val result = storeFilesFromRemote(
+                        context,
+                        it.originalFileName,
+                        fileName = it.fileName,
+                        mimeType = it.mimeType,
+                        subDirs = "/files"
+                    )
+                    it.fullPath = "/files/${it.fileName}.${it.mimeType}"
+                    db.fileListDao().insert(it)
+                    Log.i("Tag", "onCreate: File ${it.toString()}")
+                    if (it.fileHash == result)
+                        Log.i("Tag", "onCreate: File good hash")
+                }
+
+
+                runBlocking {
+                    chats.forEach { item ->
+                        if (chatsProfiles.find { it.fRelatedId == item.chatId } == null) {
+                            val bitmapEntity = BitMapSpecsEntity.extractBitmapSpecs(
+                                bitmap = generateColoredBitmap(width = 240, height = 240),
+                                relatedId = item.chatId ,
+                                purpose = BitMapSpecsEntity.Purpose.PROFILE
+                            )
+                            db.bitMapsDao().insertSpec(bitmapEntity)
+                            Log.i("TAG", "addMockData: bitmapAdded ${bitmapEntity}")
+                        }
+                    }
+
+                    users.forEach { item ->
+                        if(userProfiles.find{it.fRelatedId == item.userUuid} == null) {
+                            val bitmapEntity = BitMapSpecsEntity.extractBitmapSpecs(
+                                bitmap = generateColoredBitmap(width = 240, height = 240),
+                                relatedId = item.userUuid ,
+                                purpose = BitMapSpecsEntity.Purpose.PROFILE
+                            )
+                            db.bitMapsDao().insertSpec(bitmapEntity)
+                            Log.i("TAG", "addMockData: bitmapAdded userProfile ${bitmapEntity}")
+                        }
+                    }
+
+                }
+                val x = users.toTypedArray()
+                Log.i("TAG", "addMockData: ${x.size}")
+                db.userDao().insert(*x)
+                db.userDao().insert(mainUser)
+                Log.i("Tag", "onCreate: Users")
+                db.chatDao().insert(*chats.toTypedArray())
+                Log.i("Tag", "onCreate: Chats")
+                db.messageDao().insert(*messages.toTypedArray())
+                Log.i("Tag", "onCreate: Messages")
+                db.lastMessageDao().insert(*lastMessages.toTypedArray())
+                db.vLanDao().insert(*vLands.toTypedArray())
+                Log.i("Tag", "onCreate: LastMessages")
+                context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE).edit()
+                    .apply {
+                        putBoolean("oneTimeMock", true)
+                        apply()
+                        commit()
+                    }
             }
         }
     }
 }
+
+
+/*
+*
+*
+* bject Data {
+
+    private val random = java.util.Random()
+
+    val mainUser: UserEntity by lazy {
+        UserEntity(
+            uuid = "dfeba835-8d62-40b3-b142-dedad5e3c925",
+            name = "Ahmad",
+            username = "SomeBody",
+            publicKey = "",
+            scmNumber = "11111111",
+            isContacted = true
+        )
+    }
+
+    val users: List<UserEntity> by lazy {
+        List(30) {
+            UserEntity(
+                userId = random.nextInt(300),
+                uuid = UUID.randomUUID().toString(),
+                name = generateRandomString(10),
+                username = generateRandomString(6),
+                publicKey = generateRandomString(15),
+                scmNumber = generateRandomScm(8),
+                isContacted = random.nextBoolean()
+            )
+        }
+    }
+
+    val fileItems: List<FileItemEntity> by lazy {
+        val relatedChatIds = chats.map { it.chatId }
+        val relatedMessageIds = messages.map { it.messageId }
+
+        List(20) {
+            val purpose = FileItemEntity.Purpose.values().random()
+            FileItemEntity(
+                fileId = it + 1,
+                uuid = UUID.randomUUID().toString(),
+                fileName = generateRandomString(5) + System.currentTimeMillis(),
+                originalFileName = "file_${it + 1}",
+                mimeType = listOf("jpg", "png", "txt", "pdf").random(),
+                fileHash = UUID.randomUUID().toString(),
+                fullPath = "/files/file_${it + 1}.${listOf("jpg", "png", "txt", "pdf").random()}",
+                relatedId = when (purpose) {
+                    FileItemEntity.Purpose.PROFILE -> users.random().uuid
+                    FileItemEntity.Purpose.CHAT -> relatedChatIds.random()
+                    FileItemEntity.Purpose.CHAT_MESSAGES -> relatedMessageIds.random()
+                    else -> "unknown"
+                },
+                purpose = purpose,
+                misc = if (purpose == FileItemEntity.Purpose.CHAT_MESSAGES) relatedMessageIds.random() else null
+            )
+        }
+    }
+
+    val chats: List<ChatEntity> by lazy {
+        List(10) {
+            val chatType = ChatEntity.Type.values().random()
+            val participantUUIDs = if (chatType == ChatEntity.Type.PEER) {
+                listOf(users.filter { it.isContacted }.random().uuid)
+            } else {
+                users.shuffled().take(random.nextInt(2, 6)).map { it.uuid }
+            }
+
+            ChatEntity(
+                id = random.nextInt(300),
+                chatId = UUID.randomUUID().toString(),
+                type = chatType,
+                chatName = generateRandomString(10),
+                participantUUIDs = participantUUIDs,
+                participant = emptyList()
+            )
+        }
+    }
+
+    val messages: List<MessageEntity> by lazy {
+        chats.flatMap { chat ->
+            List(20) {
+                MessageEntity(
+                    id = random.nextInt(1000),
+                    messageId = UUID.randomUUID().toString(),
+                    messageType = MessageEntity.Type.values().random(),
+                    content = generateRandomString(random.nextInt(10, 50)),
+                    state = MessageEntity.State.values().random(),
+                    mode = random.nextInt(2),
+                    sendTime = Date(System.currentTimeMillis() - random.nextLong(1_000_000_000)),
+                    sendTimeInMillis = System.currentTimeMillis(),
+                    chatId = chat.chatId,
+                    sender = chat.participantUUIDs.random()
+                )
+            }
+        }
+    }
+
+    val lastMessages: List<LastMessageEntity> by lazy {
+        chats.map { chat ->
+            messages.filter { it.chatId == chat.chatId }
+                .maxByOrNull { it.sendTime.time }
+                ?.let { LastMessageEntity.convert(it) } ?: throw IllegalStateException("No messages for chat ${chat.chatId}")
+        }
+    }
+
+    private fun generateRandomString(length: Int): String {
+        val chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        return (1..length).map { chars[random.nextInt(chars.length)] }.joinToString("")
+    }
+
+    private fun generateRandomScm(length: Int): String {
+        val digits = "0123456789"
+        return (1..length).map { digits[random.nextInt(digits.length)] }.joinToString("")
+    }
+}
+
+*
+*
+*
+* */
