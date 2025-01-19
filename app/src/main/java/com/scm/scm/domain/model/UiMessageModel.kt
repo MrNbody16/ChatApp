@@ -1,14 +1,27 @@
 package com.scm.scm.domain.model
 
-import androidx.room.Embedded
-import androidx.room.Ignore
+import com.scm.scm.data.datasource.local.db.views.MessageModel
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.FileItemEntity
-import com.scm.scm.data.model.MessageEntity
-import com.scm.scm.data.model.UserEntity
 
 data class UiMessageModel(
-     val message: MessageEntity,
-    // what should we do if a message does not have a
-     var file: List<FileItemEntity>? = null,
-     var senderInfo: UiUserModel? = null
-)
+    val messageModel : MessageModel,
+    var senderInfo : ProfiledUser,
+    var file: List<FileItemEntity>? = null
+) {
+    override fun equals(other: Any?): Boolean {
+        if(this === other ) return true
+        if(other !is UiMessageModel) return false
+        return messageModel == other.messageModel &&
+                senderInfo == other.senderInfo &&
+                file == other.file
+    }
+
+    override fun hashCode(): Int {
+        var result = super.hashCode()
+        result = 31 * result + messageModel.hashCode()
+        result = 31 * result + senderInfo.hashCode()
+        result = 31 * result + (file?.hashCode() ?: 0)
+        return result
+    }
+}

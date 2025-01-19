@@ -43,7 +43,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.R
-import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
@@ -233,9 +232,9 @@ fun ChatScreen(
                             else MessageTextPosition.LEFT
                         )
                         if (visibleItems.value.contains(uiMessages.indexOf(message)) &&
-                            message.message.sender != data.mainUser.userUuid && message.message.state == MessageEntity.State.RECEIVE
+                            message.messageModel.message.sender != data.mainUser.userUuid && message.messageModel.message.state == MessageEntity.State.RECEIVE
                         ) {
-                            LaunchedEffect(message.message.messageId) {
+                            LaunchedEffect(message.messageModel.message.messageId) {
                                 val visibleItems = listState.layoutInfo.visibleItemsInfo
                                 if (visibleItems.any { it.index == uiMessages.indexOf(message) }) {
                                     Logger.i(
@@ -243,13 +242,13 @@ fun ChatScreen(
                                         "index of ${uiMessages.indexOf(message)} lazy index "
                                     )
                                     delay(100L)
-                                    if (message.message.state == MessageEntity.State.RECEIVE) {
+                                    if (message.messageModel.message.state == MessageEntity.State.RECEIVE) {
                                         Logger.i(
                                             "chatLazy - LaunchEffect",
-                                            "changed state of ${message.message.content}"
+                                            "changed state of ${message.messageModel.message.content}"
                                         )
-                                        message.message.state = MessageEntity.State.SEEN
-                                        viewModel.updateMessage(message.message)
+                                        message.messageModel.message.state = MessageEntity.State.SEEN
+                                        viewModel.updateMessage(message.messageModel.message)
                                     }
                                 }
                             }

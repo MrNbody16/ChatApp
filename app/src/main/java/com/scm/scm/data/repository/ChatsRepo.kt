@@ -11,13 +11,12 @@ class ChatsRepo(override val context: Context) : Repository {
 
     private val database = AppDatabase.getInstance(context)
 
-    fun chatInfo(chatId : String) = database.chatDao().getProfiledChatModel(chatId)
-    fun chatMessages(chatId : String) = database.messageDao().getMessagesByChat( chatId)
-    fun chatParticipants(participants : List<String>) = database.userDao().getUsersWithProfileIds(participants)
-    fun chatFiles(chatId : String) = database.fileListDao().getFilesAsFlow(related =  chatId , purpose = FileItemEntity.Purpose.CHAT_MESSAGES)
-    fun chatProfileBitmapSpecs(ids : List<String>) = database.bitMapsDao().getSpecsAsFlow(relatedId = ids , purpose = BitMapSpecsEntity.Purpose.PROFILE)
+    fun chatInfo(chatId : String) = database.bitMapsDao().getProfiledChatAsFlow(chatId)
+    fun messages(chatId : String) = database.messageDao().getMessageModelsAsFlow(chatId)
+    fun chatParticipants(participants : List<String>) = database.bitMapsDao().getProfileUsersAsFlow(participants)
 
-    suspend fun getUserInfo(userId : String)= database.userDao().getUserByIdUiUser(userId)
+
+    suspend fun userInfo(userId : String)= database.bitMapsDao().getProfiledUser(userId)
     suspend fun updateMessage(message : MessageEntity) = database.messageDao().update(message)
     suspend fun sendNewMessage(message : MessageEntity) = database.messageDao().insert(message)
     suspend fun messageFiles(messageId : String , chatId : String) = database.fileListDao().getFilesByMisc(purpose = FileItemEntity.Purpose.CHAT_MESSAGES , chatId , messageId)

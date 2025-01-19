@@ -4,6 +4,8 @@ import androidx.compose.ui.unit.dp
 
 object Consts {
 
+    const val TAG = "SCM"
+
     const val ConfigSp = "configs"
 
     val IconSize = 28.dp

@@ -1,10 +1,19 @@
-package com.scm.scm.domain.model
+package com.scm.scm.data.datasource.local.db.views
 
+import androidx.room.DatabaseView
 import androidx.room.Embedded
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.UserEntity
 
+/*@DatabaseView(
+    """
+        SELECT  u.* , f.* 
+        FROM users AS u 
+        LEFT JOIN files AS f 
+        ON u.userUuid = f.fRelatedId
+    """
+)
 data class UiUserModel(
     @Embedded val user: UserEntity,
     @Embedded val profileFile: FileItemEntity? = null,
@@ -25,4 +34,4 @@ data class UiUserModel(
                     false
                 }
     }
-}
+}*/

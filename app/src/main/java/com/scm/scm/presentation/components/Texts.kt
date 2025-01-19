@@ -31,11 +31,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
+import com.scm.scm.data.datasource.local.db.views.MessageModel
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.UiMessageModel
-import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.theme.NileBlue
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.ext.lesserAlpha
@@ -43,7 +44,6 @@ import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.delay
-import java.time.LocalDateTime
 import java.util.Date
 import java.util.UUID
 
@@ -91,7 +91,7 @@ fun MessageText(
                 )
                 Text(
                     modifier = Modifier.padding(horizontal = 8.dp),
-                    text = message.message.content,
+                    text = message.messageModel.message.content,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -103,12 +103,12 @@ fun MessageText(
                         .padding(top = 2.dp, start = 8.dp, bottom = 2.dp, end = 8.dp)
                 ) {
                     Text(
-                        text = formatDateToTimeWithAMPM(message.message.sendTime),
+                        text = formatDateToTimeWithAMPM(message.messageModel.message.sendTime),
                         color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.5f),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(Modifier.width(2.dp))
-                    MessageStateImage(message.message)
+                    MessageStateImage(message.messageModel.message)
                 }
             }
         }
@@ -119,7 +119,7 @@ fun MessageText(
 @Composable
 private fun MessageTextPrev() {
     val sendTime = 1734723050665L
-    val message = UiMessageModel(
+    val message = MessageModel(
         message = MessageEntity(
             id = 2,
             messageId = generateRandomString(10),
@@ -132,9 +132,11 @@ private fun MessageTextPrev() {
             chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6",
             sender = "3f475866-1654-41ea-ac2a-515a50657b2b"
         ),
-        null
-    ).also {
-        it.senderInfo = UiUserModel(
+        mChatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6"
+    )
+    val uiMessage = UiMessageModel(
+        message,
+        ProfiledUser(
             UserEntity(
                 userId = 0,
                 userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
@@ -156,7 +158,7 @@ private fun MessageTextPrev() {
                 fPurpose = FileItemEntity.Purpose.PROFILE,
             )
         )
-    }
+    )
     Scaffold(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
@@ -168,7 +170,7 @@ private fun MessageTextPrev() {
             Row(modifier = Modifier.padding(it)) {
                 MessageText(
                     modifier = Modifier,
-                    message = message,
+                    message = uiMessage,
                     position = MessageTextPosition.LEFT
                 )
             }

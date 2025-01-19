@@ -2,7 +2,6 @@ package com.scm.scm.presentation.screens.chats
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,18 +42,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
+import com.scm.scm.data.datasource.local.db.views.MessageModel
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiMessageModel
-import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.components.ChatInputEditText
 import com.scm.scm.presentation.components.MessageText
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
-import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.ext.lesserAlpha
@@ -218,7 +217,7 @@ fun MessageItemModel(
 @Composable
 private fun SendMessageItemModelPrev() {
     val sendTime = 1734723050665L
-    val message = UiMessageModel(
+    val message = MessageModel(
         message = MessageEntity(
             id = 2,
             messageId = generateRandomString(10),
@@ -230,11 +229,13 @@ private fun SendMessageItemModelPrev() {
             sendTimeInMillis = sendTime,
             chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6",
             sender = "3f475866-1654-41ea-ac2a-515a50657b2b"
-        ),
-        null
-    ).also {
-        it.senderInfo = UiUserModel(
-            UserEntity(
+        ) ,
+        mChatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6"
+    )
+    val ui = UiMessageModel(
+        message ,
+        ProfiledUser(
+            user = UserEntity(
                 userId = 0,
                 userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
@@ -255,7 +256,7 @@ private fun SendMessageItemModelPrev() {
                 fPurpose = FileItemEntity.Purpose.PROFILE
             )
         )
-    }
+    )
     Scaffold(modifier = Modifier.fillMaxSize()) {
         Box() {
             Image(
@@ -270,30 +271,30 @@ private fun SendMessageItemModelPrev() {
                     .padding(it)
             ) {
                 MessageItemModel(
-                    message = message,
+                    message = ui,
                     showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )
                 MessageItemModel(
-                    message = message,
+                    message = ui,
                     showProfile = true,
                     position = MessageTextPosition.LEFT
                 )
 
                 MessageItemModel(
-                    message = message,
+                    message = ui,
                     showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )
 
                 MessageItemModel(
-                    message = message,
+                    message = ui,
                     showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )
 
                 MessageItemModel(
-                    message = message,
+                    message = ui,
                     showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )

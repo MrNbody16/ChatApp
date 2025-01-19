@@ -3,6 +3,7 @@ package com.scm.scm.presentation.viewmodel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
@@ -12,14 +13,12 @@ import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiChatModel
-import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
@@ -101,7 +100,7 @@ class MainScreenViewModel(
         )
 
     private var searchJob: Job? = null
-    private val _searchUsersState = MutableStateFlow<List<UiUserModel>?>(null)
+    private val _searchUsersState = MutableStateFlow<List<ProfiledUser>?>(null)
     val searchUsersState = combine(_searchUsersState, _profileBitmapColors) { sr, bc ->
         val bitmapColors = bc.associateBy { it.bitmapRelatedId }
         var matchingBc: BitMapSpecsEntity? = null

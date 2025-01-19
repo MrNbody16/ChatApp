@@ -35,6 +35,17 @@ object data {
         )
     }
 
+    val nullUserFiller: UserEntity by lazy {
+        UserEntity(
+            userUuid = "3cda0d06-c003-4f81-928a-1004de68c0f1",
+            name = "nullUserFiller",
+            username = "nullUserFiller",
+            publicKey = "",
+            scmNumber = "00000000",
+            isContacted = true
+        )
+    }
+
     val mainUserProfile: FileItemEntity by lazy {
         fileItem.random().copy(
             fileUuid = UUID.randomUUID().toString(),

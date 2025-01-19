@@ -67,11 +67,9 @@ import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.R
-import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.DrawerNavItem
-import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor

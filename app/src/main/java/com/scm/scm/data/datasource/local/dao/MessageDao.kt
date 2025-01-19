@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
 import kotlinx.coroutines.flow.Flow
@@ -62,6 +63,17 @@ interface MessageDao {
 
     @Query("SELECT * FROM messages")
     fun getAllMessages() : Flow<List<MessageEntity>>
+
+
+    ///////////////////////////////////////////////////////////////////////
+    // experimental
+    @Query("SELECT * FROM MessageModel WHERE chatId = :chatId")
+    suspend fun getMessageModels(chatId : String) : List<MessageModel>
+
+    @Query("SELECT * FROM MessageModel WHERE chatId = :chatId")
+    fun getMessageModelsAsFlow(chatId : String) : Flow<List<MessageModel>>
+
+    ///////////////////////////////////////////////////////////////////////
 
 
 

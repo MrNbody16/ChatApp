@@ -37,4 +37,34 @@ data class MessageEntity(
     enum class State(val value: Int) {
         SENDING(0), SENT(1), RECEIVE(2), SEEN(3), EDITED(4)
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is MessageEntity) return false
+        return messageId == other.messageId &&
+                // fix this issue
+                id == other.id &&
+                content == other.content &&
+                state == other.state &&
+                mode == other.mode &&
+                sendTime == other.sendTime &&
+                chatId == other.chatId &&
+                sender == other.sender
+    }
+
+    override fun hashCode(): Int {
+        var result = super.hashCode()
+        result = 31 * result + id
+        result = 31 * result + messageId.hashCode()
+        result = 31 * result + messageType.hashCode()
+        result = 31 * result + content.hashCode()
+        result = 31 * result + state.hashCode()
+        result = 31 * result + mode
+        result = 31 * result + sendTime.hashCode()
+        result = 31 * result + sendTimeInMillis.hashCode()
+        result = 31 * result + chatId.hashCode()
+        result = 31 * result + sender.hashCode()
+        return result
+    }
+
 }

@@ -16,7 +16,7 @@ class Logger {
             log(Levels.E , caller , msg , throwable)
         }
 
-        fun w (caller: String , msg: String , throwable: Throwable) {
+        fun w (caller: String , msg: String , throwable: Throwable? = null) {
             log(Levels.W , caller , msg , throwable)
         }
 

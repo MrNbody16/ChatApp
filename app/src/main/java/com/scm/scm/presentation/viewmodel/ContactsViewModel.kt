@@ -3,10 +3,9 @@ package com.scm.scm.presentation.viewmodel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.data.repository.ContactsRepo
-import com.scm.scm.domain.model.UiUserModel
-import com.scm.scm.utils.Logger
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,14 +19,14 @@ class ContactsViewModel(
     private val repo = ContactsRepo(context)
 
 
-    private val _contacts = MutableStateFlow(emptyList<UiUserModel>())
+    private val _contacts = MutableStateFlow(emptyList<ProfiledUser>())
      val contacts = _contacts.asStateFlow()
 
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
             repo.getAllContacts().collect {
-                val nonRe = mutableListOf<UiUserModel>()
+                val nonRe = mutableListOf<ProfiledUser>()
                 val sorted = it.sortedBy { it.user.name }
                 sorted.forEach { sort ->
                     if(nonRe.find { it.user.userUuid == sort.user.userUuid } == null)

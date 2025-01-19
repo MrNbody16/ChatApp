@@ -13,6 +13,9 @@ import com.scm.scm.data.datasource.local.dao.MessageDao
 import com.scm.scm.data.datasource.local.dao.UserDao
 import com.scm.scm.data.datasource.local.dao.VLanDao
 import com.scm.scm.data.datasource.local.db.converters.Converters
+import com.scm.scm.data.datasource.local.db.views.MessageModel
+import com.scm.scm.data.datasource.local.db.views.ProfiledChat
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
@@ -23,7 +26,8 @@ import com.scm.scm.data.model.VLanEntity
 
 @Database(
     entities = [UserEntity::class, ChatEntity::class, FileItemEntity::class,
-        MessageEntity::class, LastMessageEntity::class , VLanEntity::class , BitMapSpecsEntity::class ], version = 1
+        MessageEntity::class, LastMessageEntity::class , VLanEntity::class , BitMapSpecsEntity::class ], version = 1 ,
+    views = [ProfiledUser::class , ProfiledChat::class , MessageModel::class]
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

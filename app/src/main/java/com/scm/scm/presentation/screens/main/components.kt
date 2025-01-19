@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.ModeNight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,35 +35,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.utils.data
 import com.scm.scm.R
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.BitMapSpecsEntity
-import com.scm.scm.data.model.FileItemEntity
-import com.scm.scm.data.model.MessageCountModel
-import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.domain.model.ProfileModel
-import com.scm.scm.domain.model.UiUserModel
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
-import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
-import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.chatDateFormatter
 import com.scm.scm.utils.ext.formatNewMessages
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
-import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
 
 @Composable
@@ -268,7 +258,7 @@ fun DrawerProfilePreview(
 @Composable
 fun ContactItemModel(
     modifier: Modifier = Modifier,
-    uiUserModel: UiUserModel,
+    uiUserModel: ProfiledUser,
     onItemClicked: (String) -> Unit,
 ) {
 
