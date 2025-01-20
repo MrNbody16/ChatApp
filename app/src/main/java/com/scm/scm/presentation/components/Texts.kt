@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,7 +62,7 @@ fun MessageText(
             Column(
                 modifier = Modifier
                     .then(modifier)
-                    .padding(8.dp)
+                    .padding(if(position == MessageTextPosition.RIGHT) PaddingValues(start = 32.dp , end = 4.dp , top = 1.dp , bottom = 1.dp) else PaddingValues(start = 4.dp , end = 32.dp  , top = 1.dp , bottom = 1.dp))
                     .clip(
                         if (position == MessageTextPosition.RIGHT)
                             RoundedCornerShape(

@@ -225,7 +225,7 @@ fun ChatScreen(
                     itemsIndexed(uiMessages) { index, message ->
                         MessageItemModel(
                             message = message, chatType = chat.type,
-                            showProfile = true,
+                            showProfile = chat.type != ChatEntity.Type.PEER,
                             position =
                             if (message.senderInfo!!.user.userUuid == data.mainUser.userUuid)
                                 MessageTextPosition.RIGHT
@@ -256,7 +256,6 @@ fun ChatScreen(
                     }
                 }
             }
-
         }
     }
 }

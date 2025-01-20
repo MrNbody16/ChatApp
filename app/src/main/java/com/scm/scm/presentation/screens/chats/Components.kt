@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.filled.AccessTime
@@ -44,6 +46,7 @@ import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
+import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
@@ -178,7 +181,7 @@ fun MessageItemModel(
         modifier = Modifier
             .then(modifier)
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(start = 8.dp , end = 4.dp , top= 4.dp , bottom = 4.dp),
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ) {
@@ -222,7 +225,7 @@ private fun SendMessageItemModelPrev() {
             id = 2,
             messageId = generateRandomString(10),
             messageType = MessageEntity.Type.TEXT,
-            content = generateRandomString(15),
+            content = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop",
             state = MessageEntity.State.SENT,
             mode = 0,
             sendTime = Date(sendTime),
@@ -232,6 +235,18 @@ private fun SendMessageItemModelPrev() {
         ) ,
         mChatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6"
     )
+    val file = FileItemEntity(
+        fileId = 2,
+        fileName = "0DQL8K1737362428128",
+        mimeType = "jpg",
+        originalFileName = "image_2",
+        fileHash = "4270b6d0db6c6992883f595d8b748058",
+        fullPath = "/files/0DQL8K1737362428128.jpg",
+        fileUuid = UUID.randomUUID().toString(),
+        fRelatedId = "3f475866-1654-41ea-ac2a-515a50657b2b",
+        fPurpose = FileItemEntity.Purpose.PROFILE
+    )
+    val color = BitMapSpecsEntity.extractBitmapSpecs(relatedId = message.mChatId)
     val ui = UiMessageModel(
         message ,
         ProfiledUser(
@@ -244,17 +259,8 @@ private fun SendMessageItemModelPrev() {
                 scmNumber = generateRandomScm(8),
                 isContacted = true,
             ),
-            profileFile = FileItemEntity(
-                fileId = 2,
-                fileName = "qjfGw1735048399699",
-                mimeType = "jpg",
-                originalFileName = "image_2",
-                fileHash = "4270b6d0db6c6992883f595d8b748058",
-                fullPath = "/files/qjfGw1735048399699.jpg",
-                fileUuid = UUID.randomUUID().toString(),
-                fRelatedId = "3f475866-1654-41ea-ac2a-515a50657b2b",
-                fPurpose = FileItemEntity.Purpose.PROFILE
-            )
+            profileFile = null ,
+            profileBitmapColor = color
         )
     )
     Scaffold(modifier = Modifier.fillMaxSize()) {
@@ -269,33 +275,31 @@ private fun SendMessageItemModelPrev() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(it)
+                    .verticalScroll(rememberScrollState())
             ) {
                 MessageItemModel(
-                    message = ui,
-                    showProfile = true,
+                    message = ui.copy(messageModel = ui.messageModel.copy(message = ui.messageModel.message.copy(content = generateRandomString(12)))),
+                    showProfile = true ,
                     position = MessageTextPosition.RIGHT
                 )
                 MessageItemModel(
-                    message = ui,
-                    showProfile = true,
+                    message = ui.copy(messageModel = ui.messageModel.copy(message = ui.messageModel.message.copy(content = generateRandomString(12)))),
+                    showProfile = true ,
                     position = MessageTextPosition.LEFT
                 )
-
                 MessageItemModel(
                     message = ui,
-                    showProfile = true,
+                    showProfile = true ,
                     position = MessageTextPosition.RIGHT
                 )
-
                 MessageItemModel(
                     message = ui,
-                    showProfile = true,
+                    showProfile = true ,
                     position = MessageTextPosition.RIGHT
                 )
-
                 MessageItemModel(
                     message = ui,
-                    showProfile = true,
+                    showProfile = true ,
                     position = MessageTextPosition.RIGHT
                 )
             }
