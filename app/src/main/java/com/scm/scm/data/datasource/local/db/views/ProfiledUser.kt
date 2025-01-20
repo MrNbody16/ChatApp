@@ -12,7 +12,6 @@ import com.scm.scm.data.model.UserEntity
         FROM users AS u 
         LEFT JOIN files AS f 
         ON u.userUuid = f.fRelatedId
-        WHERE f.fPurpose = 0
     """
 )
 data class ProfiledUser(

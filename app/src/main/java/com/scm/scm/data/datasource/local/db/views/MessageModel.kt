@@ -8,18 +8,7 @@ import com.scm.scm.data.model.MessageEntity
 
 
 @DatabaseView("""
-    SELECT * , m.chatId AS mChatId , GROUP_CONCAT(
-            '{"fileId":' || f.fileId || ',' ||
-            '"fileUuid":"' || f.fileUuid || '",' ||
-            '"fileName":"' || f.fileName || '",' ||
-            '"originalFileName":"' || f.originalFileName || '",' ||
-            '"mimeType":"' || f.mimeType || '",' ||
-            '"fileHash":"' || f.fileHash || '",' ||
-            '"fullPath":"' || f.fullPath || '",' ||
-            '"fRelatedId":"' || f.fRelatedId || '",' ||
-            '"fPurpose":' || f.fPurpose || ',' ||
-            '"misc":"' || f.misc || '"}'
-        , '|') AS fileData
+    SELECT * , m.chatId AS mChatId 
         FROM messages AS m 
         LEFT JOIN files AS f 
         ON m.chatId = f.fRelatedId AND f.fPurpose = 3 
@@ -32,7 +21,7 @@ data class MessageModel(
      @Embedded val message: MessageEntity,
      val mChatId : String,
     // what should we do if a message does not have a
-     var fileData : String? = null,
+     @Embedded var fileData : FileItemEntity? = null,
 ) {
      override fun equals(other: Any?): Boolean {
           if(this === other) return true
@@ -40,7 +29,6 @@ data class MessageModel(
           return message == other.message &&
                   fileData !=null && other.fileData !=null
      }
-
      override fun hashCode(): Int {
           var result = super.hashCode()
           result = 31 * result + message.hashCode()

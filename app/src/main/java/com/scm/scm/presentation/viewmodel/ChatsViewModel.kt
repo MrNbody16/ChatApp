@@ -104,13 +104,15 @@ class ChatsViewModel(
     private val _messages = MutableStateFlow(emptyList<MessageModel>())
     private val _chatParticipants = MutableStateFlow(emptyList<ProfiledUser>())
     private val _uiMessages = MutableStateFlow(emptyList<UiMessageModel>())
+    var counter = 0
 
     val uiMessageItems = combine(_messages, _chatParticipants) { m, cp ->
+        counter++
         val gson = Gson()
         val cpMap = cp.associateBy { it.user.userUuid }
         var matchingCp: ProfiledUser? = null
         val finalList = mutableListOf<UiMessageModel>()
-        var files : List<FileItemEntity>? = null
+        var files: List<FileItemEntity>? = null
         val listType = object : TypeToken<List<FileItemEntity>>() {}.type
         m.forEach { message ->
             files = null
@@ -128,17 +130,41 @@ class ChatsViewModel(
                         "matchingCp is null second time ${message.message.messageId} : ${message.message.sender}"
                     )
             }
-            files = try {
+            /*files = try {
                 files =  gson.fromJson<List<FileItemEntity>>(message.fileData, listType)
             } catch (e : Exception) {
                 Logger.e(TAG , "converting file data into files " , e)
                 null
-            } as List<FileItemEntity>?
-            finalList.add(UiMessageModel(
-                messageModel = message ,
-                senderInfo = matchingCp?: ProfiledUser(data.nullUserFiller) ,
-                file = files
-            ))
+            } as List<FileItemEntity>?*/
+            Logger.i("ChatsViewModel", "fileData pure counter $counter: ${message.fileData}")
+            /*files = message.fileData?.split("|")?.mapNotNull { fileString ->
+                val fileParts = fileString.split(":")
+                if (fileParts.size == 4) {
+                    FileItemEntity(
+                        fileId = fileParts[0].toIntOrNull() ?: return@mapNotNull null,
+                        fileName = fileParts[1],
+                        mimeType = fileParts[2],
+                        fullPath = fileParts[3],
+                        fRelatedId = message.mChatId,
+                        fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES,
+                        fileHash = "",
+                        originalFileName = "",
+                        misc = null
+                    )
+                } else {
+                    null
+                }
+            }*/
+            files?.forEach {
+                Logger.i("ChatsViewModel", "fileDataConverted counter $counter: $it")
+            }
+            finalList.add(
+                UiMessageModel(
+                    messageModel = message,
+                    senderInfo = matchingCp ?: ProfiledUser(data.nullUserFiller),
+                    file = files
+                )
+            )
         }
         finalList
     }.distinctUntilChanged()
@@ -164,7 +190,7 @@ class ChatsViewModel(
             }
             launch {
                 chatsRepo.messages(chatId = chatId).collect {
-                    _messages.value= it
+                    _messages.value = it
                 }
             }
         }

@@ -149,7 +149,7 @@ object data {
                         fileName = generateRandomString(6) + System.currentTimeMillis(),
                         fRelatedId = chat.chatId,
                         fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES,
-                        misc = message.chatId
+                        misc = message.messageId
                     )
                 )
             }
