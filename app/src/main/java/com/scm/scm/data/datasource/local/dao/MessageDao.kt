@@ -65,7 +65,8 @@ interface MessageDao {
     fun getAllMessages() : Flow<List<MessageEntity>>
 
 
-    ///////////////////////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////
+
     // experimental
     @Query("SELECT * FROM MessageModel WHERE chatId = :chatId")
     suspend fun getMessageModels(chatId : String) : List<MessageModel>

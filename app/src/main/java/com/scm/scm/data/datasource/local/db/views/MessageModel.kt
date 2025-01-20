@@ -11,9 +11,7 @@ import com.scm.scm.data.model.MessageEntity
     SELECT * , m.chatId AS mChatId 
         FROM messages AS m 
         LEFT JOIN files AS f 
-        ON m.chatId = f.fRelatedId AND f.fPurpose = 3 
-        LEFT JOIN users As u 
-        ON m.sender = u.userUuid
+        ON m.messageId = f.misc AND f.fPurpose = 3
         GROUP BY m.messageId 
         ORDER BY m.sendTimeInMillis ASC 
 """)
