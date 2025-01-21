@@ -26,3 +26,5 @@ val IconsColor = Color(0xFF50A7EA)
 
 val DarkModeColor = Color(0xFF1D2733)
 val DarkModeColorTopBars = Color(0xFF263244)
+val LightMessageStatusColor = Color(0xFF68935E)
+val NameColor = Color(0xFFE8AB5A)

@@ -12,14 +12,17 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
+import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.presentation.theme.NileBlue
 import kotlinx.coroutines.CoroutineScope
 
 
@@ -42,7 +45,6 @@ fun Context.actionBarSize(): Dp {
         return TypedValue.complexToDimensionPixelSize(typedValue.data, resources.displayMetrics).dp
     }
 }
-
 
 
 // Internal state that handles preventing multiple clicks
@@ -76,10 +78,6 @@ fun Modifier.safeClickable(
 }
 
 
-
-
-
-
 fun formatNewMessages(value: Int): String {
     return if (value >= 1000 && value < 100000) {
         // Divide by 1000 and format to 1 decimal place
@@ -105,8 +103,7 @@ fun TextFieldDefaults.chatTextFieldColors() = colors(
     focusedIndicatorColor = Color.Transparent,
     unfocusedIndicatorColor = Color.Transparent,
 
-)
-
+    )
 
 
 @Composable
@@ -117,6 +114,14 @@ fun TopAppBarDefaults.scmTopAppBarColor() =
             0.9f
         ) else DarkModeColorTopBars
     )
+
+
+@Composable
+fun MessageBoxGradientColor(position: MessageTextPosition) = Brush.verticalGradient(
+    if (position == MessageTextPosition.RIGHT) com.scm.scm.presentation.theme.sendBoxColors
+    else if (LocalLightMode.current.value) listOf(Color.White , Color.White) else listOf(NileBlue,NileBlue)
+)
+
 
 
 

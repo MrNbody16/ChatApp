@@ -108,6 +108,8 @@ fun ChatScreen(
             }
     }
 
+    val light = LocalLightMode.current
+
 
     profiledChat.chat.let { chat ->
         var input by remember { mutableStateOf(TextFieldValue("")) }
@@ -183,6 +185,7 @@ fun ChatScreen(
                     actions = {
                         IconButton(onClick = {
                             // trigger search action
+                            light.value = !light.value
                         }) {
                             Icon(
                                 Icons.Default.MoreVert,

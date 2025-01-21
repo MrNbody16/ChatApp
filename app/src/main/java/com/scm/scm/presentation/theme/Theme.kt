@@ -101,12 +101,29 @@ private val LightColorScheme = lightColorScheme(
     onSurface = NileBlue // Dark text on light surface
 )
 
+lateinit var sendBoxColors: List<Color>
+
+
 @Composable
 fun ScmTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+
+    sendBoxColors = if (darkTheme) listOf(
+        Color(0xFF6A4BFF), // Start - Purple
+        Color(0xFF4A9CFF)
+    ) else
+        listOf(
+//            Color(0xFFB0F2B6), // Start - Light green
+//            Color(0xFFCFF6CF)
+//            Color(0xFFD4FBD9), // Start - Lighter Green
+//            Color(0xFFE8FEE5)
+            Color(0xFFE4FCE7), // Start - Very light green
+            Color(0xFFF4FFF5)
+        )
+
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -38,8 +39,11 @@ import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.presentation.theme.LightMessageStatusColor
+import com.scm.scm.presentation.theme.NameColor
 import com.scm.scm.presentation.theme.NileBlue
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.ext.MessageBoxGradientColor
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
@@ -58,28 +62,36 @@ fun MessageText(
     message: UiMessageModel,
     position: MessageTextPosition = MessageTextPosition.RIGHT
 ) {
-        Box( modifier = Modifier.widthIn(max = Consts.messageBlobMaxWidth)) {
-            Column(
-                modifier = Modifier
-                    .then(modifier)
-                    .padding(if(position == MessageTextPosition.RIGHT) PaddingValues(start = 32.dp , end = 4.dp , top = 1.dp , bottom = 1.dp) else PaddingValues(start = 4.dp , end = 32.dp  , top = 1.dp , bottom = 1.dp))
-                    .clip(
-                        if (position == MessageTextPosition.RIGHT)
-                            RoundedCornerShape(
-                                topStart = Consts.MessageTopStartRadius,
-                                topEnd = Consts.MessageTopEndRadius,
-                                bottomStart = Consts.MessageTopStartRadius
-                            )
-                        else
-                            RoundedCornerShape(
-                                topStart = Consts.MessageTopStartRadius,
-                                topEnd = Consts.MessageTopEndRadius,
-                                bottomEnd = Consts.MessageTopStartRadius
-                            )
-                    )
-                    .background(color = if (LocalLightMode.current.value) Color.White else NileBlue)
-            )
-            {
+    Box(modifier = Modifier.widthIn(max = Consts.messageBlobMaxWidth)) {
+        Column(
+            modifier = Modifier
+                .then(modifier)
+                .padding(
+                    if (position == MessageTextPosition.RIGHT) PaddingValues(
+                        start = 32.dp,
+                        end = 4.dp,
+                        top = 1.dp,
+                        bottom = 1.dp
+                    ) else PaddingValues(start = 4.dp, end = 32.dp, top = 1.dp, bottom = 1.dp)
+                )
+                .clip(
+                    if (position == MessageTextPosition.RIGHT)
+                        RoundedCornerShape(
+                            topStart = Consts.MessageTopStartRadius,
+                            topEnd = Consts.MessageTopEndRadius,
+                            bottomStart = Consts.MessageTopStartRadius
+                        )
+                    else
+                        RoundedCornerShape(
+                            topStart = Consts.MessageTopStartRadius,
+                            topEnd = Consts.MessageTopEndRadius,
+                            bottomEnd = Consts.MessageTopStartRadius
+                        )
+                )
+                .background(MessageBoxGradientColor(position))
+        )
+        {
+            if (position == MessageTextPosition.LEFT)
                 Text(
                     modifier = Modifier.padding(
                         top = 8.dp,
@@ -87,32 +99,38 @@ fun MessageText(
                     ),
                     text = message.senderInfo!!.user.name,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = NameColor,
                     fontWeight = FontWeight.Bold,
                 )
+            else Spacer(modifier = modifier.height(8.dp))
+            Text(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                text = message.messageModel.message.content,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Row(
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .padding(top = 2.dp, start = 8.dp, bottom = 2.dp, end = 8.dp)
+            ) {
                 Text(
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    text = message.messageModel.message.content,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
+                    text = formatDateToTimeWithAMPM(message.messageModel.message.sendTime),
+                    color = if (position == MessageTextPosition.LEFT) MaterialTheme.colorScheme.onSurface.lesserAlpha(
+                        0.5f
+                    ) else {
+                        if (LocalLightMode.current.value) LightMessageStatusColor else Color.White
+                    },
+                    style = MaterialTheme.typography.bodySmall
                 )
-                Row (
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .align(Alignment.End)
-                        .padding(top = 2.dp, start = 8.dp, bottom = 2.dp, end = 8.dp)
-                ) {
-                    Text(
-                        text = formatDateToTimeWithAMPM(message.messageModel.message.sendTime),
-                        color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.5f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Spacer(Modifier.width(2.dp))
+                Spacer(Modifier.width(2.dp))
+                if (position == MessageTextPosition.RIGHT)
                     MessageStateImage(message.messageModel.message)
-                }
             }
         }
+    }
 }
 
 
@@ -186,7 +204,7 @@ private fun MessageTextPrev() {
 fun CountUpTimer(startDate: Date) {
     var elapsedTime by remember { mutableStateOf(0L) }
     // LaunchedEffect to continuously update the elapsed time
-    LaunchedEffect (startDate) {
+    LaunchedEffect(startDate) {
         while (true) {
             // Calculate the duration between the current time and the start date
             elapsedTime = Date().time - startDate.time
@@ -195,15 +213,17 @@ fun CountUpTimer(startDate: Date) {
         }
     }
 
-    val animatedHours = animateFloatAsState(targetValue = (elapsedTime.toFloat() / (1000 * 60 * 60)) % 24)
-    val animatedMinutes = animateFloatAsState(targetValue = (elapsedTime.toFloat() / (1000 * 60)) % 60)
+    val animatedHours =
+        animateFloatAsState(targetValue = (elapsedTime.toFloat() / (1000 * 60 * 60)) % 24)
+    val animatedMinutes =
+        animateFloatAsState(targetValue = (elapsedTime.toFloat() / (1000 * 60)) % 60)
     val animatedSeconds = animateFloatAsState(targetValue = (elapsedTime.toFloat() / 1000) % 60)
 
     // Display the elapsed time in a Text composable with animated values
     Text(
         text = "${animatedHours.value.toInt()} : ${animatedMinutes.value.toInt()} : ${animatedSeconds.value.toInt()} ago",
         style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(16.dp) ,
+        modifier = Modifier.padding(16.dp),
         color = MaterialTheme.colorScheme.onSurface
     )
 }
@@ -213,7 +233,8 @@ fun CountUpTimer(startDate: Date) {
 @Composable
 fun CountUpTimerPreview() {
     // Example start time
-    val startDate = Date(System.currentTimeMillis() - (2 * 60 * 60 * 1000 + 45 * 60 * 1000)) // 2 hours 45 minutes ago
+    val startDate =
+        Date(System.currentTimeMillis() - (2 * 60 * 60 * 1000 + 45 * 60 * 1000)) // 2 hours 45 minutes ago
     Row {
         CountUpTimer(startDate = startDate)
     }

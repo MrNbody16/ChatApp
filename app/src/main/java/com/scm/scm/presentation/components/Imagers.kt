@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -20,12 +21,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.presentation.theme.LightMessageStatusColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.generateColoredBitmap
@@ -78,11 +81,10 @@ fun MessageStateImage(message: MessageEntity) {
         MessageEntity.State.SENDING, MessageEntity.State.SENT, MessageEntity.State.RECEIVE ->
             Icon(
                 modifier = Modifier.size(18.dp),
-                tint = IconsColor,
+                tint = if(LocalLightMode.current.value) LightMessageStatusColor else Color.White ,
                 imageVector = if (message.state == MessageEntity.State.SENDING) Icons.Rounded.AccessTime else Icons.Rounded.Check,
                 contentDescription = if (message.state == MessageEntity.State.SENDING) "Sending" else if (message.state == MessageEntity.State.SENT) "Sent" else "Received"
             )
-
         MessageEntity.State.SEEN, MessageEntity.State.EDITED ->
             Icon(
                 painter = painterResource(R.drawable.double_check),
@@ -91,7 +93,7 @@ fun MessageStateImage(message: MessageEntity) {
                     MessageEntity.State.EDITED -> "Edited"
                     else -> null
                 },
-                tint = IconsColor
+                tint = if(LocalLightMode.current.value) LightMessageStatusColor else Color.White
             )
     }
 }
