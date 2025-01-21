@@ -69,10 +69,10 @@ fun MessageText(
                 .padding(
                     if (position == MessageTextPosition.RIGHT) PaddingValues(
                         start = 32.dp,
-                        end = 4.dp,
+                        end = 2.dp,
                         top = 1.dp,
                         bottom = 1.dp
-                    ) else PaddingValues(start = 4.dp, end = 32.dp, top = 1.dp, bottom = 1.dp)
+                    ) else PaddingValues(start = 2.dp, end = 32.dp, top = 1.dp, bottom = 1.dp)
                 )
                 .clip(
                     if (position == MessageTextPosition.RIGHT)

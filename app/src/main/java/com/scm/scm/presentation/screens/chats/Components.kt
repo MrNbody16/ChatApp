@@ -196,12 +196,12 @@ fun MessageItemModel(
                             ),
                             name = message.senderInfo!!.user.username
                         )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 MessageText(message = message, position = position)
             }
             MessageTextPosition.RIGHT -> {
                 MessageText(message = message, position = position)
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(4.dp))
                 if (showProfile)
                     if (message.senderInfo != null)
                         ProfileImage(
