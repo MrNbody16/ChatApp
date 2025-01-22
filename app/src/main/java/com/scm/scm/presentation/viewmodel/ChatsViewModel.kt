@@ -49,40 +49,11 @@ class ChatsViewModel(
         val cpMap = cp.associateBy { it.user.userUuid }
         var matchingCp: ProfiledUser? = null
         val finalList = mutableListOf<UiMessageModel>()
-        var files: MutableList<FileItemEntity>? = mutableListOf()
-        /*m.forEach { message ->
-            files = null
-            matchingCp = null
-            matchingCp = cpMap[message.message.sender]
-            if (matchingCp == null) {
-                Logger.w(
-                    TAG,
-                    "matchingCp is null fetching again ${message.message.messageId} : ${message.message.sender}"
-                )
-                matchingCp = chatsRepo.userInfo(message.message.sender)
-                if (matchingCp == null)
-                    Logger.w(
-                        TAG,
-                        "matchingCp is null second time ${message.message.messageId} : ${message.message.sender}"
-                    )
-            }
-
-            files?.forEach {
-                Logger.i("ChatsViewModel", "fileDataConverted counter $counter: $it")
-            }
-            finalList.add(
-                UiMessageModel(
-                    messageModel = message,
-                    senderInfo = matchingCp ?: ProfiledUser(data.nullUserFiller),
-                    file = files
-                )
-            )
-        }
-        finalList*/
-
+        var files: MutableList<FileItemEntity> = mutableListOf()
+        val filesDir = context.filesDir
         m.groupBy { it.message.messageId }
             .map { (messageId, groupedRows) ->
-                files?.clear()
+                files = mutableListOf()
                 matchingCp = null
                 matchingCp = cpMap[messageId]
                 if (matchingCp == null) {
@@ -98,18 +69,24 @@ class ChatsViewModel(
                         )
                 }
                 groupedRows.forEach {gmFiles ->
-                    gmFiles.fileData?.let { files?.add(it) }
+                    gmFiles.fileData?.let {
+                        it.fullPath = filesDir.path + it.fullPath
+                        files.add(it)
+                    }
                 }
+                val item = UiMessageModel(
+                    messageModel = groupedRows.first() ,
+                    senderInfo = matchingCp ?: ProfiledUser(data.nullUserFiller),
+                    file = files
+                )
                 finalList.add(
-                    UiMessageModel(
-                        messageModel = groupedRows.first() ,
-                        senderInfo = matchingCp ?: ProfiledUser(data.nullUserFiller),
-                        file = files
-                    )
+                    item
                 )
             }
+        Logger.i("viewModel" , "${finalList}")
         finalList
-    }.distinctUntilChanged()
+    }
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiMessageModel>())
 
 
@@ -118,16 +95,19 @@ class ChatsViewModel(
             launch {
                 chatsRepo.chatInfo(chatId).collect {
                     _chat.value = it ?: ProfiledChat()
-                    if (it != null)
-                        chatsRepo.chatParticipants(
-                            it.chat.participantUUIDs.toMutableList()
-                                .also { it.add(data.mainUser.userUuid) }
-                        ).collect {
-                            it.forEach {
-                                Logger.i("ChatsViewModel", "$it")
-                            }
-                            _chatParticipants.value = it
+                }
+            }
+            launch {
+                _chat.collect{ chat ->
+                    chatsRepo.chatParticipants(
+                        chat.chat.participantUUIDs.toMutableList()
+                            .also { it.add(data.mainUser.userUuid) }
+                    ).collect {
+                        it.forEach {
+                            Logger.i("ChatsViewModel", "$it")
                         }
+                        _chatParticipants.value = it
+                    }
                 }
             }
             launch {

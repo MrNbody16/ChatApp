@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
@@ -121,6 +122,12 @@ fun MessageBoxGradientColor(position: MessageTextPosition) = Brush.verticalGradi
     if (position == MessageTextPosition.RIGHT) com.scm.scm.presentation.theme.sendBoxColors
     else if (LocalLightMode.current.value) listOf(Color.White , Color.White) else listOf(NileBlue,NileBlue)
 )
+
+@Composable
+fun CalculateDpToPx(amount : Dp) = with(LocalDensity.current) {
+    amount.toPx()
+}
+
 
 
 

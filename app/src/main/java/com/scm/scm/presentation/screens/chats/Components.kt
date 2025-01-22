@@ -11,14 +11,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
@@ -32,7 +35,9 @@ import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,12 +46,18 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
@@ -59,14 +70,20 @@ import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.presentation.components.ChatInputEditText
+import com.scm.scm.presentation.components.MessageStateImage
 import com.scm.scm.presentation.components.MessageText
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.presentation.theme.LightMessageStatusColor
+import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.FILES_DIR
+import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.MessageBoxGradientColor
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
 import java.util.Date
@@ -187,7 +204,7 @@ fun MessageItemModel(
         modifier = Modifier
             .then(modifier)
             .fillMaxWidth()
-            .padding(start = 8.dp , end = 4.dp , top= 4.dp , bottom = 4.dp),
+            .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ) {
@@ -200,15 +217,41 @@ fun MessageItemModel(
                                 file = message.senderInfo!!.profileFile,
                                 bitSpecs = message.senderInfo!!.profileBitmapColor
                             ),
-                            name = message.senderInfo!!.user.username ,
+                            name = message.senderInfo!!.user.username,
                             imageSize = Consts.SmallerProfileImageSize
                         )
                 Spacer(modifier = Modifier.width(4.dp))
-                LeftPointingTriangle()
-                MessageText(message = message, position = position)
+                when (message.messageModel.message.messageType) {
+                    MessageEntity.Type.TEXT -> {
+                        LeftPointingTriangle()
+                        MessageText(message = message, position = position)
+                    }
+
+                    MessageEntity.Type.PHOTO -> {
+                        ImageMessageModel(uiMessageModel = message, position = position)
+                    }
+
+                    else -> {
+                        LeftPointingTriangle()
+                        MessageText(message = message, position = position)
+                    }
+                }
             }
+
             MessageTextPosition.RIGHT -> {
-                MessageText(message = message, position = position)
+                when (message.messageModel.message.messageType) {
+                    MessageEntity.Type.TEXT -> {
+                        MessageText(message = message, position = position)
+                    }
+
+                    MessageEntity.Type.PHOTO -> {
+                        ImageMessageModel(uiMessageModel = message, position = position)
+                    }
+
+                    else -> {
+                        MessageText(message = message, position = position)
+                    }
+                }
                 RightPointingTriangle()
 //                Spacer(modifier = Modifier.width(4.dp))
                 /*if (showProfile)
@@ -242,7 +285,7 @@ private fun SendMessageItemModelPrev() {
             sendTimeInMillis = sendTime,
             chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6",
             sender = "3f475866-1654-41ea-ac2a-515a50657b2b"
-        ) ,
+        ),
         mChatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6"
     )
     val file = FileItemEntity(
@@ -258,7 +301,7 @@ private fun SendMessageItemModelPrev() {
     )
     val color = BitMapSpecsEntity.extractBitmapSpecs(relatedId = message.mChatId)
     val ui = UiMessageModel(
-        message ,
+        message,
         ProfiledUser(
             user = UserEntity(
                 userId = 0,
@@ -269,7 +312,7 @@ private fun SendMessageItemModelPrev() {
                 scmNumber = generateRandomScm(8),
                 isContacted = true,
             ),
-            profileFile = null ,
+            profileFile = null,
             profileBitmapColor = color
         )
     )
@@ -288,28 +331,40 @@ private fun SendMessageItemModelPrev() {
                     .verticalScroll(rememberScrollState())
             ) {
                 MessageItemModel(
-                    message = ui.copy(messageModel = ui.messageModel.copy(message = ui.messageModel.message.copy(content = generateRandomString(12)))),
-                    showProfile = true ,
+                    message = ui.copy(
+                        messageModel = ui.messageModel.copy(
+                            message = ui.messageModel.message.copy(
+                                content = generateRandomString(12)
+                            )
+                        )
+                    ),
+                    showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )
                 MessageItemModel(
-                    message = ui.copy(messageModel = ui.messageModel.copy(message = ui.messageModel.message.copy(content = generateRandomString(12)))),
-                    showProfile = true ,
+                    message = ui.copy(
+                        messageModel = ui.messageModel.copy(
+                            message = ui.messageModel.message.copy(
+                                content = generateRandomString(12)
+                            )
+                        )
+                    ),
+                    showProfile = true,
                     position = MessageTextPosition.LEFT
                 )
                 MessageItemModel(
                     message = ui,
-                    showProfile = true ,
+                    showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )
                 MessageItemModel(
                     message = ui,
-                    showProfile = true ,
+                    showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )
                 MessageItemModel(
                     message = ui,
-                    showProfile = true ,
+                    showProfile = true,
                     position = MessageTextPosition.RIGHT
                 )
             }
@@ -353,20 +408,6 @@ private fun Some() {
     }
 }
 
-
-@Composable
-fun ImageFileItemModel(
-
-) {
-
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun ImageFileItemModelPrev() {
-    ImageFileItemModel()
-}
-
 @Composable
 fun RightPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
     val brush = MessageBoxGradientColor(MessageTextPosition.RIGHT)
@@ -377,7 +418,7 @@ fun RightPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
             // Replace the straight line with a curved line
             quadraticTo(
                 x1 = pxSize / 2, // Control point X (middle of the width)
-                y1 = pxSize , // Control point Y (upward curve)
+                y1 = pxSize, // Control point Y (upward curve)
                 x2 = pxSize, // End point X
                 y2 = pxSize // End point Y (middle-right corner)
             )
@@ -391,10 +432,11 @@ fun RightPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
 @Composable
 fun LeftPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
     val brush = MessageBoxGradientColor(
-        MessageTextPosition.LEFT)
+        MessageTextPosition.LEFT
+    )
     Canvas(modifier = androidx.compose.ui.Modifier.size(size)) {
         val path = Path().apply {
-            val pxSize = with (density) {
+            val pxSize = with(density) {
                 size.toPx()
             }
             moveTo(pxSize, 0f) // Top-right corner
@@ -409,6 +451,145 @@ fun LeftPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
             close() // Close the path to the starting point
         }
         drawPath(path = path, brush = brush, style = Fill)
+    }
+}
+
+
+@Composable
+fun MessageStatusAndSendTime(
+    rowPosition: Modifier,
+    position: MessageTextPosition,
+    uiMessage: UiMessageModel
+) {
+    Row(
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .then(rowPosition)
+
+    ) {
+        Row(Modifier.padding(4.dp)) {
+            Text(
+                text = formatDateToTimeWithAMPM(uiMessage.messageModel.message.sendTime),
+                color = if (position == MessageTextPosition.LEFT) MaterialTheme.colorScheme.onSurface.lesserAlpha(
+                    0.5f
+                ) else {
+                    if (LocalLightMode.current.value) LightMessageStatusColor else Color.White
+                },
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(Modifier.width(2.dp))
+            if (position == MessageTextPosition.RIGHT)
+                MessageStateImage(uiMessage.messageModel.message)
+        }
+    }
+}
+
+@Composable
+fun ImageMessageModel(
+    modifier: Modifier = Modifier,
+    uiMessageModel: UiMessageModel,
+    position: MessageTextPosition = MessageTextPosition.RIGHT
+) {
+    Box(
+        modifier = Modifier
+            .widthIn(max = Consts.MessageBlobMaxWidth)
+            .background(MessageBoxGradientColor(position))
+            .clip(RoundedCornerShape(Consts.MessageRadius))
+    ) {
+        Column {
+            if (uiMessageModel.file?.isNotEmpty() == true) {
+                val imageItem = "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${uiMessageModel.file!!.first().fileName}.${uiMessageModel.file!!.first().mimeType}"
+                AsyncImage(
+                    model = imageItem,
+                    modifier = Modifier
+                        .heightIn(max = Consts.ImageFileMessageMaxHeight)
+                        .padding(2.dp) ,
+                    contentDescription = null ,
+                    contentScale = ContentScale.Fit
+                )
+            }
+            /*Image(
+                painter = painterResource(R.drawable.light_background) ,
+                contentDescription = null,
+                modifier = Modifier
+                    .heightIn(max = Consts.ImageFileMessageMaxHeight)
+                    .padding(2.dp)
+            )*/
+            if (uiMessageModel.messageModel.message.content.isEmpty()) {
+                Text(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    text = uiMessageModel.messageModel.message.content,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(4.dp))
+            }
+        }
+        MessageStatusAndSendTime(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(8.dp)
+                .background(
+                    color = Color.Black.lesserAlpha(),
+                    RoundedCornerShape(Consts.MessageRadius)
+                ),
+            position, uiMessageModel
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ImageMessageModelPrev() {
+
+    val sendTime = 1734723050665L
+    val message = MessageModel(
+        message = MessageEntity(
+            id = 2,
+            messageId = generateRandomString(10),
+            messageType = MessageEntity.Type.TEXT,
+            content = "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop",
+            state = MessageEntity.State.SENT,
+            mode = 0,
+            sendTime = Date(sendTime),
+            sendTimeInMillis = sendTime,
+            chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6",
+            sender = "3f475866-1654-41ea-ac2a-515a50657b2b"
+        ),
+        mChatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6"
+    )
+    val file = FileItemEntity(
+        fileId = 2,
+        fileName = "0DQL8K1737362428128",
+        mimeType = "jpg",
+        originalFileName = "image_2",
+        fileHash = "4270b6d0db6c6992883f595d8b748058",
+        fullPath = "/files/0DQL8K1737362428128.jpg",
+        fileUuid = UUID.randomUUID().toString(),
+        fRelatedId = "3f475866-1654-41ea-ac2a-515a50657b2b",
+        fPurpose = FileItemEntity.Purpose.PROFILE
+    )
+    val color = BitMapSpecsEntity.extractBitmapSpecs(relatedId = message.mChatId)
+    val ui = UiMessageModel(
+        message,
+        ProfiledUser(
+            user = UserEntity(
+                userId = 0,
+                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                name = "Ahmadreza",
+                username = "AR",
+                publicKey = "",
+                scmNumber = generateRandomScm(8),
+                isContacted = true,
+            ),
+            profileFile = null,
+            profileBitmapColor = color
+        ),
+        file = listOf(file)
+    )
+    ScmTheme {
+        ImageMessageModel(uiMessageModel = ui)
     }
 }
 

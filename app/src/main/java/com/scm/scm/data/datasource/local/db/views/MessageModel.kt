@@ -25,7 +25,12 @@ data class MessageModel(
           if(this === other) return true
           if (other !is MessageModel) return false
           return message == other.message &&
-                  fileData !=null && other.fileData !=null
+                  if(fileData != null && other.fileData == null) {
+                       false
+                  } else if (fileData == null && other.fileData != null) {
+                       false
+                  } else
+                       true
      }
      override fun hashCode(): Int {
           var result = super.hashCode()

@@ -39,9 +39,9 @@ import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.presentation.screens.chats.MessageStatusAndSendTime
 import com.scm.scm.presentation.theme.LightMessageStatusColor
 import com.scm.scm.presentation.theme.NameColor
-import com.scm.scm.presentation.theme.NileBlue
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.ext.MessageBoxGradientColor
 import com.scm.scm.utils.ext.lesserAlpha
@@ -62,7 +62,7 @@ fun MessageText(
     message: UiMessageModel,
     position: MessageTextPosition = MessageTextPosition.RIGHT
 ) {
-    Box(modifier = Modifier.widthIn(max = Consts.messageBlobMaxWidth)) {
+    Box(modifier = Modifier.widthIn(max = Consts.MessageBlobMaxWidth)) {
         Column(
             modifier = Modifier
                 .then(modifier)
@@ -106,7 +106,11 @@ fun MessageText(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Row(
+            MessageStatusAndSendTime(Modifier
+                .align(Alignment.End).padding(top = 2.dp, start = 8.dp, bottom = 2.dp, end = 8.dp) ,
+                position ,
+                message)
+            /*Row(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -125,7 +129,7 @@ fun MessageText(
                 Spacer(Modifier.width(2.dp))
                 if (position == MessageTextPosition.RIGHT)
                     MessageStateImage(message.messageModel.message)
-            }
+            }*/
         }
     }
 }
