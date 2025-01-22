@@ -69,10 +69,8 @@ fun MessageText(
                 .padding(
                     if (position == MessageTextPosition.RIGHT) PaddingValues(
                         start = 32.dp,
-                        end = 2.dp,
                         top = 1.dp,
-                        bottom = 1.dp
-                    ) else PaddingValues(start = 2.dp, end = 32.dp, top = 1.dp, bottom = 1.dp)
+                    ) else PaddingValues( end = 32.dp, top = 1.dp)
                 )
                 .clip(
                     if (position == MessageTextPosition.RIGHT)
@@ -89,8 +87,7 @@ fun MessageText(
                         )
                 )
                 .background(MessageBoxGradientColor(position))
-        )
-        {
+        ) {
             if (position == MessageTextPosition.LEFT)
                 Text(
                     modifier = Modifier.padding(

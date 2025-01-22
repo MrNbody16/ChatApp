@@ -9,6 +9,7 @@ object Consts {
     const val ConfigSp = "configs"
 
     val IconSize = 28.dp
+    val SmallerProfileImageSize = 42.dp
     val SmallProfileImageSize = 52.dp
     val BiggerProfileImageSize = 72.dp
 
@@ -16,4 +17,7 @@ object Consts {
     val MessageTopEndRadius = 22.dp
 //    val MessageBottomEndRadius
     val messageBlobMaxWidth = 330.dp
+
+    val DefaultBubbleTailSize = 8.dp
+
 }

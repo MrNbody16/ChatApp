@@ -1,7 +1,9 @@
 package com.scm.scm.presentation.screens.chats
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -36,11 +39,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
@@ -59,6 +64,7 @@ import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.ext.MessageBoxGradientColor
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateRandomScm
@@ -194,23 +200,27 @@ fun MessageItemModel(
                                 file = message.senderInfo!!.profileFile,
                                 bitSpecs = message.senderInfo!!.profileBitmapColor
                             ),
-                            name = message.senderInfo!!.user.username
+                            name = message.senderInfo!!.user.username ,
+                            imageSize = Consts.SmallerProfileImageSize
                         )
                 Spacer(modifier = Modifier.width(4.dp))
+                LeftPointingTriangle()
                 MessageText(message = message, position = position)
             }
             MessageTextPosition.RIGHT -> {
                 MessageText(message = message, position = position)
-                Spacer(modifier = Modifier.width(4.dp))
-                if (showProfile)
+                RightPointingTriangle()
+//                Spacer(modifier = Modifier.width(4.dp))
+                /*if (showProfile)
                     if (message.senderInfo != null)
                         ProfileImage(
                             profileFileItem = ProfileModel(
                                 file = message.senderInfo!!.profileFile,
                                 bitSpecs = message.senderInfo!!.profileBitmapColor
                             ),
-                            name = message.senderInfo!!.user.username
-                        )
+                            name = message.senderInfo!!.user.username ,
+                            imageSize = Consts.SmallerProfileImageSize
+                        )*/
             }
         }
     }
@@ -355,6 +365,51 @@ fun ImageFileItemModel(
 @Composable
 private fun ImageFileItemModelPrev() {
     ImageFileItemModel()
+}
+
+@Composable
+fun RightPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
+    val brush = MessageBoxGradientColor(MessageTextPosition.RIGHT)
+    Canvas(modifier = androidx.compose.ui.Modifier.size(size)) {
+        val pxSize = with(density) { size.toPx() }
+        val path = Path().apply {
+            moveTo(0f, 0f) // Start at the top-left corner
+            // Replace the straight line with a curved line
+            quadraticTo(
+                x1 = pxSize / 2, // Control point X (middle of the width)
+                y1 = pxSize , // Control point Y (upward curve)
+                x2 = pxSize, // End point X
+                y2 = pxSize // End point Y (middle-right corner)
+            )
+            lineTo(0f, pxSize) // Draw line to the bottom-left corner
+            close() // Close the path
+        }
+        drawPath(path = path, brush = brush, style = Fill)
+    }
+}
+
+@Composable
+fun LeftPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
+    val brush = MessageBoxGradientColor(
+        MessageTextPosition.LEFT)
+    Canvas(modifier = androidx.compose.ui.Modifier.size(size)) {
+        val path = Path().apply {
+            val pxSize = with (density) {
+                size.toPx()
+            }
+            moveTo(pxSize, 0f) // Top-right corner
+//            lineTo(0f, pxSize) // Point to the middle-left
+            quadraticTo(
+                x1 = pxSize / 2, // Control point X (middle of the width)
+                y1 = pxSize, // Control point Y (below the path for a downward dip)
+                x2 = 0f, // End point X
+                y2 = pxSize // End point Y (bottom-left corner)
+            )
+            lineTo(pxSize, pxSize) // Bottom-right corner
+            close() // Close the path to the starting point
+        }
+        drawPath(path = path, brush = brush, style = Fill)
+    }
 }
 
 
