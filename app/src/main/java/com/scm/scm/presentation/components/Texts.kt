@@ -40,6 +40,7 @@ import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.presentation.screens.chats.MessageStatusAndSendTime
+import com.scm.scm.presentation.screens.chats.MessagesStatusType
 import com.scm.scm.presentation.theme.LightMessageStatusColor
 import com.scm.scm.presentation.theme.NameColor
 import com.scm.scm.utils.Consts
@@ -106,10 +107,8 @@ fun MessageText(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            MessageStatusAndSendTime(Modifier
-                .align(Alignment.End).padding(top = 2.dp, start = 8.dp, bottom = 2.dp, end = 8.dp) ,
-                position ,
-                message)
+            MessageStatusAndSendTime(modifier = Modifier.align(Alignment.End) , position , message ,
+                MessagesStatusType.TEXT)
             /*Row(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,

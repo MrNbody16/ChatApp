@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.drawscope.Fill
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.scm.scm.LocalLightMode
@@ -224,6 +227,7 @@ fun MessageItemModel(
                 when (message.messageModel.message.messageType) {
                     MessageEntity.Type.TEXT -> {
                         LeftPointingTriangle()
+
                         MessageText(message = message, position = position)
                     }
 
@@ -242,6 +246,7 @@ fun MessageItemModel(
                 when (message.messageModel.message.messageType) {
                     MessageEntity.Type.TEXT -> {
                         MessageText(message = message, position = position)
+                        RightPointingTriangle()
                     }
 
                     MessageEntity.Type.PHOTO -> {
@@ -250,9 +255,9 @@ fun MessageItemModel(
 
                     else -> {
                         MessageText(message = message, position = position)
+                        RightPointingTriangle()
                     }
                 }
-                RightPointingTriangle()
 //                Spacer(modifier = Modifier.width(4.dp))
                 /*if (showProfile)
                     if (message.senderInfo != null)
@@ -377,14 +382,12 @@ private fun SendMessageItemModelPrev() {
 @Composable
 private fun Some() {
     Column(modifier = Modifier.fillMaxWidth()) {
-
         Icon(imageVector = Icons.Default.AccessTime, contentDescription = "Sending")
         Icon(imageVector = Icons.Rounded.Check, contentDescription = "Sending")
         Icon(painter = painterResource(R.drawable.double_check), contentDescription = "Sending")
         Icon(imageVector = Icons.Default.CheckCircle, contentDescription = "Sent")
         Icon(imageVector = Icons.Default.Visibility, contentDescription = "Seen")
         Icon(imageVector = Icons.Default.VisibilityOff, contentDescription = "Not Seen")
-
         val messageState = MessageEntity.State.SENDING // Example state
         when (messageState) {
             MessageEntity.State.SENDING -> Icon(
@@ -454,34 +457,43 @@ fun LeftPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
     }
 }
 
+enum class MessagesStatusType {
+    IMAGE , TEXT
+}
 
 @Composable
 fun MessageStatusAndSendTime(
-    rowPosition: Modifier,
+    modifier : Modifier,
     position: MessageTextPosition,
-    uiMessage: UiMessageModel
+    uiMessage: UiMessageModel ,
+    type : MessagesStatusType
 ) {
     Row(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .then(rowPosition)
-
+            .then(modifier)
+            .padding(top = 2.dp, start = 8.dp, bottom = 2.dp, end = 8.dp)
     ) {
-        Row(Modifier.padding(4.dp)) {
-            Text(
-                text = formatDateToTimeWithAMPM(uiMessage.messageModel.message.sendTime),
-                color = if (position == MessageTextPosition.LEFT) MaterialTheme.colorScheme.onSurface.lesserAlpha(
-                    0.5f
-                ) else {
-                    if (LocalLightMode.current.value) LightMessageStatusColor else Color.White
-                },
-                style = MaterialTheme.typography.bodySmall
-            )
-            Spacer(Modifier.width(2.dp))
-            if (position == MessageTextPosition.RIGHT)
-                MessageStateImage(uiMessage.messageModel.message)
-        }
+        Text(
+            text = formatDateToTimeWithAMPM(uiMessage.messageModel.message.sendTime),
+            color = when (type) {
+                MessagesStatusType.TEXT ->  {
+                    if (position == MessageTextPosition.LEFT) MaterialTheme.colorScheme.onSurface.lesserAlpha(
+                        0.5f
+                    ) else {
+                        if (LocalLightMode.current.value) LightMessageStatusColor else Color.White
+                    }
+                }
+                MessagesStatusType.IMAGE -> {
+                    Color.White
+                }
+            },
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp )
+        )
+        Spacer(Modifier.width(2.dp))
+        if (position == MessageTextPosition.RIGHT)
+            MessageStateImage(uiMessage.messageModel.message)
     }
 }
 
@@ -494,8 +506,7 @@ fun ImageMessageModel(
     Box(
         modifier = Modifier
             .widthIn(max = Consts.MessageBlobMaxWidth)
-            .background(MessageBoxGradientColor(position))
-            .clip(RoundedCornerShape(Consts.MessageRadius))
+            .background(MessageBoxGradientColor(position) , RoundedCornerShape(Consts.MessageRadius))
     ) {
         Column {
             if (uiMessageModel.file?.isNotEmpty() == true) {
@@ -504,19 +515,15 @@ fun ImageMessageModel(
                     model = imageItem,
                     modifier = Modifier
                         .heightIn(max = Consts.ImageFileMessageMaxHeight)
-                        .padding(2.dp) ,
+                        .widthIn(max = Consts.MessageBlobMaxWidth)
+                        .padding(2.dp)
+                        .clip(RoundedCornerShape(Consts.MessageRadius)),
                     contentDescription = null ,
-                    contentScale = ContentScale.Fit
+                    contentScale = ContentScale.Inside
                 )
             }
-            /*Image(
-                painter = painterResource(R.drawable.light_background) ,
-                contentDescription = null,
-                modifier = Modifier
-                    .heightIn(max = Consts.ImageFileMessageMaxHeight)
-                    .padding(2.dp)
-            )*/
             if (uiMessageModel.messageModel.message.content.isEmpty()) {
+
                 Text(
                     modifier = Modifier.padding(horizontal = 8.dp),
                     text = uiMessageModel.messageModel.message.content,
@@ -529,12 +536,12 @@ fun ImageMessageModel(
         MessageStatusAndSendTime(
             Modifier
                 .align(Alignment.BottomEnd)
-                .padding(8.dp)
+                .padding(10.dp)
                 .background(
                     color = Color.Black.lesserAlpha(),
                     RoundedCornerShape(Consts.MessageRadius)
                 ),
-            position, uiMessageModel
+            position, uiMessageModel , MessagesStatusType.IMAGE
         )
     }
 }
@@ -589,7 +596,15 @@ private fun ImageMessageModelPrev() {
         file = listOf(file)
     )
     ScmTheme {
-        ImageMessageModel(uiMessageModel = ui)
+        Scaffold(Modifier.systemBarsPadding().fillMaxSize()) {
+            Column(modifier = Modifier.padding(it)) {
+                Spacer(Modifier.height(16.dp))
+                Row {
+                    Spacer(Modifier.width(16.dp))
+                    ImageMessageModel(uiMessageModel = ui)
+                }
+            }
+        }
     }
 }
 

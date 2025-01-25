@@ -80,7 +80,7 @@ fun MessageStateImage(message: MessageEntity) {
     when (message.state) {
         MessageEntity.State.SENDING, MessageEntity.State.SENT, MessageEntity.State.RECEIVE ->
             Icon(
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(16.dp),
                 tint = if(LocalLightMode.current.value) LightMessageStatusColor else Color.White ,
                 imageVector = if (message.state == MessageEntity.State.SENDING) Icons.Rounded.AccessTime else Icons.Rounded.Check,
                 contentDescription = if (message.state == MessageEntity.State.SENDING) "Sending" else if (message.state == MessageEntity.State.SENT) "Sent" else "Received"
@@ -88,12 +88,13 @@ fun MessageStateImage(message: MessageEntity) {
         MessageEntity.State.SEEN, MessageEntity.State.EDITED ->
             Icon(
                 painter = painterResource(R.drawable.double_check),
-                when (message.state) {
+                contentDescription = when (message.state) {
                     MessageEntity.State.SEEN -> "Seen"
                     MessageEntity.State.EDITED -> "Edited"
                     else -> null
                 },
-                tint = if(LocalLightMode.current.value) LightMessageStatusColor else Color.White
+                tint = if(LocalLightMode.current.value) LightMessageStatusColor else Color.White ,
+                modifier = Modifier.size(16.dp),
             )
     }
 }

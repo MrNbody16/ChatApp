@@ -15,9 +15,9 @@ object Consts {
 
     val MessageTopStartRadius = 18.dp
     val MessageTopEndRadius = 22.dp
-    val MessageRadius = 22.dp
+    val MessageRadius = 24.dp
 
-    val MessageBlobMaxWidth = 330.dp
+    val MessageBlobMaxWidth = 280.dp
     val ImageFileMessageMaxHeight = 250.dp
 
     val DefaultBubbleTailSize = 8.dp
