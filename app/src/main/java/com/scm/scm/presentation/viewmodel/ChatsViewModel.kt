@@ -15,6 +15,7 @@ import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
+import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.Calendar
 import java.util.UUID
 import kotlin.random.Random
@@ -116,78 +118,6 @@ class ChatsViewModel(
                 }
             }
         }
-
-
-        /*viewModelScope.launch(Dispatchers.IO) {
-            launch {
-                chatsRepo.chatInfo(chatId).collect {
-                    Logger.i("ChatsVm" , "profiledChat : ${it}")
-                    _chat.value = it
-                    chatsRepo.chatParticipants(it.chat.participantUUIDs).collect {
-                        it.forEach {
-                            Logger.i("ChatsVm" , "chatParticipants : ${it}")
-                        }
-                        _participants.value = it
-                    }
-                    chatsRepo.chatProfileBitmapSpecs(
-                        it.chat.participantUUIDs.toMutableList()
-                            .also { it.add(chatId) }).collect {
-                                it.forEach {
-                                    Logger.i("ChatsVm" , "participantUUIDs : ${it}")
-                                }
-                        _participantsColorProfiles.value = it
-                    }
-                }
-            }
-            launch {
-                chatsRepo.chatMessages(chatId).collect {
-                    _messages.value = it
-                }
-            }
-            launch {
-                chatsRepo.chatFiles(chatId).collect {
-                    _files.value = it
-                }
-            }
-        }*/
-        /*viewModelScope.launch(Dispatchers.IO) {
-            while (true) {
-                delay(5000)
-                val sendingItems =
-                    uiMessageItems.value.filter { it.message.state == MessageEntity.State.SENDING && it.message.sender == data.mainUser.userUuid }
-                sendingItems.forEach {
-                    chatsRepo.updateMessage(it.message.copy(state = MessageEntity.State.SENT))
-                }
-                delay(5000)
-                val sentItems =
-                    uiMessageItems.value.filter { it.message.state == MessageEntity.State.SENT }
-                sentItems.forEach {
-                    chatsRepo.updateMessage(it.message.copy(state = MessageEntity.State.SEEN))
-                }
-            }
-        }*/
-
-        /*viewModelScope.launch(Dispatchers.IO) {
-            while (true) {
-                delay(3000)
-                if (participans.value.isNullOrEmpty()) {
-                    val time = Calendar.getInstance().time
-                    val messages = MessageEntity(
-                        messageId = UUID.randomUUID().toString(),
-                        messageType = MessageEntity.Type.TEXT,
-                        content = generateRandomString(Random.nextInt(40)),
-                        fileId = emptyArray(),
-                        state = MessageEntity.State.RECEIVE,
-                        sender = participans.value.random().user.uuid,
-                        chatId = chatId,
-                        sendTime = time,
-                        sendTimeInMillis = time.time
-                    )
-                    chatsRepo.sendNewMessage(messages)
-                }
-            }
-        }*/
-
     }
 
     fun updateMessage(message: MessageEntity) {
@@ -196,11 +126,14 @@ class ChatsViewModel(
         }
     }
 
-    fun sendNewMessages(content: String) {
+
+
+
+    fun sendNewMessages(content: String , files : List<FileItemEntity> ? = null) {
         val sendTime = Calendar.getInstance().time
         val newMessage = MessageEntity(
             messageId = UUID.randomUUID().toString(),
-            messageType = MessageEntity.Type.TEXT,
+            messageType = if(!files.isNullOrEmpty()) MessageEntity.Type.PHOTO else MessageEntity.Type.TEXT,
             content = content,
             state = MessageEntity.State.SENDING,
             mode = Random.nextInt(0, 2),
@@ -209,9 +142,61 @@ class ChatsViewModel(
             chatId = chatId,
             sender = data.mainUser.userUuid
         )
+
+        if(!files.isNullOrEmpty()) {
+            files.forEach {
+                it.fRelatedId = chatId
+                it.misc = newMessage.messageId
+                it.fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES
+            }
+            Logger.i("Tag" , "inserted $files")
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.sendNewMessage(newMessage)
+            if(!files.isNullOrEmpty())
+                chatsRepo.sendMessageFiles(*files.toTypedArray())
         }
     }
+
+    fun attachFiles(content : String?=null) {
+        val filesDir = context.filesDir
+        val images = File(filesDir , "files")
+        val files = images.listFiles()
+        if(!files.isNullOrEmpty()) {
+            val file = files.random()
+            val nameParts = file.name.split('.')
+            val fileItem = FileItemEntity(
+                fileUuid = UUID.randomUUID().toString(),
+                fileName = nameParts[0],
+                originalFileName = "something",
+                mimeType = nameParts[1],
+                fileHash = "something",
+                fullPath = file.path,
+                fRelatedId = "",
+                fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES,
+                misc = "",
+            )
+            sendNewMessages(
+                content = if (content == null) "" else content, listOf(
+                   fileItem.copy(
+                        fileUuid = UUID.randomUUID().toString(),
+                    )
+                )
+            )
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 
 }

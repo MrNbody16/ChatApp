@@ -89,6 +89,7 @@ import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
+import java.io.File
 import java.util.Date
 import java.util.UUID
 
@@ -207,7 +208,10 @@ fun MessageItemModel(
         modifier = Modifier
             .then(modifier)
             .fillMaxWidth()
-            .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+            .safeClickable {
+                Logger.i("Tag", "${message.file} ${message.messageModel.message.messageId}")
+            },
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ) {
@@ -217,17 +221,16 @@ fun MessageItemModel(
                     if (message.senderInfo != null)
                         ProfileImage(
                             profileFileItem = ProfileModel(
-                                file = message.senderInfo!!.profileFile,
-                                bitSpecs = message.senderInfo!!.profileBitmapColor
+                                file = message.senderInfo.profileFile,
+                                bitSpecs = message.senderInfo.profileBitmapColor
                             ),
-                            name = message.senderInfo!!.user.username,
+                            name = message.senderInfo.user.username,
                             imageSize = Consts.SmallerProfileImageSize
                         )
                 Spacer(modifier = Modifier.width(4.dp))
                 when (message.messageModel.message.messageType) {
                     MessageEntity.Type.TEXT -> {
                         LeftPointingTriangle()
-
                         MessageText(message = message, position = position)
                     }
 
@@ -458,15 +461,15 @@ fun LeftPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
 }
 
 enum class MessagesStatusType {
-    IMAGE , TEXT
+    IMAGE, TEXT
 }
 
 @Composable
 fun MessageStatusAndSendTime(
-    modifier : Modifier,
+    modifier: Modifier,
     position: MessageTextPosition,
-    uiMessage: UiMessageModel ,
-    type : MessagesStatusType
+    uiMessage: UiMessageModel,
+    type: MessagesStatusType
 ) {
     Row(
         horizontalArrangement = Arrangement.End,
@@ -478,22 +481,24 @@ fun MessageStatusAndSendTime(
         Text(
             text = formatDateToTimeWithAMPM(uiMessage.messageModel.message.sendTime),
             color = when (type) {
-                MessagesStatusType.TEXT ->  {
+                MessagesStatusType.TEXT -> {
                     if (position == MessageTextPosition.LEFT) MaterialTheme.colorScheme.onSurface.lesserAlpha(
                         0.5f
                     ) else {
                         if (LocalLightMode.current.value) LightMessageStatusColor else Color.White
                     }
                 }
+
                 MessagesStatusType.IMAGE -> {
                     Color.White
                 }
             },
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp )
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp)
         )
         Spacer(Modifier.width(2.dp))
         if (position == MessageTextPosition.RIGHT)
             MessageStateImage(uiMessage.messageModel.message)
+        Spacer(Modifier.width(4.dp))
     }
 }
 
@@ -506,11 +511,22 @@ fun ImageMessageModel(
     Box(
         modifier = Modifier
             .widthIn(max = Consts.MessageBlobMaxWidth)
-            .background(MessageBoxGradientColor(position) , RoundedCornerShape(Consts.MessageRadius))
+            .background(MessageBoxGradientColor(position), RoundedCornerShape(Consts.MessageRadius))
     ) {
         Column {
             if (uiMessageModel.file?.isNotEmpty() == true) {
-                val imageItem = "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${uiMessageModel.file!!.first().fileName}.${uiMessageModel.file!!.first().mimeType}"
+                val imageItem =
+                    "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessageModel.file!!.first().fileName}.${uiMessageModel.file!!.first().mimeType}"
+                val x = uiMessageModel.file!!.first()
+                Logger.i(
+                    "Tag",
+                    imageItem + " ---- ${uiMessageModel.file?.first()?.fileId} -- ${uiMessageModel.file?.first()?.misc} --- " +
+                            "${uiMessageModel.messageModel.message.messageId}"
+                )
+                val files = File(LocalContext.current.filesDir, "files")
+                val file = File(files, x.fileName + "." + x.mimeType)
+                if (file.exists())
+                    Logger.i("Tag", "Say HEllo")
                 AsyncImage(
                     model = imageItem,
                     modifier = Modifier
@@ -518,38 +534,41 @@ fun ImageMessageModel(
                         .widthIn(max = Consts.MessageBlobMaxWidth)
                         .padding(2.dp)
                         .clip(RoundedCornerShape(Consts.MessageRadius)),
-                    contentDescription = null ,
+                    contentDescription = null,
                     contentScale = ContentScale.Inside
                 )
             }
-            if (uiMessageModel.messageModel.message.content.isEmpty()) {
-
+            if (!uiMessageModel.messageModel.message.content.isEmpty()) {
+                Spacer(Modifier.height(4.dp))
                 Text(
                     modifier = Modifier.padding(horizontal = 8.dp),
                     text = uiMessageModel.messageModel.message.content,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(Modifier.height(4.dp))
+                MessageStatusAndSendTime(
+                    modifier = Modifier.align(Alignment.End), position, uiMessageModel,
+                    MessagesStatusType.TEXT
+                )
             }
         }
-        MessageStatusAndSendTime(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .padding(10.dp)
-                .background(
-                    color = Color.Black.lesserAlpha(),
-                    RoundedCornerShape(Consts.MessageRadius)
-                ),
-            position, uiMessageModel , MessagesStatusType.IMAGE
-        )
+        if (uiMessageModel.messageModel.message.content.isEmpty())
+            MessageStatusAndSendTime(
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(10.dp)
+                    .background(
+                        color = Color.Black.lesserAlpha(),
+                        RoundedCornerShape(Consts.MessageRadius)
+                    ),
+                position, uiMessageModel, MessagesStatusType.IMAGE
+            )
     }
 }
 
 @Preview
 @Composable
 private fun ImageMessageModelPrev() {
-
     val sendTime = 1734723050665L
     val message = MessageModel(
         message = MessageEntity(
@@ -596,7 +615,10 @@ private fun ImageMessageModelPrev() {
         file = listOf(file)
     )
     ScmTheme {
-        Scaffold(Modifier.systemBarsPadding().fillMaxSize()) {
+        Scaffold(
+            Modifier
+                .systemBarsPadding()
+                .fillMaxSize()) {
             Column(modifier = Modifier.padding(it)) {
                 Spacer(Modifier.height(16.dp))
                 Row {

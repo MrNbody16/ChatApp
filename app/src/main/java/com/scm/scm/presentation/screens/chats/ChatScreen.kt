@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +67,7 @@ import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.keyboardAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -109,6 +112,7 @@ fun ChatScreen(
     }
 
     val light = LocalLightMode.current
+
 
 
     profiledChat.chat.let { chat ->
@@ -184,6 +188,7 @@ fun ChatScreen(
                     },
                     actions = {
                         IconButton(onClick = {
+
                             // trigger search action
                             light.value = !light.value
                         }) {
@@ -202,11 +207,16 @@ fun ChatScreen(
                     onInputChanged = { input = it },
                     emptyList(),
                     onSendClick = {
-                        viewModel.sendNewMessages(input.text)
-
+                        if (input.text.isNotEmpty() || input.text.isNotBlank()) {
+                            viewModel.sendNewMessages(input.text)
+                            input = TextFieldValue()
+                        }
                     },
                     onRecordClick = {},
-                    onAttachFileClick = {}
+                    onAttachFileClick = {
+                        viewModel.attachFiles(if(Random.nextBoolean()) generateRandomString(24) else null )
+                        input = TextFieldValue()
+                    }
                 )
             },
         ) { paddingValues ->
@@ -250,7 +260,8 @@ fun ChatScreen(
                                             "chatLazy - LaunchEffect",
                                             "changed state of ${message.messageModel.message.content}"
                                         )
-                                        message.messageModel.message.state = MessageEntity.State.SEEN
+                                        message.messageModel.message.state =
+                                            MessageEntity.State.SEEN
                                         viewModel.updateMessage(message.messageModel.message)
                                     }
                                 }
