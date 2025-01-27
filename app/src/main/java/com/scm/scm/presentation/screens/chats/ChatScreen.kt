@@ -16,7 +16,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +52,9 @@ import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.components.DropdownMenuWithDetails
+import com.scm.scm.presentation.components.IconType
+import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
@@ -73,6 +81,26 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     viewModel: ChatsViewModel
 ) {
+    val menuItems = listOf(
+        MenuItems(
+            textField = "Search",
+            icon = IconType.VectorIcon(Icons.Outlined.Search),
+            onClick = { println("Home clicked!") },
+            contentDescription = null
+        ),
+        MenuItems(
+            textField = "Clear history",
+            icon = IconType.DrawableResource(R.drawable.broom),
+            onClick = { println("Profile clicked!") },
+            contentDescription = null
+        ),
+        MenuItems(
+            textField = "Delete chat",
+            icon = IconType.VectorIcon(Icons.Outlined.Delete),
+            onClick = { println("Profile clicked!") },
+            contentDescription = null
+        )
+    )
     var firstTimeUpdate = false
     val profiledChat by viewModel.chat.collectAsState()
     val uiMessages by viewModel.uiMessageItems.collectAsState()
@@ -183,16 +211,16 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = {
-                            // trigger search action
-                            light.value = !light.value
-                        }) {
-                            Icon(
-                                Icons.Default.MoreVert,
-                                tint = Color.White,
-                                contentDescription = stringResource(R.string.icMore)
-                            )
-                        }
+//                        IconButton(onClick = {
+//
+//                        }) {
+//                            Icon(
+//                                Icons.Default.MoreVert,
+//                                tint = Color.White,
+//                                contentDescription = stringResource(R.string.icMore)
+//                            )
+//                        }
+                       DropdownMenuWithDetails(menuItems)
                     },
                 )
             },
