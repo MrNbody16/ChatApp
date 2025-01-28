@@ -52,6 +52,7 @@ import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.components.Components.menuItems
 import com.scm.scm.presentation.components.DropdownMenuWithDetails
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
@@ -81,26 +82,7 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     viewModel: ChatsViewModel
 ) {
-    val menuItems = listOf(
-        MenuItems(
-            textField = "Search",
-            icon = IconType.VectorIcon(Icons.Outlined.Search),
-            onClick = { println("Home clicked!") },
-            contentDescription = null
-        ),
-        MenuItems(
-            textField = "Clear history",
-            icon = IconType.DrawableResource(R.drawable.broom),
-            onClick = { println("Profile clicked!") },
-            contentDescription = null
-        ),
-        MenuItems(
-            textField = "Delete chat",
-            icon = IconType.VectorIcon(Icons.Outlined.Delete),
-            onClick = { println("Profile clicked!") },
-            contentDescription = null
-        )
-    )
+
     var firstTimeUpdate = false
     val profiledChat by viewModel.chat.collectAsState()
     val uiMessages by viewModel.uiMessageItems.collectAsState()
@@ -211,15 +193,6 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-//                        IconButton(onClick = {
-//
-//                        }) {
-//                            Icon(
-//                                Icons.Default.MoreVert,
-//                                tint = Color.White,
-//                                contentDescription = stringResource(R.string.icMore)
-//                            )
-//                        }
                        DropdownMenuWithDetails(menuItems)
                     },
                 )

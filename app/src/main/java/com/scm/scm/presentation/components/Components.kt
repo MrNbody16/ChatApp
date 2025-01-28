@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.scm.scm.LocalLightMode
+import com.scm.scm.R
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
@@ -43,6 +46,28 @@ import com.scm.scm.utils.ext.safeClickable
 import java.util.InputMismatchException
 
 object Components {
+
+    val menuItems = listOf(
+        MenuItems(
+            textField = "Search",
+            icon = IconType.VectorIcon(Icons.Outlined.Search),
+            onClick = { println("Home clicked!") },
+            contentDescription = null
+        ),
+        MenuItems(
+            textField = "Clear history",
+            icon = IconType.DrawableResource(R.drawable.broom),
+            onClick = { println("Profile clicked!") },
+            contentDescription = null
+        ),
+        MenuItems(
+            textField = "Delete chat",
+            icon = IconType.VectorIcon(Icons.Outlined.Delete),
+            onClick = { println("Profile clicked!") },
+            contentDescription = null
+        )
+    )
+
 
     @Composable
     fun RowWithIcon(
