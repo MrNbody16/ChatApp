@@ -1,6 +1,11 @@
 package com.scm.scm.presentation.navigation
 
 import android.content.Context
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -93,7 +98,21 @@ fun Navigation() {
                     else verificationState = LogInStates.WRONG_CREDENTIALS
                 })
             }
-            composable(NavigationItem.HOME.route) {
+            composable(
+                route = NavigationItem.HOME.route,
+                exitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Left,
+                        tween(1000)
+                    )
+                },
+                popEnterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Right,
+                        tween(1000)
+                    )+ fadeIn()
+                }
+            ) {
 
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
                     factory = MainScreenVwFactory(
@@ -105,7 +124,19 @@ fun Navigation() {
 
             }
             composable(NavigationItem.CHAT.route + "/{chatId}",
-                arguments = listOf(navArgument("chatId") { type = NavType.StringType })
+                arguments = listOf(navArgument("chatId") { type = NavType.StringType }),
+                enterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Left,
+                        tween(1000)
+                    )
+                },
+                popExitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Right,
+                        tween(1000)
+                    )
+                }
             ) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
                     factory = ChatsVmFactory(
@@ -117,7 +148,9 @@ fun Navigation() {
                 ChatScreen(viewModel = chatScreenViewModel)
             }
 
-            composable(NavigationItem.Contacts.route) {
+            composable(
+                NavigationItem.Contacts.route
+            ) {
                 val contactsVm = viewModel<ContactsViewModel>(
                     factory = ContactsVmFactory(LocalContext.current)
                 )
