@@ -2,10 +2,14 @@ package com.scm.scm.presentation.navigation
 
 import android.content.Context
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -42,7 +46,7 @@ import kotlinx.serialization.Serializable
 
 
 enum class Screen {
-    SPLASH, LOGIN, ACTIVATE, HOME, CHAT, CHAT_DETAILS, PROFILE, SETTINGS , CONTACTS , VLAN
+    SPLASH, LOGIN, ACTIVATE, HOME, CHAT, CHAT_DETAILS, PROFILE, SETTINGS, CONTACTS, VLAN
 }
 
 @Serializable
@@ -81,11 +85,16 @@ fun Navigation() {
     val navController = rememberNavController()
     val context = LocalContext.current
     var userLoginState by remember {
-        mutableStateOf( context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
-                .getBoolean("loginState", false))
+        mutableStateOf(
+            context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+                .getBoolean("loginState", false)
+        )
     }
     CompositionLocalProvider(LocalNavController provides navController) {
-        NavHost(navController = navController, startDestination = if(userLoginState) NavigationItem.HOME.route else NavigationItem.LOGIN.route) {
+        NavHost(
+            navController = navController,
+            startDestination = if (userLoginState) NavigationItem.HOME.route else NavigationItem.LOGIN.route
+        ) {
             composable(route = NavigationItem.LOGIN.route) {
                 var verificationState by remember {
                     mutableStateOf(LogInStates.NONE)
@@ -93,25 +102,58 @@ fun Navigation() {
                 LoginScreen(
                     verificationState = verificationState,
                     onLoginConfirmed = { user, pass ->
-                   if(user == "admin" && pass == "admin")
-                       verificationState = LogInStates.APPROVED
-                    else verificationState = LogInStates.WRONG_CREDENTIALS
-                })
+                        if (user == "admin" && pass == "admin")
+                            verificationState = LogInStates.APPROVED
+                        else verificationState = LogInStates.WRONG_CREDENTIALS
+                    })
             }
             composable(
                 route = NavigationItem.HOME.route,
                 exitTransition = {
-                    slideOutOfContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Left,
-                        tween(1000)
-                    )
+                    null
                 },
-                popEnterTransition = {
-                    slideIntoContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Right,
-                        tween(1000)
-                    )+ fadeIn()
-                }
+                enterTransition = null,
+                popExitTransition = null,
+                popEnterTransition = null
+//                exitTransition = {
+//                    slideOutOfContainer(
+//                        AnimatedContentTransitionScope.SlideDirection.Left,
+//                        tween(1000)
+//                    )
+//                },
+//                popEnterTransition = {
+//                    slideIntoContainer(
+//                        AnimatedContentTransitionScope.SlideDirection.Right,
+//                        tween(1000)
+//                    )
+//                }
+//                enterTransition = {
+//                    slideInHorizontally(
+//                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
+//                    ) + fadeIn(
+//                        initialAlpha = 0.1f,
+//                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
+//                    )
+////                    slideIntoContainer(
+////                        AnimatedContentTransitionScope.SlideDirection.Left,
+////                        tween(1000)
+////                    )
+////                    ) + fadeIn(tween(700)) // This makes the Chat screen appear over Home
+//                },
+//                popExitTransition = {
+//                    slideOutHorizontally(
+//                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
+//                    ) + fadeOut(
+//                        targetAlpha = 0.1f,
+//                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
+//                    )
+//
+////                    slideOutOfContainer(
+////                        AnimatedContentTransitionScope.SlideDirection.Right,
+////                        tween(1000)
+////                    )
+////                    ) + fadeOut(tween(500)) // Fade-out when exiting
+//                }
             ) {
 
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
@@ -123,21 +165,40 @@ fun Navigation() {
                 ), updateTitle = {})
 
             }
-            composable(NavigationItem.CHAT.route + "/{chatId}",
+            composable(
+                NavigationItem.CHAT.route + "/{chatId}",
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType }),
                 enterTransition = {
-                    slideIntoContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Left,
-                        tween(1000)
+                    slideInHorizontally(
+                        initialOffsetX = { it }, // Start from the right
+                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
+                    ) + fadeIn(
+                        initialAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
                     )
+//                    slideIntoContainer(
+//                        AnimatedContentTransitionScope.SlideDirection.Left,
+//                        tween(1000)
+//                    )
+//                    ) + fadeIn(tween(700)) // This makes the Chat screen appear over Home
                 },
                 popExitTransition = {
-                    slideOutOfContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Right,
-                        tween(1000)
+                    slideOutHorizontally(
+                        targetOffsetX = { it }, // Exit to the right
+                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
+                    ) + fadeOut(
+                        targetAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
                     )
-                }
-            ) { backStackEntry ->
+
+//                    slideOutOfContainer(
+//                        AnimatedContentTransitionScope.SlideDirection.Right,
+//                        tween(1000)
+//                    )
+//                    ) + fadeOut(tween(500)) // Fade-out when exiting
+                },
+
+                ) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
                     factory = ChatsVmFactory(
                         backStackEntry.arguments?.getString("chatId") ?: "",
@@ -149,7 +210,27 @@ fun Navigation() {
             }
 
             composable(
-                NavigationItem.Contacts.route
+                NavigationItem.Contacts.route,
+                enterTransition = {
+                    slideInHorizontally(
+                        initialOffsetX = { it }, // Start from the right
+                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
+                    ) + fadeIn(
+                        initialAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
+                    )
+                },
+                popExitTransition = {
+                    slideOutHorizontally(
+                        targetOffsetX = { it }, // Exit to the right
+                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
+                    ) + fadeOut(
+                        targetAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
+                    )
+                }
+
+
             ) {
                 val contactsVm = viewModel<ContactsViewModel>(
                     factory = ContactsVmFactory(LocalContext.current)
@@ -157,7 +238,27 @@ fun Navigation() {
                 ContactsScreen(viewModel = contactsVm)
             }
 
-            composable(NavigationItem.VLan.route) {
+            composable(
+                NavigationItem.VLan.route,
+                enterTransition = {
+                    slideInHorizontally(
+                        initialOffsetX = { it }, // Start from the right
+                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
+                    ) + fadeIn(
+                        initialAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
+                    )
+                },
+                popExitTransition = {
+                    slideOutHorizontally(
+                        targetOffsetX = { it }, // Exit to the right
+                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
+                    ) + fadeOut(
+                        targetAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
+                    )
+                }
+            ) {
                 val vlanVm = viewModel<VLanViewModel>(factory = VLanVmFactory(LocalContext.current))
                 VLanScreen(vlanVm)
             }
