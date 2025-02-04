@@ -2,6 +2,9 @@ package com.scm.scm
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
@@ -16,6 +19,9 @@ val LocalLightMode = compositionLocalOf { mutableStateOf(true)}
 val LocalNavController = compositionLocalOf<NavHostController> {
     error("No NavController provided")
 }
+@OptIn(ExperimentalSharedTransitionApi::class)
+val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
+val LocalNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 class Application : Application() {
     override fun onCreate() {
         super.onCreate()

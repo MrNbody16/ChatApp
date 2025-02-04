@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
@@ -13,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.scm.scm.LocalLightMode
+import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.utils.ext.SnackBarLauncher
@@ -29,7 +32,6 @@ class MainActivity : ComponentActivity() {
                 .getBoolean("lightMode", true)) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark)
         installSplashScreen()
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
         setTheme(R.style.Theme_Scm)
         setContent {
@@ -38,7 +40,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun StartViews() {
 
@@ -63,6 +65,11 @@ fun StartViews() {
     }
     CompositionLocalProvider(LocalLightMode provides lightMode) {
     ScmTheme(darkTheme = !LocalLightMode.current.value) {
+        SharedTransitionLayout {
+            CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+
+            }
+        }
         /*val mainViewModel = viewModel<MainScreenViewModel>(
             factory = MainScreenVwFactory(
                 LocalContext.current, DatabaseRepo(
