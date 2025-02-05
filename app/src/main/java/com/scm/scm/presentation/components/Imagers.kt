@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,16 +41,21 @@ fun ProfileImage(
     imageSize : Dp? = null,
     name: String
 ) {
-    val imageSrc = when (profileFileItem.file) {
-        null -> {
-            if(profileFileItem.bitSpecs !=null)
-                BitMapSpecsEntity.extractBitmapSpecs(profileFileItem.bitSpecs!!)
-            else
-                generateColoredBitmap(width = 240 , height = 240)
-        }
-        else -> {
-            "${LocalContext.current.filesDir.absoluteFile}/$FILES_DIR/${profileFileItem.file!!.fileName}.${profileFileItem.file!!.mimeType}"
-        }
+    val context = LocalContext.current
+    val imageSrc by remember(profileFileItem) {
+        mutableStateOf(
+            when (profileFileItem.file) {
+                null -> {
+                    if(profileFileItem.bitSpecs !=null)
+                        BitMapSpecsEntity.extractBitmapSpecs(profileFileItem.bitSpecs!!)
+                    else
+                        generateColoredBitmap(width = 240 , height = 240)
+                }
+                else -> {
+                    "${context.filesDir.absoluteFile}/$FILES_DIR/${profileFileItem.file!!.fileName}.${profileFileItem.file!!.mimeType}"
+                }
+            }
+        )
     }
     Box(
         modifier = Modifier
