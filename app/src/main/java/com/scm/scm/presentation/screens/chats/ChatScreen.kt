@@ -16,9 +16,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AcUnit
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +52,10 @@ import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.components.Components.menuItems
+import com.scm.scm.presentation.components.DropdownMenuWithDetails
+import com.scm.scm.presentation.components.IconType
+import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
@@ -67,7 +74,6 @@ import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.keyboardAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,6 +82,7 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     viewModel: ChatsViewModel
 ) {
+
     var firstTimeUpdate = false
     val profiledChat by viewModel.chat.collectAsState()
     val uiMessages by viewModel.uiMessageItems.collectAsState()
@@ -112,7 +119,6 @@ fun ChatScreen(
     }
 
     val light = LocalLightMode.current
-
 
 
     profiledChat.chat.let { chat ->
@@ -187,17 +193,7 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-                        IconButton(onClick = {
-
-                            // trigger search action
-                            light.value = !light.value
-                        }) {
-                            Icon(
-                                Icons.Default.MoreVert,
-                                tint = Color.White,
-                                contentDescription = stringResource(R.string.icMore)
-                            )
-                        }
+                       DropdownMenuWithDetails(menuItems)
                     },
                 )
             },
@@ -207,16 +203,11 @@ fun ChatScreen(
                     onInputChanged = { input = it },
                     emptyList(),
                     onSendClick = {
-                        if (input.text.isNotEmpty() || input.text.isNotBlank()) {
-                            viewModel.sendNewMessages(input.text)
-                            input = TextFieldValue()
-                        }
+                        viewModel.sendNewMessages(input.text)
+
                     },
                     onRecordClick = {},
-                    onAttachFileClick = {
-                        viewModel.attachFiles(if(Random.nextBoolean()) generateRandomString(24) else null )
-                        input = TextFieldValue()
-                    }
+                    onAttachFileClick = {}
                 )
             },
         ) { paddingValues ->
@@ -260,8 +251,7 @@ fun ChatScreen(
                                             "chatLazy - LaunchEffect",
                                             "changed state of ${message.messageModel.message.content}"
                                         )
-                                        message.messageModel.message.state =
-                                            MessageEntity.State.SEEN
+                                        message.messageModel.message.state = MessageEntity.State.SEEN
                                         viewModel.updateMessage(message.messageModel.message)
                                     }
                                 }
