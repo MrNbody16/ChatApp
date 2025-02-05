@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-01-06T08:49:13.635392348Z">
+        <DropdownSelection timestamp="2025-02-05T05:06:16.739994630Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=/home/somebody/.android/avd/Midas_-_Play_-_Pixel_8a_API_35.avd" />
+              <DeviceId pluginId="Default" identifier="serial=127.0.0.1:8080;connection=bfdc9740" />
             </handle>
           </Target>
         </DropdownSelection>

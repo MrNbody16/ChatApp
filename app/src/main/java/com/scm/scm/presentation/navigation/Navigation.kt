@@ -1,7 +1,10 @@
 package com.scm.scm.presentation.navigation
 
 import android.content.Context
+import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -18,11 +21,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDeepLink
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.ChatsRepo
@@ -42,6 +50,7 @@ import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 import com.scm.scm.presentation.viewmodel.factories.VLanVmFactory
+import com.scm.scm.utils.nonSpatialExpressiveSpring
 import kotlinx.serialization.Serializable
 
 
@@ -79,6 +88,51 @@ sealed class NavigationItem(val route: String) {
     object SETTINGS : NavigationItem(Screen.SETTINGS.name)
 }
 
+fun NavGraphBuilder.composableWithCompositionLocal(
+    route: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    deepLinks: List<NavDeepLink> = emptyList(),
+    enterTransition: (
+    @JvmSuppressWildcards
+    AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?
+    )? = {
+        fadeIn(nonSpatialExpressiveSpring())
+    },
+    exitTransition: (
+    @JvmSuppressWildcards
+    AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?
+    )? = {
+        fadeOut(nonSpatialExpressiveSpring())
+    },
+    popEnterTransition: (
+    @JvmSuppressWildcards
+    AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?
+    )? =
+        enterTransition,
+    popExitTransition: (
+    @JvmSuppressWildcards
+    AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?
+    )? =
+        exitTransition,
+    content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit
+) {
+    composable(
+        route,
+        arguments,
+        deepLinks,
+        enterTransition,
+        exitTransition,
+        popEnterTransition,
+        popExitTransition
+    ) {
+        CompositionLocalProvider(
+            LocalNavAnimatedVisibilityScope provides this@composable
+        ) {
+            content(it)
+        }
+    }
+}
+
 @Composable
 fun Navigation() {
     // login state must be more agile
@@ -95,7 +149,7 @@ fun Navigation() {
             navController = navController,
             startDestination = if (userLoginState) NavigationItem.HOME.route else NavigationItem.LOGIN.route
         ) {
-            composable(route = NavigationItem.LOGIN.route) {
+            composableWithCompositionLocal(route = NavigationItem.LOGIN.route) {
                 var verificationState by remember {
                     mutableStateOf(LogInStates.NONE)
                 }
@@ -107,7 +161,7 @@ fun Navigation() {
                         else verificationState = LogInStates.WRONG_CREDENTIALS
                     })
             }
-            composable(
+            composableWithCompositionLocal(
                 route = NavigationItem.HOME.route,
                 exitTransition = {
                     null
@@ -115,47 +169,46 @@ fun Navigation() {
                 enterTransition = null,
                 popExitTransition = null,
                 popEnterTransition = null
-//                exitTransition = {
-//                    slideOutOfContainer(
+/*                exitTransition = {
+                    slideOutOfContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Left,
+                        tween(1000)
+                    )
+                },
+                popEnterTransition = {
+                    slideIntoContainer(
+                        AnimatedContentTransitionScope.SlideDirection.Right,
+                        tween(1000)
+                    )
+                }
+                enterTransition = {
+                    slideInHorizontally(
+                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
+                    ) + fadeIn(
+                        initialAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
+                    )
+//                    slideIntoContainer(
 //                        AnimatedContentTransitionScope.SlideDirection.Left,
 //                        tween(1000)
 //                    )
-//                },
-//                popEnterTransition = {
-//                    slideIntoContainer(
+//                    ) + fadeIn(tween(700)) // This makes the Chat screen appear over Home
+                },
+                popExitTransition = {
+                    slideOutHorizontally(
+                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
+                    ) + fadeOut(
+                        targetAlpha = 0.1f,
+                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
+                    )
+
+//                    slideOutOfContainer(
 //                        AnimatedContentTransitionScope.SlideDirection.Right,
 //                        tween(1000)
 //                    )
-//                }
-//                enterTransition = {
-//                    slideInHorizontally(
-//                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
-//                    ) + fadeIn(
-//                        initialAlpha = 0.1f,
-//                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
-//                    )
-////                    slideIntoContainer(
-////                        AnimatedContentTransitionScope.SlideDirection.Left,
-////                        tween(1000)
-////                    )
-////                    ) + fadeIn(tween(700)) // This makes the Chat screen appear over Home
-//                },
-//                popExitTransition = {
-//                    slideOutHorizontally(
-//                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
-//                    ) + fadeOut(
-//                        targetAlpha = 0.1f,
-//                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
-//                    )
-//
-////                    slideOutOfContainer(
-////                        AnimatedContentTransitionScope.SlideDirection.Right,
-////                        tween(1000)
-////                    )
-////                    ) + fadeOut(tween(500)) // Fade-out when exiting
-//                }
+//                    ) + fadeOut(tween(500)) // Fade-out when exiting
+                }*/
             ) {
-
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
                     factory = MainScreenVwFactory(
                         LocalContext.current,
@@ -163,9 +216,8 @@ fun Navigation() {
                         RemoteRepo(LocalContext.current)
                     )
                 ), updateTitle = {})
-
             }
-            composable(
+            composableWithCompositionLocal(
                 NavigationItem.CHAT.route + "/{chatId}",
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType }),
                 enterTransition = {
@@ -209,7 +261,7 @@ fun Navigation() {
                 ChatScreen(viewModel = chatScreenViewModel)
             }
 
-            composable(
+            composableWithCompositionLocal(
                 NavigationItem.Contacts.route,
                 enterTransition = {
                     slideInHorizontally(
@@ -229,8 +281,6 @@ fun Navigation() {
                         animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
                     )
                 }
-
-
             ) {
                 val contactsVm = viewModel<ContactsViewModel>(
                     factory = ContactsVmFactory(LocalContext.current)
@@ -238,7 +288,7 @@ fun Navigation() {
                 ContactsScreen(viewModel = contactsVm)
             }
 
-            composable(
+            composableWithCompositionLocal(
                 NavigationItem.VLan.route,
                 enterTransition = {
                     slideInHorizontally(

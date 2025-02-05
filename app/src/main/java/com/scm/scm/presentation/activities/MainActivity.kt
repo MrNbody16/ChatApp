@@ -28,8 +28,11 @@ import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        setTheme(if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
-                .getBoolean("lightMode", true)) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark)
+        setTheme(
+            if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
+                    .getBoolean("lightMode", true)
+            ) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark
+        )
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -59,36 +62,18 @@ fun StartViews() {
     }
     LaunchedEffect(lightMode.value) {
         context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE).edit().apply {
-            putBoolean("lightMode" , lightMode.value)
+            putBoolean("lightMode", lightMode.value)
             apply()
         }
     }
     CompositionLocalProvider(LocalLightMode provides lightMode) {
-    ScmTheme(darkTheme = !LocalLightMode.current.value) {
-        SharedTransitionLayout {
-            CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-
+        ScmTheme(darkTheme = !LocalLightMode.current.value) {
+            SharedTransitionLayout {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    Navigation()
+                }
             }
         }
-        /*val mainViewModel = viewModel<MainScreenViewModel>(
-            factory = MainScreenVwFactory(
-                LocalContext.current, DatabaseRepo(
-                    AppDatabase.getInstance(
-                        LocalContext.current.applicationContext
-                    )
-                ), RemoteRepo()
-            )
-        )*/
-
-//            MainScreen(viewModel = mainViewModel) { }
-        /*val chatsViewModel = viewModel<ChatsViewModel>(
-            factory = ChatsViewModelFactory("d788a2ce-c021-4cf0-81ea-da37136dc838" ,
-                LocalContext.current ,
-                ChatsRepo(AppDatabase.getInstance(LocalContext.current.applicationContext))
-        ))
-        ChatScreen(viewModel = chatsViewModel)*/
-        Navigation()
-    }
     }
 }
 
