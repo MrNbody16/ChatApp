@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.chats
 
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,19 +46,24 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.gson.Gson
 import com.scm.scm.LocalLightMode
+import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
+import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.R
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.domain.model.shared.SharedProfileKey
 import com.scm.scm.presentation.components.Components.menuItems
 import com.scm.scm.presentation.components.DropdownMenuWithDetails
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
@@ -76,7 +82,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun ChatScreen(
     modifier: Modifier = Modifier,
@@ -119,7 +125,10 @@ fun ChatScreen(
     }
 
     val light = LocalLightMode.current
-
+    val sharedTransitionScope = LocalSharedTransitionScope.current
+        ?: throw IllegalStateException("No Scope found")
+    val animatedVisibilityScope = LocalNavAnimatedVisibilityScope.current
+        ?: throw IllegalStateException("No Scope found")
 
     profiledChat.chat.let { chat ->
         var input by remember { mutableStateOf(TextFieldValue("")) }
@@ -138,62 +147,85 @@ fun ChatScreen(
                         ) else DarkModeColorTopBars
                     ),
                     title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Default.ArrowBack,
-                                    contentDescription = stringResource(R.string.icBack),
-                                    tint = Color.White,
-                                    modifier = Modifier
-                                        .size(Consts.IconSize)
-                                        .clip(CircleShape)
-                                        .safeClickable {
-                                            navigation.popBackStack()
-                                        }
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            ProfileImage(
-                                profileFileItem = ProfileModel(
-                                    file = profiledChat.chatProfileImage,
-                                    bitSpecs = profiledChat.bitMapSpecs
-                                ),
-                                name = chat.chatName
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Column {
-                                Text(
-                                    text = chat.chatName,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(start = 8.dp)
-                                )
-                                if (chat.type != ChatEntity.Type.PEER) {
-                                    Text(
-                                        text = when (chat.type) {
-                                            ChatEntity.Type.CHAN -> chat.participantUUIDs.size.toString()
-                                            ChatEntity.Type.GP -> chat.participantUUIDs.size.toString()
-                                            ChatEntity.Type.BOT -> "Bot Status"
-                                            else -> {
-                                                generateRandomString(10)
+                        with(sharedTransitionScope) {
+                            Row(verticalAlignment = Alignment.CenterVertically , modifier = Modifier.safeClickable{
+                                navigation.navigate(route = NavigationItem.PROFILE.route + "/${Gson().toJson(
+                                    SharedProfileKey(
+                                        profiledChat.chatProfileImage ,
+                                        profiledChat.bitMapSpecs ,
+                                        chat.chatName))}")
+                            }) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                                        contentDescription = stringResource(R.string.icBack),
+                                        tint = Color.White,
+                                        modifier = Modifier
+                                            .size(Consts.IconSize)
+                                            .clip(CircleShape)
+                                            .safeClickable {
+                                                navigation.popBackStack()
                                             }
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.lesserAlpha(0.5f),
-                                        modifier = Modifier.padding(start = 8.dp)
                                     )
-                                } else {
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                ProfileImage(
+                                    modifier = Modifier.sharedElement(
+                                        rememberSharedContentState(key = "ProfileImage"),
+                                        animatedVisibilityScope = animatedVisibilityScope ,
+                                    ),
+                                    profileFileItem = ProfileModel(
+                                        file = profiledChat.chatProfileImage,
+                                        bitSpecs = profiledChat.bitMapSpecs
+                                    ),
+                                    name = chat.chatName
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+
+
+                                Column {
                                     Text(
-                                        text = "User status",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.lesserAlpha(0.5f),
-                                        modifier = Modifier.padding(start = 8.dp)
+                                        text = chat.chatName,
+                                        color = Color.White,
+                                        modifier = Modifier
+                                           /* .sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                animatedVisibilityScope)*/
+                                            .padding(start = 8.dp)
                                     )
+                                    if (chat.type != ChatEntity.Type.PEER) {
+                                        Text(
+                                            text = when (chat.type) {
+                                                ChatEntity.Type.CHAN -> chat.participantUUIDs.size.toString()
+                                                ChatEntity.Type.GP -> chat.participantUUIDs.size.toString()
+                                                ChatEntity.Type.BOT -> "Bot Status"
+                                                else -> {
+                                                    generateRandomString(10)
+                                                }
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color.White.lesserAlpha(0.5f),
+                                            modifier = Modifier
+                                                /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                    animatedVisibilityScope)*/
+                                                .padding(start = 8.dp)
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "User status",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color.White.lesserAlpha(0.5f),
+                                            modifier = Modifier
+                                                /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                    animatedVisibilityScope)*/
+                                                .padding(start = 8.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
                     },
                     actions = {
-                       DropdownMenuWithDetails(menuItems)
+                        DropdownMenuWithDetails(menuItems)
                     },
                 )
             },
@@ -251,7 +283,8 @@ fun ChatScreen(
                                             "chatLazy - LaunchEffect",
                                             "changed state of ${message.messageModel.message.content}"
                                         )
-                                        message.messageModel.message.state = MessageEntity.State.SEEN
+                                        message.messageModel.message.state =
+                                            MessageEntity.State.SEEN
                                         viewModel.updateMessage(message.messageModel.message)
                                     }
                                 }
