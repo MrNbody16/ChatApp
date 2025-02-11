@@ -1,0 +1,161 @@
+{
+  ConstraintSets : {
+    start : {
+      ic_search : {
+        width : 'wrap',
+        height : 'wrap',
+        bottom : ['ic_more' , 'bottom'],
+        end: ['ic_more' , 'start' , 24],
+        top : ['ic_more' , 'top'],
+        visibility: 'gone',
+      },
+      ic_more : {
+        width: 'wrap',
+        height: 'wrap',
+        end: ['app_bar', 'end', 0],
+        top: ['app_bar', 'top', 0],
+      },
+      ic_qr_code : {
+        width: 'wrap',
+        height: 'wrap',
+        visibility: 'visible',
+        bottom: ['ic_search', 'bottom', 0],
+        end: ['ic_search', 'start', 24],
+        top: ['ic_search', 'top', 0],
+      },
+      fab : {
+        width: 'wrap',
+        height: 'wrap',
+        visibility: 'visible',
+        bottom: ['app_bar', 'bottom', 0],
+        end: ['parent', 'end', 16],
+        top: ['app_bar', 'bottom', 0],
+      },
+      app_bar : {
+        width: 'parent',
+        height: 350,
+        end: ['parent', 'end', 0],
+        start: ['parent', 'start', 0],
+        top: ['parent', 'top', 0],
+      },
+      profile_name : {
+        width: 'spread',
+        height: 'wrap',
+        bottom: ['profile_status', 'top', 0],
+        start: ['app_bar', 'start', 16],
+        custom : {
+          textSize : 28
+        }
+      },
+      profile_pic : {
+        width : 'parent',
+        height : 'spread',
+        bottom: ['app_bar', 'bottom', 0],
+        end: ['app_bar', 'end', 0],
+        top: ['app_bar', 'top', 0],
+        round:0,
+        custom: {
+          roundPercent : 0
+        }
+      },
+      profile_status : {
+        width: 'wrap',
+        height: 'spread',
+        bottom: ['app_bar', 'bottom', 16],
+        start: ['profile_name', 'start', 0],
+        custom : {
+          textSize : 16
+        }
+      }
+    },
+
+    end : {
+      ic_search: {
+        width: 'wrap',
+        height: 'wrap',
+        visibility: 'visible',
+        bottom: ['ic_more', 'bottom', 0],
+        end: ['ic_more', 'start', 16],
+        top: ['ic_more', 'top', 0],
+      },
+      ic_qr_code: {
+        width: 'wrap',
+        height: 'wrap',
+        visibility: 'gone',
+        bottom: ['ic_search', 'bottom', 0],
+        end: ['ic_search', 'start', 24],
+        top: ['ic_search', 'top', 0],
+      },
+      fab: {
+        width: 'wrap',
+        height: 'wrap',
+        visibility: 'gone',
+        bottom: ['app_bar', 'bottom', 0],
+        end: ['parent', 'end', 16],
+        top: ['app_bar', 'bottom', 0],
+      },
+      app_bar: {
+        width: 'parent',
+        height: 60,
+        end: ['parent', 'end', 0],
+        start: ['parent', 'start', 0],
+        top: ['parent', 'top', 0],
+      },
+      profile_name: {
+        width: 'spread',
+        height: 'wrap',
+        bottom: ['profile_status', 'top', 0],
+        start: ['profile_pic', 'end', 16],
+        top: ['ic_back', 'top', 0],
+        custom : {
+          textSize : 18
+        }
+      },
+      ic_more : {
+        width: 'wrap',
+        height: 'wrap',
+        end: ['app_bar', 'end', 0],
+        top: ['app_bar', 'top', 0],
+      },
+      profile_pic: {
+        width: 40,
+        height: 40,
+        bottom: ['app_bar', 'bottom', 0],
+        start: ['ic_back', 'end', 16],
+        top: ['app_bar', 'top', 0],
+        round : 50,
+      },
+      profile_status: {
+        width: 'wrap',
+        height: 'spread',
+        bottom: ['profile_pic', 'bottom', 0],
+        start: ['profile_name', 'start', 0],
+        custom : {
+          textSize : 14
+        }
+      }
+    }
+  },
+  Transitions:{
+    default : {
+      from: 'start',
+      to: 'end',
+      duration : 900,
+      onSwipe: {
+        direction: 'up',
+        anchor: 'app_bar',
+        side: 'bottom',
+      }
+    },
+    pathMotionArc: 'startVertical',
+    KeyFrames : {
+      KeyAttributes : [
+        {
+          target : ['profile_pic'],
+          frames : [0 , 50 , 100],
+          round :[0 , 25 , 50]
+        },
+      ]
+    }
+  }
+}

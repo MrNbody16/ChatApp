@@ -44,7 +44,6 @@ import com.scm.scm.presentation.screens.contacts.ContactsScreen
 import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
-import com.scm.scm.presentation.screens.profile.TopProfilePart
 import com.scm.scm.presentation.screens.vlan.VLanScreen
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
@@ -323,7 +322,7 @@ fun Navigation() {
             ) { backStackEntry ->
                 val data= backStackEntry.arguments?.getString("profile")?:""
                 val profile = Gson().fromJson(data , SharedProfileKey::class.java)
-                TopProfilePart(chatName = profile.name , profileModel = ProfileModel(profile.file , profile.bitSpecs))
+//                TopProfilePart(chatName = profile.name , profileModel = ProfileModel(profile.file , profile.bitSpecs))
             }
 
         }
