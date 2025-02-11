@@ -3,6 +3,7 @@ package com.scm.scm.presentation.screens.profile
 import android.util.Log
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateDpAsState
@@ -65,6 +66,7 @@ import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.presentation.theme.Chambray
+import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.utils.Consts
@@ -73,6 +75,7 @@ import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 
@@ -100,6 +103,8 @@ fun ProfileScreen2(modifier: Modifier = Modifier) {
         fPurpose = FileItemEntity.Purpose.PROFILE
     )
 
+
+    val scope = rememberCoroutineScope()
     val chat = ChatEntity(chatName = "Something")
     val listState = rememberLazyListState()
     val _tempColor by remember {
@@ -115,10 +120,8 @@ fun ProfileScreen2(modifier: Modifier = Modifier) {
     var cantBeChanged by remember {
         mutableStateOf(false)
     }
-    val animatedImageSize by animateDpAsState(
-        targetValue = targetImageSize,
-        animationSpec = spring(stiffness = Spring.StiffnessLow)
-    )
+    val animatedImageSize = remember { Animatable(minImageSize.value) }
+    val animatedCornerRadius = remember { Animatable(50f) }  // Start fully rounded
 
 
     var currentImageSize = remember { mutableStateOf(minImageSize) }
@@ -129,75 +132,69 @@ fun ProfileScreen2(modifier: Modifier = Modifier) {
     val nestedScroll by remember {
         mutableStateOf(object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                /*val delta = available.y
-
-                if (delta > 0 && listState.firstVisibleItemIndex == 0) {
-                    val newImageSize =
-                        (currentImageSize.value + delta.dp).coerceIn(minImageSize, maxImageSize)
-                    val consumed = newImageSize - currentImageSize.value
-                    currentImageSize.value = newImageSize
-                    imageScale = currentImageSize.value / maxImageSize
-                    return Offset(0f, consumed.value)
-                }
-
-                if (delta < 0 && currentImageSize.value > minImageSize) {
-                    val newImageSize =
-                        (currentImageSize.value + delta.dp).coerceIn(minImageSize, maxImageSize)
-                    val consumed = newImageSize - currentImageSize.value
-                    currentImageSize.value = newImageSize
-                    imageScale = currentImageSize.value / maxImageSize
-                    return Offset(0f, consumed.value)
-                }
-                return Offset.Zero*/
-
                 val delta = available.y
+                val newSize =
+                    (currentImageSize.value + delta.dp).coerceIn(minImageSize, maxImageSize)
 
+                // Smoothly interpolate between states
                 if (delta > 0 && listState.firstVisibleItemIndex == 0) {
-                    val newSize = (currentImageSize.value + delta.dp).coerceIn(minImageSize, maxImageSize)
                     currentImageSize.value = newSize
                     imageScale = currentImageSize.value / maxImageSize
-
-                    // Check if we should trigger the expansion
                     if (currentImageSize.value >= threshold) {
                         imageState = 2
                         targetImageSize = maxImageSize
+                        scope.launch {
+                            animatedImageSize.animateTo(
+                                maxImageSize.value,
+                                spring(stiffness = Spring.StiffnessLow)
+                            )
+                            animatedCornerRadius.animateTo(
+                                0f,
+                                spring(stiffness = Spring.StiffnessMedium)
+                            )
+                        }
                     }
-
-                    return Offset(0f, delta)
-                }
-
-                if (delta < 0 && currentImageSize.value > minImageSize) {
-                    val newSize = (currentImageSize.value + delta.dp).coerceIn(minImageSize, maxImageSize)
+                } else if (delta < 0 && currentImageSize.value > minImageSize) {
                     currentImageSize.value = newSize
                     imageScale = currentImageSize.value / maxImageSize
-
-                    // Check if we should collapse
                     if (currentImageSize.value <= threshold) {
                         imageState = 1
                         targetImageSize = minImageSize
+                        scope.launch {
+                            animatedImageSize.animateTo(
+                                minImageSize.value,
+                                spring(stiffness = Spring.StiffnessLow)
+                            )
+                            animatedCornerRadius.animateTo(
+                                50f,
+                                spring(stiffness = Spring.StiffnessMedium)
+                            )
+                        }
                     }
-
-                    return Offset(0f, delta)
                 }
 
                 return Offset.Zero
-
             }
         })
     }
-
-
-
-
-
-    Box(
+    ConstraintLayout(
         modifier = Modifier
             .then(modifier)
             .fillMaxSize()
+            .background(if (LocalLightMode.current.value) Color.Gray else Color.Black)
             .nestedScroll(nestedScroll)
     ) {
+        val (topBar, info, list) = createRefs()
+
+
         ConstraintLayout(
             modifier = Modifier
+                .constrainAs(topBar) {
+                    top.linkTo(parent.top)
+                    start.linkTo(parent.start)
+                    end.linkTo(parent.end)
+                    bottom.linkTo(info.top)
+                }
                 .background(
                     if (LocalLightMode.current.value) Chambray.lesserAlpha(
                         0.9f
@@ -205,6 +202,7 @@ fun ProfileScreen2(modifier: Modifier = Modifier) {
                 )
                 .fillMaxWidth()
                 .heightIn(min = defaultSize, max = maxImageSize)
+
         ) {
             val (icBack, icMore, profileContainer, imageContent, textColumnContent) = createRefs()
             Box(contentAlignment = Alignment.Center,
@@ -273,7 +271,8 @@ fun ProfileScreen2(modifier: Modifier = Modifier) {
                         }
                     },
                 imageState = imageState,
-                imageCurrentSize = animatedImageSize,
+                animatedImageSize = animatedImageSize,
+                animatedCornerRadius = animatedCornerRadius,
                 profileFileItem = x,
                 name = "Something",
                 maxImageSize = maxImageSize
@@ -332,16 +331,37 @@ fun ProfileScreen2(modifier: Modifier = Modifier) {
                 }
             }
         }
+
+        Column(modifier = Modifier.fillMaxWidth()
+            .height(50.dp)
+            .constrainAs(info) {
+                top.linkTo(topBar.bottom)
+                start.linkTo(parent.start)
+                end.linkTo(parent.end)
+            }.background(if (LocalLightMode.current.value) Color.White else DarkModeColor)) {
+        }
+
         MediaList(
-            modifier = Modifier.offset {
-                IntOffset(
-                    0, when (imageState) {
-                        0 -> (defaultSize + 2.dp).roundToPx()
-                        1 -> (defaultSize + minImageSize + 2.dp).roundToPx()
-                        else -> (currentImageSize.value + 2.dp).roundToPx()
+            modifier = Modifier
+                .constrainAs(list) {
+                    start.linkTo(parent.start)
+                    end.linkTo(parent.end)
+                    bottom.linkTo(parent.bottom)
+                    when (imageState) {
+                        0 -> {
+                            top.linkTo(topBar.bottom, margin = 4.dp)
+                        }
+                        1, 2 -> {
+                            top.linkTo(info.bottom, margin = 2.dp)
+                        }
                     }
-                )
-            },
+                }
+                .fillMaxWidth()
+                .offset{IntOffset(0 , when(imageState) {
+                    0 -> defaultSize.roundToPx()
+                    1 -> (defaultSize + minImageSize).roundToPx()
+                    else  -> currentImageSize.value.roundToPx()
+                })},
             listState = listState
         )
     }
@@ -354,15 +374,15 @@ private fun MediaList(modifier: Modifier, listState: LazyListState) {
         items.add(i)
     LazyColumn(
         modifier = Modifier
-            .then(modifier)
-            .fillMaxWidth(),
+            .then(modifier),
         state = listState
     ) {
         items(items.size) { value ->
             Text(
                 text = "${items[value]}",
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth() ,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -373,7 +393,8 @@ private fun MediaList(modifier: Modifier, listState: LazyListState) {
 private fun ProfileImage(
     modifier: Modifier = Modifier,
     imageState: Int,
-    imageCurrentSize: Dp,
+    animatedImageSize: Animatable<Float, AnimationVector1D>,
+    animatedCornerRadius: Animatable<Float, AnimationVector1D>,
     profileFileItem: ProfileModel,
     name: String,
     maxImageSize: Dp
@@ -405,11 +426,14 @@ private fun ProfileImage(
         AsyncImage(
             modifier = Modifier
                 .animateContentSize()
-                .then(if (imageCurrentSize == maxImageSize) Modifier.fillMaxWidth() else Modifier.width(
-                    imageCurrentSize
-                ))
-                .height(imageCurrentSize)
-                .clip(if (imageCurrentSize == maxImageSize && imageState == 2) RoundedCornerShape(0) else CircleShape),
+                .then(
+                    if (animatedImageSize.value == maxImageSize.value) Modifier.fillMaxWidth() else Modifier.width(
+                        animatedImageSize.value.dp
+                    )
+                )
+                .height(animatedImageSize.value.dp)
+                .clip(RoundedCornerShape(animatedCornerRadius.value))  // Smoothly decrease roundness
+                .background(Color.Gray), // Background color for smooth transition
             model = imageSrc,
             contentDescription = stringResource(R.string.chatProfileImage),
             contentScale = ContentScale.FillBounds
@@ -428,7 +452,7 @@ private fun ProfileImage(
 @Composable
 private fun ProfileScreen2Prev() {
     LocalLightMode.current.value = false
-    ScmTheme {
+    ScmTheme(!LocalLightMode.current.value) {
         ProfileScreen2()
     }
 }
