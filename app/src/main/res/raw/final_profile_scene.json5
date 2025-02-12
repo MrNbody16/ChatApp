@@ -83,7 +83,7 @@
       content: {
         width: 'parent',
         height: 'spread',
-        top: ['info_content', 'bottom', 0],
+        top: ['info_content', 'bottom', 16],
         bottom: ['parent', 'bottom', 0],
       }
     },
@@ -171,7 +171,7 @@
       content: {
         width: 'parent',
         height: 'spread',
-        top: ['info_content', 'bottom', 0],
+        top: ['info_content', 'bottom', 16],
         bottom: ['parent', 'bottom', 0],
       }
     }

@@ -77,7 +77,7 @@ fun ProfileScreenMain(
     Column(
         modifier = Modifier
             .fillMaxSize()
-
+            .background(if (LocalLightMode.current.value)  Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(0.2f) )
     ) {
         MotionLayout(
             motionScene = MotionScene(motionScene),
@@ -198,7 +198,7 @@ fun ProfileScreenMain(
             }
 
 
-            Box(modifier = Modifier.layoutId("content")) {
+            Box(modifier = Modifier.background(Color.Red).layoutId("content")) {
                 content()
             }
 
