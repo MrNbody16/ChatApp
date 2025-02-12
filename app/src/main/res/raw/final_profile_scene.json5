@@ -39,9 +39,9 @@
         width: 'wrap',
         height: 'wrap',
         visibility: 'visible',
-        bottom: ['app_bar', 'bottom', 0],
         end: ['parent', 'end', 16],
-        top: ['app_bar', 'bottom', 0],
+        top: ['info_content', 'top', -28],
+        elevation : 16
       },
       app_bar : {
         width: 'parent',
@@ -56,7 +56,7 @@
         bottom: ['profile_status', 'top', 0],
         start: ['app_bar', 'start', 16],
         custom : {
-          textSize : 28
+          state : 1
         }
       },
       profile_pic : {
@@ -68,7 +68,8 @@
         round:0,
         custom: {
           roundPercent : 0
-        }
+        },
+        layer : 0
       },
       profile_status : {
         width: 'wrap',
@@ -108,9 +109,8 @@
         width: 'wrap',
         height: 'wrap',
         visibility: 'gone',
-        bottom: ['app_bar', 'bottom', 0],
         end: ['parent', 'end', 16],
-        top: ['app_bar', 'bottom', 0],
+        top: ['info_content', 'top', 0],
         elevation : 16
       },
       
@@ -136,11 +136,10 @@
       profile_name: {
         width: 'spread',
         height: 'wrap',
-        bottom: ['profile_status', 'top', 0],
-        start: ['profile_pic', 'end', 16],
-        top: ['ic_back', 'top', 0],
+        start: ['profile_pic', 'end', 8],
+        top: ['profile_pic', 'top', 8],
         custom : {
-          textSize : 18
+          state : 0
         }
       },
       ic_more : {
@@ -150,18 +149,21 @@
         top: ['app_bar', 'top', 16],
       },
       profile_pic: {
-        width: 40,
-        height: 40,
+        width: 50,
+        height: 50,
         bottom: ['app_bar', 'bottom', 0],
         start: ['ic_back', 'end', 16],
         top: ['app_bar', 'top', 0],
-        round : 50,
+        custom : {
+          roundPercent : 1
+        },
+        layer : 0
       },
       profile_status: {
         width: 'wrap',
         height: 'spread',
-        bottom: ['profile_pic', 'bottom', 0],
         start: ['profile_name', 'start', 0],
+        top: ['profile_name', 'bottom', 0],
         custom : {
           textSize : 14
         }

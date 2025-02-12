@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Message
@@ -31,7 +32,9 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +42,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ExperimentalMotionApi
 import androidx.constraintlayout.compose.MotionLayout
 import androidx.constraintlayout.compose.MotionScene
@@ -51,6 +55,7 @@ import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import kotlin.math.round
 
 @OptIn(ExperimentalMotionApi::class)
 @Composable
@@ -67,9 +72,7 @@ fun ProfileScreenMain(
     }
     val lightMode = LocalLightMode.current
 
-    val nestedScroll = remember {
 
-    }
 
     Column(
         modifier = Modifier
@@ -99,8 +102,9 @@ fun ProfileScreenMain(
                 contentDescription = null,
                 modifier = Modifier
                     .size(Consts.IconSize)
+                    .zIndex(1f)
                     .layoutId("ic_back"),
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = Color.White
             )
 
             Icon(
@@ -108,8 +112,9 @@ fun ProfileScreenMain(
                 contentDescription = null,
                 modifier = Modifier
                     .size(Consts.IconSize)
+                    .zIndex(1f)
                     .layoutId("ic_search"),
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = Color.White
             )
 
 
@@ -119,7 +124,7 @@ fun ProfileScreenMain(
                 modifier = Modifier
                     .size(Consts.IconSize)
                     .layoutId("ic_search"),
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = Color.White
             )
 
             Icon(
@@ -127,15 +132,18 @@ fun ProfileScreenMain(
                 contentDescription = null,
                 modifier = Modifier
                     .size(Consts.IconSize)
+                    .zIndex(1f)
                     .layoutId("ic_qr_code"),
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = Color.White
             )
             FloatingActionButton(
                 onClick = {},
                 shape = CircleShape,
                 containerColor = IconsColor,
                 elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 16.dp),
-                modifier = Modifier.layoutId("fab")
+                modifier = Modifier
+                    .zIndex(3f)
+                    .layoutId("fab")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.Message,
@@ -145,30 +153,38 @@ fun ProfileScreenMain(
             }
             Text(
                 text = "Something",
-                modifier = Modifier.layoutId("profile_name"),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = customProperties("profile_name").fontSize("textSize")
+                modifier = Modifier
+                    .zIndex(1f)
+                    .layoutId("profile_name"),
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium
             )
+            val roundState = customProperties("profile_pic")
             Image(
                 painter = painterResource(R.drawable.image_1),
                 contentDescription = null,
                 modifier = Modifier
+                    .clip(RoundedCornerShape(if (roundState.float("roundPercent") == 0f) 0.dp else 50.dp))
+                    .zIndex(0f)
                     .layoutId("profile_pic"),
                 contentScale = ContentScale.FillBounds
             )
             Text(
                 text = "Last Seen Recently",
-                modifier = Modifier.layoutId("profile_status"),
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = customProperties("profile_status").fontSize("textSize")
+                modifier = Modifier
+                    .zIndex(1f)
+                    .layoutId("profile_status"),
+                color = Color.White.lesserAlpha(0.5f),
+                style  = MaterialTheme.typography.bodySmall
             )
             Icon(
                 imageVector = Icons.Outlined.MoreVert,
                 contentDescription = null,
                 modifier = Modifier
                     .size(Consts.IconSize)
+                    .zIndex(1f)
                     .layoutId("ic_more"),
-                tint = MaterialTheme.colorScheme.onSurface
+                tint = Color.White
             )
 
 
