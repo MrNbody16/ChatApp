@@ -368,7 +368,7 @@ fun ProfileScreen2(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun MediaList(modifier: Modifier, listState: LazyListState) {
+fun MediaList(modifier: Modifier, listState: LazyListState) {
     val items = mutableListOf<Int>()
     for (i in 0..100)
         items.add(i)

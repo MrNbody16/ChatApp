@@ -1,6 +1,6 @@
 {
   ConstraintSets : {
-    start : {
+    end : {
       ic_search : {
         width : 'wrap',
         height : 'wrap',
@@ -9,11 +9,23 @@
         top : ['ic_more' , 'top'],
         visibility: 'gone',
       },
+      ic_back: {
+        width: 'wrap',
+        height: 'wrap',
+        start: ['app_bar', 'start', 16],
+        top: ['app_bar', 'top', 16],
+
+      },
+      info_content : {
+        width: 'parent',
+        height: 'wrap',
+        top: ['app_bar', 'bottom', 0],
+      },
       ic_more : {
         width: 'wrap',
         height: 'wrap',
-        end: ['app_bar', 'end', 0],
-        top: ['app_bar', 'top', 0],
+        end: ['app_bar', 'end', 16],
+        top: ['app_bar', 'top', 16],
       },
       ic_qr_code : {
         width: 'wrap',
@@ -66,17 +78,23 @@
         custom : {
           textSize : 16
         }
+      },
+      content: {
+        width: 'parent',
+        height: 'spread',
+        top: ['info_content', 'bottom', 0],
+        bottom: ['parent', 'bottom', 0],
       }
     },
-
-    end : {
+    
+    start : {
       ic_search: {
         width: 'wrap',
         height: 'wrap',
         visibility: 'visible',
         bottom: ['ic_more', 'bottom', 0],
         end: ['ic_more', 'start', 16],
-        top: ['ic_more', 'top', 0],
+        top: ['ic_more', 'top', ],
       },
       ic_qr_code: {
         width: 'wrap',
@@ -84,7 +102,7 @@
         visibility: 'gone',
         bottom: ['ic_search', 'bottom', 0],
         end: ['ic_search', 'start', 24],
-        top: ['ic_search', 'top', 0],
+        top: ['ic_search', 'top', 16],
       },
       fab: {
         width: 'wrap',
@@ -93,6 +111,20 @@
         bottom: ['app_bar', 'bottom', 0],
         end: ['parent', 'end', 16],
         top: ['app_bar', 'bottom', 0],
+        elevation : 16
+      },
+      
+      info_content : {
+        width: 'parent',
+        height: 'wrap',
+        top: ['app_bar', 'bottom', 0],
+      },
+
+      ic_back: {
+        width: 'wrap',
+        height: 'wrap',
+        start: ['app_bar', 'start', 16],
+        top: ['app_bar', 'top', 16],
       },
       app_bar: {
         width: 'parent',
@@ -114,8 +146,8 @@
       ic_more : {
         width: 'wrap',
         height: 'wrap',
-        end: ['app_bar', 'end', 0],
-        top: ['app_bar', 'top', 0],
+        end: ['app_bar', 'end', 16],
+        top: ['app_bar', 'top', 16],
       },
       profile_pic: {
         width: 40,
@@ -133,6 +165,12 @@
         custom : {
           textSize : 14
         }
+      },
+      content: {
+        width: 'parent',
+        height: 'spread',
+        top: ['info_content', 'bottom', 0],
+        bottom: ['parent', 'bottom', 0],
       }
     }
   },
