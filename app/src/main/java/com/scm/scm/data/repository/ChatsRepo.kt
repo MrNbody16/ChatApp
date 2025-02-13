@@ -27,4 +27,18 @@ class ChatsRepo(override val context: Context) : Repository {
         .getFilesByMisc(purpose = FileItemEntity.Purpose.CHAT_MESSAGES, chatId, messageId)
 
 
+
+    suspend fun clearChat(chatId: String) {
+
+        database.chatDao().clearChat(chatId)
+        database.chatDao().deleteChatFiles(chatId)
+    }
+
+    suspend fun deleteChat(chatId: String) {
+        database.chatDao().clearChat(chatId)
+        database.chatDao().deleteChatFiles(chatId)
+        database.chatDao().deleteChat(chatId)
+    }
+
+
 }

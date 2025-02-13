@@ -129,6 +129,7 @@ class ChatsViewModel(
 
 
 
+
     fun sendNewMessages(content: String , files : List<FileItemEntity> ? = null) {
         val sendTime = Calendar.getInstance().time
         val newMessage = MessageEntity(
@@ -184,6 +185,20 @@ class ChatsViewModel(
                     )
                 )
             )
+        }
+    }
+
+
+    fun clearChat(chatId: String) {
+        viewModelScope.launch {
+            println("Clearing chat for ID: $chatId")
+            chatsRepo.clearChat(chatId)
+        }
+    }
+
+    fun deleteChat(chatId: String) {
+        viewModelScope.launch {
+            chatsRepo.deleteChat(chatId)
         }
     }
 

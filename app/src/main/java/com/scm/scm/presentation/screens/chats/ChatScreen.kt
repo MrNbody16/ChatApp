@@ -80,6 +80,7 @@ import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.keyboardAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.log
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
@@ -225,7 +226,35 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-                        DropdownMenuWithDetails(menuItems)
+                        Logger.i("actionblock" , "block is running")
+                        println("action block")
+                        viewModel.clearChat(chat.chatId)
+//                        DropdownMenuWithDetails(
+//                            listOf(
+//                                MenuItems(
+//                                    textField = "Search",
+//                                    icon = IconType.VectorIcon(Icons.Outlined.Search),
+//                                    onClick = { println("Home clicked!") },
+//                                    contentDescription = null
+//                                ),
+//                                MenuItems(
+//                                    textField = "Clear history",
+//                                    icon = IconType.DrawableResource(R.drawable.broom),
+//                                    onClick = {
+//                                        println("something is happening")
+////                                        viewModel.clearChat(chat.chatId)
+//                                              },
+//                                    contentDescription = null
+//                                ),
+//                                MenuItems(
+//                                    textField = "Delete chat",
+//                                    icon = IconType.VectorIcon(Icons.Outlined.Delete),
+//                                    onClick = { println("Profile clicked!") },
+//                                    contentDescription = null
+//                                )
+//                            )
+//
+//                        )
                     },
                 )
             },
