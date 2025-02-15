@@ -163,7 +163,11 @@ fun DropdownMenuWithDetails(items: List<MenuItems>) {
                             )
                         }
                     },
-                    onClick = { it.icon }
+                    onClick = {
+                        println("Dropdown item clicked: ${it.textField}") // Debug log
+                        it.onClick()
+                        expanded = false
+                    }
                 )
 
             }

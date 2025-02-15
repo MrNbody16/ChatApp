@@ -226,35 +226,47 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-                        Logger.i("actionblock" , "block is running")
                         println("action block")
-                        viewModel.clearChat(chat.chatId)
-//                        DropdownMenuWithDetails(
-//                            listOf(
-//                                MenuItems(
-//                                    textField = "Search",
-//                                    icon = IconType.VectorIcon(Icons.Outlined.Search),
-//                                    onClick = { println("Home clicked!") },
-//                                    contentDescription = null
-//                                ),
-//                                MenuItems(
-//                                    textField = "Clear history",
-//                                    icon = IconType.DrawableResource(R.drawable.broom),
-//                                    onClick = {
-//                                        println("something is happening")
-////                                        viewModel.clearChat(chat.chatId)
-//                                              },
-//                                    contentDescription = null
-//                                ),
-//                                MenuItems(
-//                                    textField = "Delete chat",
-//                                    icon = IconType.VectorIcon(Icons.Outlined.Delete),
-//                                    onClick = { println("Profile clicked!") },
-//                                    contentDescription = null
-//                                )
-//                            )
-//
-//                        )
+//                        viewModel.clearChat(chat.chatId)
+                        DropdownMenuWithDetails(
+                            listOf(
+                                MenuItems(
+                                    textField = "Search",
+                                    icon = IconType.VectorIcon(Icons.Outlined.Search),
+                                    onClick = { println("Home clicked!") },
+                                    contentDescription = null
+                                ),
+                                MenuItems(
+                                    textField = "Clear history",
+                                    icon = IconType.DrawableResource(R.drawable.broom),
+                                    onClick = {
+                                        println("something is happening")
+                                        viewModel.clearChat(chat.chatId)
+                                              },
+                                    contentDescription = null
+                                ),
+                                MenuItems(
+                                    textField = "Delete chat",
+                                    icon = IconType.VectorIcon(Icons.Outlined.Delete),
+                                    onClick = {
+                                        println("Profile clicked!")
+                                        viewModel.deleteChat(chat.chatId)
+                                              },
+                                    contentDescription = null
+                                )
+                            )
+
+                        )
+
+//                        IconButton(onClick = {
+//                            println("something is happening")  // Debugging
+//                            viewModel.clearChat(chat.chatId)
+//                        }) {
+//                            Icon(imageVector = Icons.Filled.Home, contentDescription = "Test Button")
+//                        }
+
+
+
                     },
                 )
             },
