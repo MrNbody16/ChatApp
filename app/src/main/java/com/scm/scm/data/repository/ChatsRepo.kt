@@ -32,6 +32,7 @@ class ChatsRepo(override val context: Context) : Repository {
 
         database.chatDao().clearChat(chatId)
         database.chatDao().deleteChatFiles(chatId)
+        database.messageDao().deleteLastMassageByChatId(chatId)
     }
 
     suspend fun deleteChat(chatId: String) {

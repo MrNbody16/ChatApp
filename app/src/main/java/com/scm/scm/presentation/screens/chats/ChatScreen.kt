@@ -251,6 +251,7 @@ fun ChatScreen(
                                     onClick = {
                                         println("Profile clicked!")
                                         viewModel.deleteChat(chat.chatId)
+                                        navigation.popBackStack()
                                               },
                                     contentDescription = null
                                 )
