@@ -12,9 +12,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Message
@@ -35,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalContext
@@ -61,8 +67,9 @@ import kotlin.math.round
 @Composable
 fun ProfileScreenMain(
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-    infoContent: @Composable () -> Unit
+//    content: @Composable () -> Unit,
+//    infoContent: @Composable () -> Unit ,
+    mainContent : LazyListScope.() -> Unit,
 ) {
     val context = LocalContext.current
     val motionScene = remember {
@@ -74,18 +81,24 @@ fun ProfileScreenMain(
 
 
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (LocalLightMode.current.value)  Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(0.2f) )
-    ) {
+
+
+
+
+//  /*  Column(
+//        modifier = Modifier
+//            .fillMaxSize()
+//            .background(if (LocalLightMode.current.value)  Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(0.2f) )
+//    ) {*/
         MotionLayout(
             motionScene = MotionScene(motionScene),
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(),
-            progress = 0f
+                .fillMaxHeight()
+                .background(if (LocalLightMode.current.value)  Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(0.2f) ),
+            progress = 0f,
         ) {
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -96,7 +109,6 @@ fun ProfileScreenMain(
                         ) else DarkModeColorTopBars
                     )
             )
-
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
                 contentDescription = null,
@@ -106,7 +118,6 @@ fun ProfileScreenMain(
                     .layoutId("ic_back"),
                 tint = Color.White
             )
-
             Icon(
                 imageVector = Icons.Outlined.Search,
                 contentDescription = null,
@@ -116,8 +127,6 @@ fun ProfileScreenMain(
                     .layoutId("ic_search"),
                 tint = Color.White
             )
-
-
             Icon(
                 imageVector = Icons.Outlined.Search,
                 contentDescription = null,
@@ -126,16 +135,15 @@ fun ProfileScreenMain(
                     .layoutId("ic_search"),
                 tint = Color.White
             )
-
-            Icon(
-                imageVector = Icons.Outlined.QrCode2,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(Consts.IconSize)
-                    .zIndex(1f)
-                    .layoutId("ic_qr_code"),
-                tint = Color.White
-            )
+//            Icon(
+//                imageVector = Icons.Outlined.QrCode2,
+//                contentDescription = null,
+//                modifier = Modifier
+//                    .size(Consts.IconSize)
+//                    .zIndex(1f)
+//                    .layoutId("ic_qr_code"),
+//                tint = Color.White
+//            )
             FloatingActionButton(
                 onClick = {},
                 shape = CircleShape,
@@ -186,24 +194,27 @@ fun ProfileScreenMain(
                     .layoutId("ic_more"),
                 tint = Color.White
             )
-
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
-                    .layoutId("info_content")
+            LazyColumn(
+                modifier = Modifier.layoutId("content")
             ) {
-                infoContent()
+                mainContent()
             }
 
 
-            Box(modifier = Modifier.background(Color.Red).layoutId("content")) {
-                content()
-            }
+//            Column(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
+//                    .layoutId("info_content")
+//            ) {
+//                infoContent()
+//            }
+//
+//
+
 
         }
-    }
+//    }
 }
 
 
@@ -211,73 +222,86 @@ fun ProfileScreenMain(
 @Composable
 private fun ProfileScreenMainPrev() {
     val list = rememberLazyListState()
-    ProfileScreenMain(content = { MediaList(listState = list, modifier = Modifier) },
-        infoContent = {
-            var notificationState = remember {
-                mutableStateOf(true)
-            }
-            Text(
-                text = stringResource(R.string.info),
-                color = IconsColor,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 16.dp, start = 16.dp)
-            )
-            Box(modifier = Modifier.safeClickable {
-
-            }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = "+42777",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = "Mobile",
-                        color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.6f),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
+    val items = mutableListOf<Int>()
+    for (i in 0..100)
+        items.add(i)
+    ProfileScreenMain(
+        mainContent = {
+            item {
+                var notificationState = remember {
+                    mutableStateOf(true)
                 }
-            }
+                Text(
+                    text = stringResource(R.string.info),
+                    color = IconsColor,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(top = 16.dp, start = 16.dp)
+                )
+                Box(modifier = Modifier.safeClickable {
 
-            Box(modifier = Modifier
-                .fillMaxWidth()
-                .safeClickable {
-                    notificationState.value = !notificationState.value
                 }) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.notifications),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = if (notificationState.value) "On" else "Off",
-                        color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.6f),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-                Row(modifier = Modifier.align(Alignment.CenterEnd), Arrangement.Center , verticalAlignment = Alignment.CenterVertically) {
-                    VerticalDivider(modifier = Modifier.height(24.dp) ,
-                        thickness = 1.dp , color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.5f))
-                    // change into custom
-                    Switch(checked = notificationState.value,
-                        onCheckedChange = { notificationState.value = it },
+                    Column(
                         modifier = Modifier
-                            .padding(start = 16.dp, end = 16.dp) ,
-                        colors = SwitchDefaults.colors(
-                            checkedTrackColor = IconsColor,
-                            checkedBorderColor = IconsColor ,
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = "+42777",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyLarge
                         )
-                    )
+                        Text(
+                            text = "Mobile",
+                            color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.6f),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                }
+
+                Box(modifier = Modifier
+                    .fillMaxWidth()
+                    .safeClickable {
+                        notificationState.value = !notificationState.value
+                    }) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.notifications),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = if (notificationState.value) "On" else "Off",
+                            color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.6f),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+                    Row(modifier = Modifier.align(Alignment.CenterEnd), Arrangement.Center , verticalAlignment = Alignment.CenterVertically) {
+                        VerticalDivider(modifier = Modifier.height(24.dp) ,
+                            thickness = 1.dp , color = MaterialTheme.colorScheme.onSurface.lesserAlpha(0.5f))
+                        // change into custom
+                        Switch(checked = notificationState.value,
+                            onCheckedChange = { notificationState.value = it },
+                            modifier = Modifier
+                                .padding(start = 16.dp, end = 16.dp) ,
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = IconsColor,
+                                checkedBorderColor = IconsColor ,
+                            )
+                        )
+                    }
                 }
             }
-        })
+            items(items.size) { value ->
+                Text(
+                    text = "${items[value]}",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.fillMaxWidth() ,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        },)
 }
