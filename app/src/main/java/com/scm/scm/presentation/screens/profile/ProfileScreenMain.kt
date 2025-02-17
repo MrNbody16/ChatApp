@@ -1,5 +1,8 @@
 package com.scm.scm.presentation.screens.profile
 
+import android.util.Log
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,9 +40,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layoutId
@@ -61,6 +66,7 @@ import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import kotlinx.coroutines.launch
 import kotlin.math.round
 
 @OptIn(ExperimentalMotionApi::class)
@@ -79,7 +85,70 @@ fun ProfileScreenMain(
     }
     val lightMode = LocalLightMode.current
 
+    val motionProgress = remember {
+//        mutableStateOf(0f)
+        Animatable(0f)
+    }
 
+    val scrollState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val progressThreshold = 75f // Adjust threshold for better experience
+
+    // Track scroll offset
+    val nestedScrollConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val delta = available.y // Vertical scroll distance
+                val firstItemVisible = scrollState.firstVisibleItemIndex == 0 && scrollState.firstVisibleItemScrollOffset == 0
+                // to the top
+                if (firstItemVisible) {
+                    when {
+                        delta > progressThreshold && motionProgress.value == 0f -> {
+                            // Dragging down → Expand (progress to 1f)
+                            coroutineScope.launch {
+                                motionProgress.animateTo(1f, animationSpec = tween(300))
+                            }
+                            return Offset.Zero
+                        }
+                        delta < -progressThreshold && motionProgress.value == 1f -> {
+                            // Dragging up → Collapse (progress to 0f)
+                            coroutineScope.launch {
+                                motionProgress.animateTo(0f, animationSpec = tween(300))
+                            }
+                            return Offset.Zero
+                        }
+                    }
+                }
+
+                return Offset.Zero // Allow normal scrolling when needed
+            }
+        }
+    }
+
+//    val nestedScrollConnection = remember {
+//        object : NestedScrollConnection {
+//            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+//                val delta = available.y // Scroll movement (negative = up, positive = down)
+//                val firstItemVisible = scrollState.firstVisibleItemIndex == 0 && scrollState.firstVisibleItemScrollOffset == 0
+//
+//                return if (delta < 0) { // Scrolling UP
+//                    if (motionProgress.value < 1f) {
+//                        motionProgress.value = (motionProgress.value - delta / 1000f).coerceIn(0f, 1f)
+//                        Offset.Zero // Block list scrolling until fully expanded
+//                    } else {
+//                        Offset.Unspecified // Allow normal list scrolling
+//                    }
+//                } else { // Scrolling DOWN
+//                    if (firstItemVisible && motionProgress.value > 0f) {
+//                        motionProgress.value = (motionProgress.value - delta / 1000f).coerceIn(0f, 1f)
+//                        Offset.Zero // Block list scrolling until fully collapsed
+//                    } else {
+//                        Offset.Unspecified // Allow normal list scrolling
+//                    }
+//                }
+//            }
+//        }
+//    }
 
 
 
@@ -95,8 +164,13 @@ fun ProfileScreenMain(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .background(if (LocalLightMode.current.value)  Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(0.2f) ),
-            progress = 0f,
+                .background(
+                    if (LocalLightMode.current.value) Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(
+                        0.2f
+                    )
+                )
+                .nestedScroll(nestedScrollConnection),
+            progress = motionProgress.value,
         ) {
 
             Box(
@@ -195,6 +269,7 @@ fun ProfileScreenMain(
                 tint = Color.White
             )
             LazyColumn(
+                state = scrollState ,
                 modifier = Modifier.layoutId("content")
             ) {
                 mainContent()
