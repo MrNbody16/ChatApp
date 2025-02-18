@@ -55,7 +55,7 @@ interface ChatDao {
     suspend fun deleteChat(chatId: String)
 
     @Query("DELETE FROM files WHERE fRelatedId = :chatId AND fPurpose != :profilePurpose")
-    suspend fun deleteChatFiles(chatId: String, profilePurpose: Int = FileItemEntity.Purpose.PROFILE.value)
+    suspend fun deleteChatFiles(chatId: String, profilePurpose: Int = FileItemEntity.Purpose.CHAT.value)
 
 
 

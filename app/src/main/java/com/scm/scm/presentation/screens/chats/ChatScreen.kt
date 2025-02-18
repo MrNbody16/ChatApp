@@ -2,11 +2,14 @@ package com.scm.scm.presentation.screens.chats
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AcUnit
@@ -23,6 +27,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.*
@@ -42,9 +48,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.gson.Gson
 import com.scm.scm.LocalLightMode
@@ -89,6 +99,9 @@ fun ChatScreen(
     modifier: Modifier = Modifier,
     viewModel: ChatsViewModel
 ) {
+
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var showDeleteChatDialog by remember { mutableStateOf(false) }
 
     var firstTimeUpdate = false
     val profiledChat by viewModel.chat.collectAsState()
@@ -226,7 +239,6 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-                        println("action block")
 //                        viewModel.clearChat(chat.chatId)
                         DropdownMenuWithDetails(
                             listOf(
@@ -240,8 +252,9 @@ fun ChatScreen(
                                     textField = "Clear history",
                                     icon = IconType.DrawableResource(R.drawable.broom),
                                     onClick = {
-                                        println("something is happening")
-                                        viewModel.clearChat(chat.chatId)
+//                                        println("something is happening")
+//                                        viewModel.clearChat(chat.chatId)'
+                                        showClearHistoryDialog = true // Show confirmation dialog
                                               },
                                     contentDescription = null
                                 ),
@@ -249,9 +262,10 @@ fun ChatScreen(
                                     textField = "Delete chat",
                                     icon = IconType.VectorIcon(Icons.Outlined.Delete),
                                     onClick = {
-                                        println("Profile clicked!")
-                                        viewModel.deleteChat(chat.chatId)
-                                        navigation.popBackStack()
+//                                        println("Profile clicked!")
+//                                        viewModel.deleteChat(chat.chatId)
+//                                        navigation.popBackStack()
+                                        showDeleteChatDialog = true // Show confirmation dialog
                                               },
                                     contentDescription = null
                                 )
@@ -332,6 +346,64 @@ fun ChatScreen(
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+        // Confirmation Dialogs
+        if (showClearHistoryDialog) {
+            ConfirmationDialog(
+                title = "Clear Chat History",
+                message = "Are you sure you want to clear the chat history?",
+                onConfirm = {
+                    viewModel.clearChat(chat.chatId)
+                    showClearHistoryDialog = false
+                },
+                onDismiss = { showClearHistoryDialog = false }
+            )
+        }
+
+        if (showDeleteChatDialog) {
+            ConfirmationDialog(
+                title = "Delete Chat",
+                message = "Are you sure you want to delete this chat?",
+                onConfirm = {
+                    viewModel.deleteChat(chat.chatId)
+                    navigation.popBackStack()
+                    showDeleteChatDialog = false
+                },
+                onDismiss = { showDeleteChatDialog = false }
+            )
+        }
+    }
+}
+
+@Composable
+fun ConfirmationDialog(title: String, message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold , textAlign = TextAlign.Start)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = message, textAlign = TextAlign.Start)
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("Cancel")
+                    }
+                    TextButton(onClick = onConfirm) {
+                        Text("Delete", color = Color.Red)
                     }
                 }
             }
