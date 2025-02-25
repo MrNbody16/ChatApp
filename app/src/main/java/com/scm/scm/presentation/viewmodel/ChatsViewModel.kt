@@ -9,6 +9,7 @@ import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.UiMessageModel
@@ -155,6 +156,8 @@ class ChatsViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.sendNewMessage(newMessage)
+            chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
+            println("the message is sending")
             if(!files.isNullOrEmpty())
                 chatsRepo.sendMessageFiles(*files.toTypedArray())
         }
@@ -199,6 +202,12 @@ class ChatsViewModel(
     fun deleteChat(chatId: String) {
         viewModelScope.launch {
             chatsRepo.deleteChat(chatId)
+        }
+    }
+
+    fun updateLastMessageViewModel(message: LastMessageEntity){
+        viewModelScope.launch {
+            chatsRepo.updateLastMessage(message)
         }
     }
 

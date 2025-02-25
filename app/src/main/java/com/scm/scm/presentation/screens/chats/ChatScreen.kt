@@ -63,6 +63,7 @@ import com.scm.scm.LocalNavController
 import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.R
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
@@ -292,6 +293,8 @@ fun ChatScreen(
                     emptyList(),
                     onSendClick = {
                         viewModel.sendNewMessages(input.text)
+//                        viewModel.updateLastMessageViewModel(LastMessageEntity(chatId = chat.chatId , content = input.text  ))
+
 
                     },
                     onRecordClick = {},

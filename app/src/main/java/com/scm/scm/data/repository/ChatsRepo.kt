@@ -4,6 +4,7 @@ import android.content.Context
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.utils.data
 
@@ -40,6 +41,8 @@ class ChatsRepo(override val context: Context) : Repository {
         database.chatDao().deleteChatFiles(chatId)
         database.chatDao().deleteChat(chatId)
     }
+
+    suspend fun updateLastMessage(message: LastMessageEntity) = database.lastMessageDao().update(message)
 
 
 }
