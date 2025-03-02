@@ -156,6 +156,7 @@ class ChatsViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.sendNewMessage(newMessage)
+//            if (chatsRepo.messages(chatId = chatId))
             chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
             println("the message is sending")
             if(!files.isNullOrEmpty())

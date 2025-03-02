@@ -95,7 +95,7 @@ fun
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = if (uiChatModel.lastMessage.content.isNullOrEmpty()){"history has been cleared"}else{uiChatModel.lastMessage.content},
+                    text = if (uiChatModel.chat.isCleared){"history has been cleared"}else{uiChatModel.lastMessage.content},
                     color = MaterialTheme.colorScheme.onSurface.lesserAlpha(),
                     style = MaterialTheme.typography.bodySmall,
                     overflow = TextOverflow.Ellipsis,

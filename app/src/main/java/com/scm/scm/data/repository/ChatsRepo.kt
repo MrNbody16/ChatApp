@@ -30,10 +30,10 @@ class ChatsRepo(override val context: Context) : Repository {
 
 
     suspend fun clearChat(chatId: String) {
-
         database.chatDao().clearChat(chatId)
         database.chatDao().deleteChatFiles(chatId)
-        database.messageDao().deleteLastMassageByChatId(chatId)
+//        database.messageDao().deleteLastMassageByChatId(chatId)
+        database.chatDao().updateChatById( chatId = chatId , isCleared = true)
     }
 
     suspend fun deleteChat(chatId: String) {
@@ -43,6 +43,8 @@ class ChatsRepo(override val context: Context) : Repository {
     }
 
     suspend fun updateLastMessage(message: LastMessageEntity) = database.lastMessageDao().update(message)
+
+    suspend fun insertLastMessage(message: LastMessageEntity) = database.lastMessageDao().insert(message)
 
 
 }
