@@ -30,12 +30,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.google.gson.Gson
 import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
+import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.domain.model.shared.SharedProfileKey
 import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.contacts.ContactsScreen
 import com.scm.scm.presentation.screens.login.LogInStates
@@ -312,6 +315,16 @@ fun Navigation() {
                 val vlanVm = viewModel<VLanViewModel>(factory = VLanVmFactory(LocalContext.current))
                 VLanScreen(vlanVm)
             }
+
+            composableWithCompositionLocal(
+                route = NavigationItem.PROFILE.route + "/{profile}" ,
+                arguments = listOf(navArgument("profile") {type = NavType.StringType})
+            ) { backStackEntry ->
+                val data= backStackEntry.arguments?.getString("profile")?:""
+                val profile = Gson().fromJson(data , SharedProfileKey::class.java)
+//                TopProfilePart(chatName = profile.name , profileModel = ProfileModel(profile.file , profile.bitSpecs))
+            }
+
         }
     }
 }

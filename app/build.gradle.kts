@@ -59,8 +59,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     //constraint layout
-    implementation(libs.constraintlayout.compose)
-
+    implementation("androidx.constraintlayout:constraintlayout-compose:1.1.0")
 
     //splash screen
     implementation("androidx.core:core-splashscreen:1.0.1")

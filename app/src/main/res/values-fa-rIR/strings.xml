@@ -29,5 +29,9 @@
     <string name="newGroups">New Groups</string>
     <string name="newChannel">New Channel</string>
 
+    <string name="account">Account</string>
+    <string name="info">Info</string>
+    <string name="notifications">Notifications</string>
+
 
 </resources>
