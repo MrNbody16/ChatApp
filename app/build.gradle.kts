@@ -105,4 +105,7 @@ dependencies {
 
     // kotlin serialization
     implementation(libs.kotlinx.serialization.json.v150)
+
+    //Bouncy Castle
+    implementation (libs.bcprov.jdk18on)
 }
