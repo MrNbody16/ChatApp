@@ -55,6 +55,9 @@ import androidx.constraintlayout.compose.MotionLayout
 import androidx.constraintlayout.compose.MotionScene
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
+import com.scm.scm.data.datasource.local.db.views.ProfiledChat
+import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
@@ -65,7 +68,9 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMotionApi::class)
 @Composable
 fun Profile(
-    modifier: Modifier = Modifier,
+    profileItem : ProfileModel,
+    status : String,
+    name : String ,
     mainContent: LazyListScope.() -> Unit,
 ) {
     val context = LocalContext.current
@@ -92,7 +97,6 @@ fun Profile(
     LaunchedEffect(animatedValueProgress.value) {
         motionProgress = animatedValueProgress.value
     }
-
     val nestedScrollConnection by remember {
         mutableStateOf(object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -290,7 +294,7 @@ fun Profile(
             )
         }
         Text(
-            text = "Something",
+            text = name,
             modifier = Modifier
                 .zIndex(1f)
                 .layoutId("profile_name"),
@@ -298,7 +302,7 @@ fun Profile(
             style = MaterialTheme.typography.titleMedium
         )
         val roundState = customProperties("profile_pic")
-        Image(
+        /*Image(
             painter = painterResource(R.drawable.image_1),
             contentDescription = null,
             modifier = Modifier
@@ -306,9 +310,17 @@ fun Profile(
                 .zIndex(0f)
                 .layoutId("profile_pic"),
             contentScale = ContentScale.FillBounds
-        )
+        )*/
+        ProfileImage(
+            modifier = Modifier
+            .clip(RoundedCornerShape(if (roundState.float("roundPercent") == 0f) 0.dp else 50.dp))
+            .zIndex(0f)
+            .layoutId("profile_pic") ,
+            profileFileItem = profileItem ,
+            name = name
+            )
         Text(
-            text = "Last Seen Recently",
+            text = status,
             modifier = Modifier
                 .zIndex(1f)
                 .layoutId("profile_status"),

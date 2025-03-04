@@ -34,6 +34,7 @@ import com.google.gson.Gson
 import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
 import com.scm.scm.data.datasource.local.db.AppDatabase
+import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
@@ -44,11 +45,14 @@ import com.scm.scm.presentation.screens.contacts.ContactsScreen
 import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
+import com.scm.scm.presentation.screens.profile.ChatProfileScreen
 import com.scm.scm.presentation.screens.vlan.VLanScreen
+import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.presentation.viewmodel.VLanViewModel
+import com.scm.scm.presentation.viewmodel.factories.ChatProfileVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
@@ -172,45 +176,6 @@ fun Navigation() {
                 enterTransition = null,
                 popExitTransition = null,
                 popEnterTransition = null
-/*                exitTransition = {
-                    slideOutOfContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Left,
-                        tween(1000)
-                    )
-                },
-                popEnterTransition = {
-                    slideIntoContainer(
-                        AnimatedContentTransitionScope.SlideDirection.Right,
-                        tween(1000)
-                    )
-                }
-                enterTransition = {
-                    slideInHorizontally(
-                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
-                    ) + fadeIn(
-                        initialAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
-                    )
-//                    slideIntoContainer(
-//                        AnimatedContentTransitionScope.SlideDirection.Left,
-//                        tween(1000)
-//                    )
-//                    ) + fadeIn(tween(700)) // This makes the Chat screen appear over Home
-                },
-                popExitTransition = {
-                    slideOutHorizontally(
-                        animationSpec = tween(durationMillis = 500 , easing = FastOutLinearInEasing)
-                    ) + fadeOut(
-                        targetAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500 , easing = LinearOutSlowInEasing)
-                    )
-
-//                    slideOutOfContainer(
-//                        AnimatedContentTransitionScope.SlideDirection.Right,
-//                        tween(1000)
-//                    )
-//                    ) + fadeOut(tween(500)) // Fade-out when exiting
-                }*/
             ) {
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
                     factory = MainScreenVwFactory(
@@ -231,11 +196,6 @@ fun Navigation() {
                         initialAlpha = 0.1f,
                         animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
                     )
-//                    slideIntoContainer(
-//                        AnimatedContentTransitionScope.SlideDirection.Left,
-//                        tween(1000)
-//                    )
-//                    ) + fadeIn(tween(700)) // This makes the Chat screen appear over Home
                 },
                 popExitTransition = {
                     slideOutHorizontally(
@@ -245,14 +205,7 @@ fun Navigation() {
                         targetAlpha = 0.1f,
                         animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
                     )
-
-//                    slideOutOfContainer(
-//                        AnimatedContentTransitionScope.SlideDirection.Right,
-//                        tween(1000)
-//                    )
-//                    ) + fadeOut(tween(500)) // Fade-out when exiting
                 },
-
                 ) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
                     factory = ChatsVmFactory(
@@ -263,7 +216,6 @@ fun Navigation() {
                 )
                 ChatScreen(viewModel = chatScreenViewModel)
             }
-
             composableWithCompositionLocal(
                 NavigationItem.Contacts.route,
                 enterTransition = {
@@ -290,7 +242,6 @@ fun Navigation() {
                 )
                 ContactsScreen(viewModel = contactsVm)
             }
-
             composableWithCompositionLocal(
                 NavigationItem.VLan.route,
                 enterTransition = {
@@ -315,16 +266,19 @@ fun Navigation() {
                 val vlanVm = viewModel<VLanViewModel>(factory = VLanVmFactory(LocalContext.current))
                 VLanScreen(vlanVm)
             }
-
             composableWithCompositionLocal(
-                route = NavigationItem.PROFILE.route + "/{profile}" ,
-                arguments = listOf(navArgument("profile") {type = NavType.StringType})
+                route = NavigationItem.PROFILE.route + "/{profile}/{status}" ,
+                arguments = listOf (
+                    navArgument("profile") {type = NavType.StringType} ,
+                    navArgument("status") {type = NavType.StringType}
+                )
             ) { backStackEntry ->
-                val data= backStackEntry.arguments?.getString("profile")?:""
-                val profile = Gson().fromJson(data , SharedProfileKey::class.java)
-//                TopProfilePart(chatName = profile.name , profileModel = ProfileModel(profile.file , profile.bitSpecs))
+                val profileData= backStackEntry.arguments?.getString("profile")?:""
+                val profileStatus = backStackEntry.arguments?.getString("status")?:""
+                val profiledChat = Gson().fromJson(profileData , ProfiledChat::class.java)
+                ChatProfileScreen(viewModel = viewModel<ChatProfileViewModel>(factory = ChatProfileVmFactory(profiledChat , profileStatus , LocalContext.current ,
+                    ChatsRepo(LocalContext.current))))
             }
-
         }
     }
 }

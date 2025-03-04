@@ -19,12 +19,6 @@
       <SelectionState runConfigName="some1">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="ProfileScreen3Prev">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
-      <SelectionState runConfigName="SettingItemPrev">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
       <SelectionState runConfigName="ProfileScreenMainPrev">
         <option name="selectionMode" value="DROPDOWN" />
         <DropdownSelection timestamp="2025-02-12T11:21:43.337444370Z">
