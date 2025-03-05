@@ -10,6 +10,7 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 import java.util.Base64
 import javax.crypto.Cipher
+import javax.crypto.KeyAgreement
 import javax.crypto.SecretKey
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.IvParameterSpec
@@ -97,4 +98,14 @@ object AES256CBC {
 
         return String(decryptedBytes, Charsets.UTF_8)
     }
+
+    object ECDHUtils{
+        fun generateSharedSecret(privateKey: PrivateKey, publicKey: PublicKey): ByteArray {
+            val keyAgreement = KeyAgreement.getInstance("ECDH")
+            keyAgreement.init(privateKey)
+            keyAgreement.doPhase(publicKey, true)
+            return keyAgreement.generateSecret()
+        }
+    }
+
 }
