@@ -7,8 +7,8 @@ import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 
-class ChatProfileVmFactory(private val  profileChat: ProfiledChat, private val  status : String, private val context : Context, private val chatsRepo: ChatsRepo ) : ViewModelProvider.Factory {
+class ChatProfileVmFactory(private val  chatId : String , private val context : Context, private val chatsRepo: ChatsRepo ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        return ChatProfileViewModel(profileChat = profileChat  , statusStr = status , context = context , chatsRepo = chatsRepo ) as T
+        return ChatProfileViewModel(chatId = chatId    , context = context , chatsRepo = chatsRepo ) as T
     }
 }

@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.os.Bundle
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -149,11 +150,14 @@ fun ChatScreen(
                     title = {
                         with(sharedTransitionScope) {
                             Row(verticalAlignment = Alignment.CenterVertically , modifier = Modifier.safeClickable{
-                                navigation.navigate(route = NavigationItem.PROFILE.route + "/${Gson().toJson(
-                                    SharedProfileKey(
-                                        profiledChat.chatProfileImage ,
-                                        profiledChat.bitMapSpecs ,
-                                        chat.chatName))}")
+                                /*navigation.currentBackStackEntry?.savedStateHandle?.set("profileBundle" ,
+                                    Bundle().also {
+                                        it.putString("profileData" , Gson().toJson(
+                                            profiledChat
+                                        ))
+                                        it.putString("status" , "Last Seen Now")
+                                    })*/
+                                navigation.navigate(route = NavigationItem.PROFILE.route + "/${chat.chatId}")
                             }) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(

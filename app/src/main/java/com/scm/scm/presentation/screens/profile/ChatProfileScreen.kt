@@ -1,13 +1,20 @@
 package com.scm.scm.presentation.screens.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -17,10 +24,15 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.scm.scm.LocalLightMode
 import com.scm.scm.R
+import com.scm.scm.presentation.theme.Chambray
+import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
@@ -32,8 +44,20 @@ import com.scm.scm.utils.ext.safeClickable
 fun ChatProfileScreen(
     viewModel : ChatProfileViewModel ,
 ) {
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    val chat by viewModel.chat.collectAsStateWithLifecycle()
 
-    Surface(modifier = Modifier.fillMaxSize()) {
+    Column (modifier = Modifier.fillMaxSize()
+        ) {
+        // this box prevents the status bar color being white
+        Box(modifier = Modifier.fillMaxWidth()
+            .height(WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+            .background(
+                if (LocalLightMode.current.value) Chambray.lesserAlpha(
+                    0.9f
+                ) else DarkModeColorTopBars
+            ))
         Profile(
             mainContent = {
                 item {
@@ -114,9 +138,9 @@ fun ChatProfileScreen(
                 }
 
             },
-            profileItem = ,
-            status = ,
-            name = ,
+            profileItem = profile,
+            status = status,
+            name = chat.chat.chatName,
         )
     }
 }

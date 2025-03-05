@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
+import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
@@ -19,42 +21,52 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class ChatProfileViewModel(
-    profileChat : ProfiledChat,
-    private val statusStr : String ,
-    private val chatsRepo: ChatsRepo ,
-    private val context : Context
+    chatId: String,
+    private val chatsRepo: ChatsRepo,
+    private val context: Context
 ) : ViewModel() {
 
     private val TAG = Consts.TAG + "-ProfileVm"
 
-    private val _chat = MutableStateFlow(profileChat)
+    private val _chat = MutableStateFlow(ProfiledChat())
     val chat = _chat.asStateFlow()
 
-    private val _status = MutableStateFlow(statusStr)
+    private val _status = MutableStateFlow("")
     val status = _status.asStateFlow()
 
-    private val _messages  =MutableStateFlow(emptyList<MessageModel>())
+    private val _messages = MutableStateFlow(emptyList<MessageModel>())
     val messages = _messages.asStateFlow()
 
     private val _chatParticipants = MutableStateFlow(emptyList<ProfiledUser>())
 
-
-    private val _profile = MutableStateFlow(ProfileModel(profileChat.chatProfileImage , profileChat.bitMapSpecs))
+    private val _profile =
+        MutableStateFlow(ProfileModel())
     val profile = _profile.asStateFlow()
 
+
+
     init {
+
         viewModelScope.launch(Dispatchers.IO) {
-            launch{
-                chatsRepo.chatInfo(profileChat.chat.chatId).collect {
-                    if(it != null) {
-                        _chat.value  = it
-                        _profile.value = ProfileModel(it.chatProfileImage , it.bitMapSpecs)
+
+            launch {
+                chatsRepo.chatInfo(chatId).collect {
+                    if (it != null) {
+                        _chat.value = it
+                        _status.value = when (it.chat.type) {
+                            ChatEntity.Type.BOT -> "Bot"
+                            ChatEntity.Type.GP, ChatEntity.Type.CHAN -> "${it.chat.participantUUIDs.size + 1}"
+                            else -> {
+                                ""
+                            }
+                        }
+                        _profile.value = ProfileModel(it.chatProfileImage, it.bitMapSpecs)
                     }
                 }
             }
 
             launch {
-                _chat.collect{ chat ->
+                _chat.collect { chat ->
                     chatsRepo.chatParticipants(
                         chat.chat.participantUUIDs.toMutableList()
                             .also { it.add(data.mainUser.userUuid) }
@@ -68,18 +80,26 @@ class ChatProfileViewModel(
             }
 
             launch {
-                chatsRepo.messages(chatId = profileChat.chat.chatId).collect {
-                    _messages.value =
-                        3
+                _chatParticipants.collect {
+                    if (_chat.value.chat.type == ChatEntity.Type.PEER) {
+                        if (_chat.value.chat.participantUUIDs.size == 1)
+                            chatsRepo.userInfoFlow(_chat.value.chat.participantUUIDs[0]).collect {
+                                _status.value = it?.user?.status?:"Error"
+                            }
+                    }
+                }
+            }
+
+            launch {
+                chatsRepo.messages(chatId = chatId).collect {
+                    _messages.value = it.filter { it.fileData != null }
                 }
             }
 
         }
 
 
-
     }
-
 
 
 }

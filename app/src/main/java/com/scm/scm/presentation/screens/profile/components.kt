@@ -7,8 +7,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -53,24 +57,33 @@ import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ExperimentalMotionApi
 import androidx.constraintlayout.compose.MotionLayout
 import androidx.constraintlayout.compose.MotionScene
+import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
+import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.components.MotionLayoutProfileImage
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.ext.lesserAlpha
+import com.scm.scm.utils.generateColoredBitmap
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMotionApi::class)
 @Composable
+        /**
+         * this function adds the the motion layout to the top
+         * and handles the expansion of the profile image
+         * */
 fun Profile(
-    profileItem : ProfileModel,
-    status : String,
-    name : String ,
+    profileItem: ProfileModel,
+    status: String,
+    name: String,
     mainContent: LazyListScope.() -> Unit,
 ) {
     val context = LocalContext.current
@@ -93,23 +106,27 @@ fun Profile(
     val animatedValueProgress = remember {
         Animatable(0f)
     }
-    var touchState by remember { mutableStateOf(PointerEventType.Unknown)}
+    var isAbleToResize = remember {
+        mutableStateOf(false)
+    }
     LaunchedEffect(animatedValueProgress.value) {
         motionProgress = animatedValueProgress.value
     }
+
+    LaunchedEffect(profileItem) {
+        isAbleToResize.value = profileItem.file != null
+    }
+
     val nestedScrollConnection by remember {
         mutableStateOf(object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                Log.i("some111132344", "onPreScroll: something")
                 // Only allow MotionLayout progress to change if first item is visible
-                if (isAtTop.value && motionProgress in 0f..1f) {
-                    Log.i("some111132344", "onPreScroll: first if ")
+                if ((isAtTop.value && motionProgress in 0f..1f) && isAbleToResize.value) {
                     val scrollDelta =
                         available.y / 1000f // 🔄 Removed negative sign to reverse behavior
                     val newProgress = (motionProgress + scrollDelta).coerceIn(0f, 1f)
                     // If progress has changed, consume the scroll to keep updating it
                     if (newProgress != motionProgress) {
-                        Log.i("some111132344", "onPreScroll: second if")
                         motionProgress = newProgress
                         isTracking = true
                         return available // Consume the scroll
@@ -177,8 +194,8 @@ fun Profile(
     MotionLayout(
         motionScene = MotionScene(motionScene),
         modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight()
+            .fillMaxSize()
+            .navigationBarsPadding()
             .background(
                 if (LocalLightMode.current.value) Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(
                     0.2f
@@ -189,11 +206,8 @@ fun Profile(
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
-                        touchState = event.type
-                        Log.i("some111132344", "ProfileScreenMain: ${event.type}")
                         when (event.type) {
                             PointerEventType.Release -> {
-                                Log.i("some111132344", "EventRelease ${isTracking}")
                                 if (isTracking) {
                                     isTracking = false
                                     cScope.launch {
@@ -302,23 +316,13 @@ fun Profile(
             style = MaterialTheme.typography.titleMedium
         )
         val roundState = customProperties("profile_pic")
-        /*Image(
-            painter = painterResource(R.drawable.image_1),
-            contentDescription = null,
-            modifier = Modifier
+        MotionLayoutProfileImage(
+            Modifier
                 .clip(RoundedCornerShape(if (roundState.float("roundPercent") == 0f) 0.dp else 50.dp))
                 .zIndex(0f)
                 .layoutId("profile_pic"),
-            contentScale = ContentScale.FillBounds
-        )*/
-        ProfileImage(
-            modifier = Modifier
-            .clip(RoundedCornerShape(if (roundState.float("roundPercent") == 0f) 0.dp else 50.dp))
-            .zIndex(0f)
-            .layoutId("profile_pic") ,
-            profileFileItem = profileItem ,
-            name = name
-            )
+            profileItem, name
+        )
         Text(
             text = status,
             modifier = Modifier

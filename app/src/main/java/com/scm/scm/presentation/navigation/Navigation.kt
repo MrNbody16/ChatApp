@@ -1,6 +1,7 @@
 package com.scm.scm.presentation.navigation
 
 import android.content.Context
+import android.os.Bundle
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
@@ -267,16 +268,22 @@ fun Navigation() {
                 VLanScreen(vlanVm)
             }
             composableWithCompositionLocal(
-                route = NavigationItem.PROFILE.route + "/{profile}/{status}" ,
-                arguments = listOf (
-                    navArgument("profile") {type = NavType.StringType} ,
-                    navArgument("status") {type = NavType.StringType}
+                route = NavigationItem.PROFILE.route + "/{chatId}" ,
+//                route = NavigationItem.PROFILE.route ,
+//                arguments = listOf (
+//                    navArgument("profile") {type = NavType.StringType} ,
+//                    navArgument("status") {type = NavType.StringType}
+//                )
+                arguments = listOf(
+                    navArgument("chatId") {type = NavType.StringType}
                 )
             ) { backStackEntry ->
-                val profileData= backStackEntry.arguments?.getString("profile")?:""
-                val profileStatus = backStackEntry.arguments?.getString("status")?:""
-                val profiledChat = Gson().fromJson(profileData , ProfiledChat::class.java)
-                ChatProfileScreen(viewModel = viewModel<ChatProfileViewModel>(factory = ChatProfileVmFactory(profiledChat , profileStatus , LocalContext.current ,
+//                val bundle = navController.previousBackStackEntry?.savedStateHandle?.get<Bundle>("profileBundle")
+//                val profileData= bundle?.getString("profileData")?:""
+//                val profileStatus = bundle?.getString("status")?:""
+//                val profiledChat = Gson().fromJson(profileData , ProfiledChat::class.java)
+
+                ChatProfileScreen(viewModel = viewModel<ChatProfileViewModel>(factory = ChatProfileVmFactory(backStackEntry.arguments?.getString("chatId") ?: ""  , LocalContext.current ,
                     ChatsRepo(LocalContext.current))))
             }
         }

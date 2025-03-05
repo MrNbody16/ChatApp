@@ -15,7 +15,7 @@ class ChatsRepo(override val context: Context) : Repository {
     fun messages(chatId: String) = database.messageDao().getMessageModelsAsFlow(chatId)
     fun chatParticipants(participants: List<String>) =
         database.bitMapsDao().getProfileUsersAsFlow(participants)
-
+    fun userInfoFlow(userId : String ) = database.bitMapsDao().getProfiledUserAsFlow(userId)
 
     suspend fun userInfo(userId: String) = database.bitMapsDao().getProfiledUser(userId)
     suspend fun updateMessage(message: MessageEntity) = database.messageDao().update(message)

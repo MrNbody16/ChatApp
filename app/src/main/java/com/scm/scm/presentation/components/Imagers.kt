@@ -82,6 +82,49 @@ fun ProfileImage(
 
 
 @Composable
+fun MotionLayoutProfileImage(
+    modifier: Modifier = Modifier,
+    profileFileItem: ProfileModel ,
+    name: String
+) {
+    val context = LocalContext.current
+    val imageSrc by remember(profileFileItem) {
+        mutableStateOf(
+            when (profileFileItem.file) {
+                null -> {
+                    if(profileFileItem.bitSpecs !=null)
+                        BitMapSpecsEntity.extractBitmapSpecs(profileFileItem.bitSpecs!!)
+                    else
+                        generateColoredBitmap(width = 240 , height = 240)
+                }
+                else -> {
+                    "${context.filesDir.absoluteFile}/$FILES_DIR/${profileFileItem.file!!.fileName}.${profileFileItem.file!!.mimeType}"
+                }
+            }
+        )
+    }
+    Box(
+        modifier = Modifier
+            .then(modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        AsyncImage(
+            modifier = Modifier.matchParentSize(),
+            model = imageSrc,
+            contentDescription = stringResource(R.string.chatProfileImage),
+            contentScale = ContentScale.FillBounds
+        )
+        if (profileFileItem.file == null) {
+            Text(
+                if (name.isNotEmpty()) name.slice(0..1)
+                    .uppercase() else "CH"
+            )
+        }
+    }
+}
+
+
+@Composable
 fun MessageStateImage(message: MessageEntity) {
     when (message.state) {
         MessageEntity.State.SENDING, MessageEntity.State.SENT, MessageEntity.State.RECEIVE ->

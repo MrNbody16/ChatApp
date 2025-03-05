@@ -181,11 +181,11 @@
       from: 'start',
       to: 'end',
       duration : 300,
-      onSwipe: {
-        direction: 'up',
-        anchor: 'app_bar',
-        side: 'bottom',
-      }
+//      onSwipe: {
+//        direction: 'up',
+//        anchor: 'app_bar',
+//        side: 'bottom',
+//      }
     },
     pathMotionArc: 'startVertical',
     KeyFrames : {

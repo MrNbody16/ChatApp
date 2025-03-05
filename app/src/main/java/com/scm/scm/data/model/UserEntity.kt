@@ -13,5 +13,6 @@ data class UserEntity(
     val publicKey: String,
     val scmNumber: String ,
 //    var profilePicFileId : Int ? = null,
-    var isContacted : Boolean = true
+    var isContacted : Boolean = true ,
+    var status : String = "Last Seen Recently"
 )
