@@ -66,6 +66,7 @@ import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.presentation.components.MotionLayoutProfileImage
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
+import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
@@ -197,9 +198,7 @@ fun Profile(
             .fillMaxSize()
             .navigationBarsPadding()
             .background(
-                if (LocalLightMode.current.value) Color.White.lesserAlpha(0.2f) else DarkModeColorTopBars.lesserAlpha(
-                    0.2f
-                )
+                if (LocalLightMode.current.value) Color.White else DarkModeColor
             )
             .nestedScroll(nestedScrollConnection)
             .pointerInput(Unit) {
@@ -342,7 +341,8 @@ fun Profile(
         )
         LazyColumn(
             state = listState,
-            modifier = Modifier.layoutId("content")
+            modifier = Modifier
+                .layoutId("content")
         ) {
             mainContent()
         }
