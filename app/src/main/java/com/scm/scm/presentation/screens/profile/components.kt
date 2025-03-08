@@ -72,6 +72,7 @@ import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.ext.lesserAlpha
+import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.generateColoredBitmap
 import kotlinx.coroutines.launch
 
@@ -86,6 +87,7 @@ fun Profile(
     status: String,
     name: String,
     mainContent: LazyListScope.() -> Unit,
+    onBackPress : () -> Unit
 ) {
     val context = LocalContext.current
     val motionScene = remember {
@@ -271,6 +273,9 @@ fun Profile(
             modifier = Modifier
                 .size(Consts.IconSize)
                 .zIndex(1f)
+                .safeClickable {
+                    onBackPress()
+                }
                 .layoutId("ic_back"),
             tint = Color.White
         )

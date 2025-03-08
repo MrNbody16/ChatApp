@@ -3,25 +3,39 @@ package com.scm.scm.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults.contentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,18 +45,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
+import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
+import com.scm.scm.data.datasource.local.db.views.MessageModel
+import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import com.scm.scm.utils.formatDateWithAt
 import java.util.InputMismatchException
 
 object Components {
@@ -80,8 +104,8 @@ object Components {
             modifier = Modifier
                 .fillMaxWidth()
                 .safeClickable {
-                onClick.invoke()
-            }
+                    onClick.invoke()
+                }
         ) {
             Row(
                 modifier = Modifier
@@ -128,9 +152,6 @@ private fun RowWithIconPrev() {
 fun DropdownMenuWithDetails(items: List<MenuItems>) {
     var expanded by remember { mutableStateOf(false) }
     val light = LocalLightMode.current
-
-
-
     Box(
         modifier = Modifier
 //            .padding(16.dp)
@@ -141,7 +162,9 @@ fun DropdownMenuWithDetails(items: List<MenuItems>) {
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            modifier = Modifier.background(if(LocalLightMode.current.value) Color.White else DarkModeColorTopBars).width(172.dp),
+            modifier = Modifier
+                .background(if (LocalLightMode.current.value) Color.White else DarkModeColorTopBars)
+                .width(172.dp),
 //            offset = DpOffset(x = 0.dp, y = (-4).dp)
         ) {
             items.forEach{
@@ -169,5 +192,76 @@ fun DropdownMenuWithDetails(items: List<MenuItems>) {
             }
 
         }
+    }
+}
+
+/**
+ * Previews the selected image
+ * and allows user to navigate through media list
+ * */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PreviewImage(media : List<MessageModel> , participants : List<ProfiledUser> , currentIndex : Int , itemsSize : Int , onChangeCurrentItem : (Int) -> Unit , onClose : () -> Unit) {
+
+    Scaffold(containerColor = Color.Black ,
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding() ,
+        topBar = {
+            TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black) ,
+                title = {
+                    val x = participants.find{ it.user.userUuid == media[currentIndex].message.sender}
+                    Column(verticalArrangement = Arrangement.Center , horizontalAlignment = Alignment.Start) {
+                        Text(text = if(x == null) "Unknown" else x.user.name ,
+                            color = Color.White ,
+                            style = MaterialTheme.typography.bodyMedium)
+                        Text(text = formatDateWithAt(media[currentIndex].message.sendTime) ,
+                            color = Color.White ,
+                            style= MaterialTheme.typography.bodySmall)
+                    }
+                } ,
+                navigationIcon = {
+                    IcBack(onClick = onClose)
+                } ,
+                actions =  {
+
+                })
+        } ) { paddingValues ->
+        Column(modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues) , horizontalAlignment = Alignment.CenterHorizontally) {
+            val context = LocalContext.current
+            val imagesSrc by remember {
+                derivedStateOf {
+                    "${context.filesDir.absoluteFile}/$FILES_DIR/${media[currentIndex].fileData!!.fileName}.${media[currentIndex].fileData!!.mimeType}"
+                }
+            }
+            Box(contentAlignment = Alignment.Center , modifier = Modifier.fillMaxHeight(0.2f)) {
+                Text(text = "${currentIndex + 1} of $itemsSize" ,
+                    color = Color.White ,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            AsyncImage(
+                model = imagesSrc,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 2.dp)
+                    .fillMaxHeight(0.6f),
+                contentScale = ContentScale.FillBounds,
+                contentDescription = null
+            )
+
+        }
+
+    }
+}
+
+@Composable
+fun IcBack(modifier: Modifier = Modifier , onClick: () -> Unit) {
+    IconButton(onClick =  onClick) {
+        Icon(Icons.AutoMirrored.Outlined.ArrowBack ,
+            contentDescription = stringResource(R.string.icBack) ,
+            modifier = Modifier.then(modifier)
+        )
     }
 }

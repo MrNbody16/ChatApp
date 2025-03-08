@@ -24,6 +24,8 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
 import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -152,6 +154,14 @@ fun formatDateToTimeWithAMPM(date: Date): String {
     // Create a SimpleDateFormat instance with the desired format
     val dateFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
     // Format the date to a string
+    return dateFormat.format(date)
+}
+
+fun formatDateWithAt(date: Date): String {
+    // Define the pattern for formatting the date
+    val dateFormat = SimpleDateFormat("MMM dd 'at' h:mm a", Locale.getDefault())
+
+    // Format the date
     return dateFormat.format(date)
 }
 

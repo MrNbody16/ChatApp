@@ -36,4 +36,6 @@
     <string name="info">Info</string>
     <string name="notifications">Notifications</string>
 
+    <string name="sharedMedia">Shared Media</string>
+
 </resources>

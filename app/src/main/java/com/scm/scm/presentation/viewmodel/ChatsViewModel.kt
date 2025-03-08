@@ -105,6 +105,7 @@ class ChatsViewModel(
                         chat.chat.participantUUIDs.toMutableList()
                             .also { it.add(data.mainUser.userUuid) }
                     ).collect {
+                        // it has bug
                         it.forEach {
                             Logger.i("ChatsViewModel", "$it")
                         }

@@ -92,7 +92,7 @@
       ic_search: {
         width: 'wrap',
         height: 'wrap',
-        visibility: 'visible',
+        visibility: 'gone',
         bottom: ['ic_more', 'bottom', 0],
         end: ['ic_more', 'start', 16],
         top: ['ic_more', 'top', ],

@@ -2,9 +2,11 @@ package com.scm.scm.data.datasource.local.db.views
 
 import androidx.room.DatabaseView
 import androidx.room.Embedded
+import androidx.room.Ignore
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
 
 
 @DatabaseView("""
@@ -20,6 +22,7 @@ data class MessageModel(
      val mChatId : String,
     // what should we do if a message does not have a
      @Embedded var fileData : FileItemEntity? = null,
+     // may cause problems
 ) {
      override fun equals(other: Any?): Boolean {
           if(this === other) return true

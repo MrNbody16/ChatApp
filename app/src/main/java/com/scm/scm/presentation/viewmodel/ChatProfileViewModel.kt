@@ -38,6 +38,7 @@ class ChatProfileViewModel(
     val messages = _messages.asStateFlow()
 
     private val _chatParticipants = MutableStateFlow(emptyList<ProfiledUser>())
+    val participants = _chatParticipants.asStateFlow()
 
     private val _profile =
         MutableStateFlow(ProfileModel())
@@ -71,6 +72,9 @@ class ChatProfileViewModel(
                         chat.chat.participantUUIDs.toMutableList()
                             .also { it.add(data.mainUser.userUuid) }
                     ).collect {
+                        chat.chat.participantUUIDs.forEach {
+                            Logger.i("ChatsViewModel", "$it")
+                        }
                         it.forEach {
                             Logger.i("ChatsViewModel", "$it")
                         }
