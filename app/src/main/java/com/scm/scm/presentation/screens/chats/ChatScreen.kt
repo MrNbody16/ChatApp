@@ -141,6 +141,10 @@ fun ChatScreen(
             snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
             topBar = {
                 TopAppBar(
+                    modifier = Modifier.safeClickable{
+                        navigation.navigate(route = NavigationItem.PROFILE.route + "/${chat.chatId}")
+
+                    },
                     // use the extension
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
@@ -149,16 +153,7 @@ fun ChatScreen(
                     ),
                     title = {
                         with(sharedTransitionScope) {
-                            Row(verticalAlignment = Alignment.CenterVertically , modifier = Modifier.safeClickable{
-                                /*navigation.currentBackStackEntry?.savedStateHandle?.set("profileBundle" ,
-                                    Bundle().also {
-                                        it.putString("profileData" , Gson().toJson(
-                                            profiledChat
-                                        ))
-                                        it.putString("status" , "Last Seen Now")
-                                    })*/
-                                navigation.navigate(route = NavigationItem.PROFILE.route + "/${chat.chatId}")
-                            }) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Default.ArrowBack,
@@ -199,8 +194,8 @@ fun ChatScreen(
                                     if (chat.type != ChatEntity.Type.PEER) {
                                         Text(
                                             text = when (chat.type) {
-                                                ChatEntity.Type.CHAN -> chat.participantUUIDs.size.toString()
-                                                ChatEntity.Type.GP -> chat.participantUUIDs.size.toString()
+                                                ChatEntity.Type.CHAN -> (chat.participantUUIDs.size+ 1).toString()
+                                                ChatEntity.Type.GP -> (chat.participantUUIDs.size+ 1).toString()
                                                 ChatEntity.Type.BOT -> "Bot Status"
                                                 else -> {
                                                     generateRandomString(10)
