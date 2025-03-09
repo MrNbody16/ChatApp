@@ -149,11 +149,12 @@ private fun RowWithIconPrev() {
 
 
 @Composable
-fun DropdownMenuWithDetails(items: List<MenuItems>) {
+fun DropdownMenuWithDetails(modifier  : Modifier = Modifier , items: List<MenuItems>) {
     var expanded by remember { mutableStateOf(false) }
     val light = LocalLightMode.current
     Box(
-        modifier = Modifier
+        modifier = Modifier.then(modifier),
+        contentAlignment = Alignment.Center
 //            .padding(16.dp)
     ) {
         IconButton(onClick = { expanded = !expanded }) {
@@ -265,7 +266,8 @@ fun IcBack(modifier: Modifier = Modifier , onClick: () -> Unit) {
     IconButton(onClick =  onClick) {
         Icon(Icons.AutoMirrored.Outlined.ArrowBack ,
             contentDescription = stringResource(R.string.icBack) ,
-            modifier = Modifier.then(modifier)
+            modifier = Modifier.then(modifier) ,
+            tint = Color.White
         )
     }
 }

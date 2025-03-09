@@ -81,10 +81,12 @@
         }
       },
       content: {
-        width: 'parent',
+        width: 'spread',
         height: 'spread',
         top: ['app_bar', 'bottom', 0],
         bottom: ['parent', 'bottom', 0],
+        start: ['parent', 'start', 0],
+        end: ['parent', 'end', 0],
       }
     },
     

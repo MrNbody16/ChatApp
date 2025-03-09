@@ -63,11 +63,14 @@ import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.components.DropdownMenuWithDetails
+import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MotionLayoutProfileImage
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
+import com.scm.scm.presentation.theme.DarkerWhite
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
@@ -86,6 +89,7 @@ fun Profile(
     profileItem: ProfileModel,
     status: String,
     name: String,
+    actions : List<MenuItems>,
     mainContent: LazyListScope.() -> Unit,
     onBackPress : () -> Unit
 ) {
@@ -137,6 +141,7 @@ fun Profile(
                 }
                 return Offset.Zero
             }
+            // for future development
             /*var recentPostScrollC = Offset.Zero
             override fun onPostScroll(
                 consumed: Offset,
@@ -200,7 +205,7 @@ fun Profile(
             .fillMaxSize()
             .navigationBarsPadding()
             .background(
-                if (LocalLightMode.current.value) Color.White else DarkModeColor
+                if (LocalLightMode.current.value) DarkerWhite else DarkModeColor
             )
             .nestedScroll(nestedScrollConnection)
             .pointerInput(Unit) {
@@ -335,18 +340,22 @@ fun Profile(
             color = Color.White.lesserAlpha(0.5f),
             style = MaterialTheme.typography.bodySmall
         )
-        Icon(
-            imageVector = Icons.Outlined.MoreVert,
-            contentDescription = null,
-            modifier = Modifier
+//        Icon(
+//            imageVector = Icons.Outlined.MoreVert,
+//            contentDescription = null,
+//            modifier = Modifier
+//                .size(Consts.IconSize)
+//                .zIndex(1f)
+//                .layoutId("ic_more"),
+//            tint = Color.White
+//        )
+        DropdownMenuWithDetails(modifier = Modifier.zIndex(1f)
                 .size(Consts.IconSize)
-                .zIndex(1f)
-                .layoutId("ic_more"),
-            tint = Color.White
-        )
+                .layoutId("ic_more") , items =actions)
         LazyColumn(
             state = listState,
             modifier = Modifier
+                .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
                 .layoutId("content")
         ) {
             mainContent()

@@ -27,6 +27,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -54,10 +57,14 @@ import com.scm.scm.LocalNavController
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.presentation.components.IconType
+import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.PreviewImage
+import com.scm.scm.presentation.screens.chats.ConfirmationDialog
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.DarkModeColorTopBarsLighter
+import com.scm.scm.presentation.theme.DarkerWhite
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.IconsColorLighter
 import com.scm.scm.presentation.theme.ScmTheme
@@ -90,6 +97,9 @@ fun ChatProfileScreen(
         mutableStateOf(-1)
     }
 
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var showDeleteChatDialog by remember { mutableStateOf(false) }
+
     BackHandler {
         if (isFullScreenPreview) {
             isFullScreenPreview = false
@@ -102,7 +112,8 @@ fun ChatProfileScreen(
 
         Column(
             modifier = Modifier.fillMaxSize()
-        ) {
+        )
+        {
             // this box prevents the status bar color being white
             Box(
                 modifier = Modifier
@@ -127,23 +138,21 @@ fun ChatProfileScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
                             )
-
                             {
                                 Text(
                                     text = stringResource(R.string.info),
                                     color = IconsColor,
                                     style = MaterialTheme.typography.titleSmall,
-                                    modifier = Modifier.padding(top = 16.dp, start = 16.dp)
+                                    modifier = Modifier.padding(top = 16.dp, start = 24.dp)
                                 )
-                                Box(modifier = Modifier.safeClickable {
+                                Box(modifier = Modifier.fillMaxWidth().safeClickable {
 
                                 }) {
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(16.dp)
+                                            .padding(24.dp)
                                     ) {
                                         Text(
                                             text = "+42777",
@@ -168,7 +177,7 @@ fun ChatProfileScreen(
                                     Column(
                                         modifier = Modifier
                                             .align(Alignment.CenterStart)
-                                            .padding(16.dp)
+                                            .padding(24.dp)
                                     ) {
                                         Text(
                                             text = stringResource(R.string.notifications),
@@ -214,7 +223,8 @@ fun ChatProfileScreen(
                     }
 
                     item {
-                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider(modifier = Modifier
+                            .fillMaxWidth(), 16.dp , DarkerWhite )
                         if (images.isNotEmpty()) {
                             Row(
                                 modifier = Modifier
@@ -291,7 +301,49 @@ fun ChatProfileScreen(
                 name = chat.chat.chatName,
                 onBackPress = {
                     navigation.popBackStack()
-                }
+                } ,
+                actions = listOf(
+                    MenuItems(
+                        textField = "Clear history",
+                        icon = IconType.DrawableResource(R.drawable.broom),
+                        onClick = {
+                            showClearHistoryDialog = true
+                        },
+                        contentDescription = null
+                    ),
+                    MenuItems(
+                        textField = "Delete chat",
+                        icon = IconType.VectorIcon(Icons.Outlined.Delete),
+                        onClick = {
+                            showDeleteChatDialog = true
+                        },
+                        contentDescription = null
+                    ))
+            )
+        }
+
+        // Confirmation Dialogs
+        if (showClearHistoryDialog) {
+            ConfirmationDialog(
+                title = "Clear Chat History",
+                message = "Are you sure you want to clear the chat history?",
+                onConfirm = {
+                    viewModel.clearChat(chat.chat.chatId)
+                    showClearHistoryDialog = false
+                },
+                onDismiss = { showClearHistoryDialog = false }
+            )
+        }
+        if (showDeleteChatDialog) {
+            ConfirmationDialog(
+                title = "Delete Chat",
+                message = "Are you sure you want to delete this chat?",
+                onConfirm = {
+                    viewModel.deleteChat(chat.chat.chatId)
+                    navigation.popBackStack()
+                    showDeleteChatDialog = false
+                },
+                onDismiss = { showDeleteChatDialog = false }
             )
         }
 

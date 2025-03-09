@@ -239,9 +239,8 @@ fun ChatScreen(
                         }
                     },
                     actions = {
-//                        viewModel.clearChat(chat.chatId)
                         DropdownMenuWithDetails(
-                            listOf(
+                            items = listOf(
                                 MenuItems(
                                     textField = "Search",
                                     icon = IconType.VectorIcon(Icons.Outlined.Search),
@@ -252,8 +251,6 @@ fun ChatScreen(
                                     textField = "Clear history",
                                     icon = IconType.DrawableResource(R.drawable.broom),
                                     onClick = {
-//                                        println("something is happening")
-//                                        viewModel.clearChat(chat.chatId)'
                                         showClearHistoryDialog = true // Show confirmation dialog
                                               },
                                     contentDescription = null
@@ -262,26 +259,12 @@ fun ChatScreen(
                                     textField = "Delete chat",
                                     icon = IconType.VectorIcon(Icons.Outlined.Delete),
                                     onClick = {
-//                                        println("Profile clicked!")
-//                                        viewModel.deleteChat(chat.chatId)
-//                                        navigation.popBackStack()
                                         showDeleteChatDialog = true // Show confirmation dialog
                                               },
                                     contentDescription = null
                                 )
                             )
-
                         )
-
-//                        IconButton(onClick = {
-//                            println("something is happening")  // Debugging
-//                            viewModel.clearChat(chat.chatId)
-//                        }) {
-//                            Icon(imageVector = Icons.Filled.Home, contentDescription = "Test Button")
-//                        }
-
-
-
                     },
                 )
             },
@@ -292,9 +275,6 @@ fun ChatScreen(
                     emptyList(),
                     onSendClick = {
                         viewModel.sendNewMessages(input.text)
-//                        viewModel.updateLastMessageViewModel(LastMessageEntity(chatId = chat.chatId , content = input.text  ))
-
-
                     },
                     onRecordClick = {},
                     onAttachFileClick = {}

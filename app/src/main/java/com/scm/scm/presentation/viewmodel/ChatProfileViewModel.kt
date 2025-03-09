@@ -106,4 +106,18 @@ class ChatProfileViewModel(
     }
 
 
+    fun clearChat(chatId: String) {
+        viewModelScope.launch {
+            println("Clearing chat for ID: $chatId")
+            chatsRepo.clearChat(chatId)
+        }
+    }
+
+    fun deleteChat(chatId: String) {
+        viewModelScope.launch {
+            chatsRepo.deleteChat(chatId)
+        }
+    }
+
+
 }

@@ -269,20 +269,11 @@ fun Navigation() {
             }
             composableWithCompositionLocal(
                 route = NavigationItem.PROFILE.route + "/{chatId}" ,
-//                route = NavigationItem.PROFILE.route ,
-//                arguments = listOf (
-//                    navArgument("profile") {type = NavType.StringType} ,
-//                    navArgument("status") {type = NavType.StringType}
-//                )
+
                 arguments = listOf(
                     navArgument("chatId") {type = NavType.StringType}
                 )
             ) { backStackEntry ->
-//                val bundle = navController.previousBackStackEntry?.savedStateHandle?.get<Bundle>("profileBundle")
-//                val profileData= bundle?.getString("profileData")?:""
-//                val profileStatus = bundle?.getString("status")?:""
-//                val profiledChat = Gson().fromJson(profileData , ProfiledChat::class.java)
-
                 ChatProfileScreen(viewModel = viewModel<ChatProfileViewModel>(factory = ChatProfileVmFactory(backStackEntry.arguments?.getString("chatId") ?: ""  , LocalContext.current ,
                     ChatsRepo(LocalContext.current))))
             }
