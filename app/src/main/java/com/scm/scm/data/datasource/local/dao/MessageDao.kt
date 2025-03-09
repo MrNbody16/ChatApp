@@ -76,6 +76,9 @@ interface MessageDao {
 
     ///////////////////////////////////////////////////////////////////////
 
+    @Query("DELETE FROM last_messages WHERE last_msg_chat_id = :chatId ")
+    suspend fun deleteLastMassageByChatId(chatId: String)
+
 
 
 

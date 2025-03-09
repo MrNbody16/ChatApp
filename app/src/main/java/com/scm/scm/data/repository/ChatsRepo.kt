@@ -4,6 +4,7 @@ import android.content.Context
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.utils.data
 
@@ -25,6 +26,25 @@ class ChatsRepo(override val context: Context) : Repository {
 
     suspend fun messageFiles(messageId: String, chatId: String) = database.fileListDao()
         .getFilesByMisc(purpose = FileItemEntity.Purpose.CHAT_MESSAGES, chatId, messageId)
+
+
+
+    suspend fun clearChat(chatId: String) {
+        database.chatDao().clearChat(chatId)
+        database.chatDao().deleteChatFiles(chatId)
+//        database.messageDao().deleteLastMassageByChatId(chatId)
+        database.chatDao().updateChatById( chatId = chatId , isCleared = true)
+    }
+
+    suspend fun deleteChat(chatId: String) {
+        database.chatDao().clearChat(chatId)
+        database.chatDao().deleteChatFiles(chatId)
+        database.chatDao().deleteChat(chatId)
+    }
+
+    suspend fun updateLastMessage(message: LastMessageEntity) = database.lastMessageDao().update(message)
+
+    suspend fun insertLastMessage(message: LastMessageEntity) = database.lastMessageDao().insert(message)
 
 
 }

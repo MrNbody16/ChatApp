@@ -14,6 +14,9 @@ data class ChatEntity(
 //    var imageFileId : Int? = null,
     // the list of user uuids
     var participantUUIDs: List<String> = emptyList<String>(),
+
+    var isCleared: Boolean = false  ,
+
     // ignore
     @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
 ) {
@@ -25,7 +28,8 @@ data class ChatEntity(
         if (this === other) return true
         if( other !is ChatEntity) return false
         return chatId == other.chatId &&
-                chatName == other.chatName
+                chatName == other.chatName &&
+                isCleared == other.isCleared
     }
 
 }

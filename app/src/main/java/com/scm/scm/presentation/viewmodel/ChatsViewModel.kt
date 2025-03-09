@@ -9,6 +9,7 @@ import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.UiMessageModel
@@ -130,6 +131,7 @@ class ChatsViewModel(
 
 
 
+
     fun sendNewMessages(content: String , files : List<FileItemEntity> ? = null) {
         val sendTime = Calendar.getInstance().time
         val newMessage = MessageEntity(
@@ -155,6 +157,9 @@ class ChatsViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.sendNewMessage(newMessage)
+//            if (chatsRepo.messages(chatId = chatId))
+            chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
+            println("the message is sending")
             if(!files.isNullOrEmpty())
                 chatsRepo.sendMessageFiles(*files.toTypedArray())
         }
@@ -185,6 +190,26 @@ class ChatsViewModel(
                     )
                 )
             )
+        }
+    }
+
+
+    fun clearChat(chatId: String) {
+        viewModelScope.launch {
+            println("Clearing chat for ID: $chatId")
+            chatsRepo.clearChat(chatId)
+        }
+    }
+
+    fun deleteChat(chatId: String) {
+        viewModelScope.launch {
+            chatsRepo.deleteChat(chatId)
+        }
+    }
+
+    fun updateLastMessageViewModel(message: LastMessageEntity){
+        viewModelScope.launch {
+            chatsRepo.updateLastMessage(message)
         }
     }
 

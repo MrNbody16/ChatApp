@@ -2,6 +2,7 @@ package com.scm.scm.presentation.activities
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -14,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.data.datasource.local.db.AppDatabase
@@ -22,11 +24,24 @@ import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.R
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
+import com.scm.scm.encryption.AES256CBC
+import com.scm.scm.encryption.ECDSAUtils
 import com.scm.scm.presentation.navigation.Navigation
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+
+        // just to test the cryptographic algorithm
+        lifecycleScope.launch(Dispatchers.IO) {
+            var encrypted = AES256CBC.encrypt("salam" , "hihi")
+            Log.i("encrypt",  encrypted)
+            Log.i("decrypt",  AES256CBC.decrypt(encrypted , "hihi"))
+            println("encrypt" + encrypted)
+            println("decrypt" + AES256CBC.decrypt(encrypted , "hihi"))
+        }
 
         setTheme(
             if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
@@ -39,6 +54,7 @@ class MainActivity : ComponentActivity() {
         setTheme(R.style.Theme_Scm)
         setContent {
             StartViews()
+
         }
     }
 }

@@ -47,4 +47,18 @@ interface ChatDao {
     @Query(" SELECT * FROM ProfiledChat ")
     fun getProfiledChatModel() : Flow<List<ProfiledChat>>
 
+
+    @Query("DELETE FROM messages WHERE chatId = :chatId")
+    suspend fun clearChat(chatId: String)
+
+    @Query("DELETE FROM chats WHERE chatId = :chatId")
+    suspend fun deleteChat(chatId: String)
+
+    @Query("DELETE FROM files WHERE fRelatedId = :chatId AND fPurpose != :profilePurpose")
+    suspend fun deleteChatFiles(chatId: String, profilePurpose: Int = FileItemEntity.Purpose.CHAT.value)
+
+    @Query("UPDATE chats SET isCleared = :isCleared WHERE chatId = :chatId")
+    suspend fun updateChatById(chatId: String, isCleared: Boolean)
+
+
 }
