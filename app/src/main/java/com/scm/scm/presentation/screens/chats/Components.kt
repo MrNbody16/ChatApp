@@ -518,23 +518,23 @@ fun ImageMessageModel(
             if (uiMessageModel.file?.isNotEmpty() == true) {
                 val imageItem =
                     "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessageModel.file!!.first().fileName}.${uiMessageModel.file!!.first().mimeType}"
-                val x = uiMessageModel.file!!.first()
-                Logger.i(
-                    "Tag",
-                    imageItem + " ---- ${uiMessageModel.file?.first()?.fileId} -- ${uiMessageModel.file?.first()?.misc} --- " +
-                            "${uiMessageModel.messageModel.message.messageId}"
-                )
-                val files = File(LocalContext.current.filesDir, "files")
-                val file = File(files, x.fileName + "." + x.mimeType)
-                if (file.exists())
-                    Logger.i("Tag", "Say HEllo")
+//                val x = uiMessageModel.file!!.first()
+//                Logger.i(
+//                    "Tag",
+//                    imageItem + " ---- ${uiMessageModel.file?.first()?.fileId} -- ${uiMessageModel.file?.first()?.misc} --- " +
+//                            "${uiMessageModel.messageModel.message.messageId}"
+//                )
+//                val files = File(LocalContext.current.filesDir, "files")
+//                val file = File(files, x.fileName + "." + x.mimeType)
+//                if (file.exists())
+//                    Logger.i("Tag", "Say HEllo")
                 AsyncImage(
                     model = imageItem,
                     modifier = Modifier
                         .heightIn(max = Consts.ImageFileMessageMaxHeight)
                         .widthIn(max = Consts.MessageBlobMaxWidth)
                         .padding(2.dp)
-                        .clip(RoundedCornerShape(Consts.MessageRadius)),
+                        .clip(RoundedCornerShape(topStart = Consts.MessageRadius , topEnd = Consts.MessageRadius)),
                     contentDescription = null,
                     contentScale = ContentScale.Inside
                 )
