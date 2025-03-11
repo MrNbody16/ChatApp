@@ -1,5 +1,6 @@
 package com.scm.scm.domain.model
 
+import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -22,17 +23,17 @@ data class DrawerNavItem(
 ) {
     companion object {
         fun mainScreenDrawerItems() = listOf<DrawerNavItem>(
-            DrawerNavItem(
+            /*DrawerNavItem(
                 title = "My Profile",
                 selectedIcon = Icons.Outlined.AccountCircle,
                 unSelectedIcon = Icons.Outlined.AccountCircle,
                 onItemClick = {}
-            ),
+            ),*/
             DrawerNavItem(
                 title = "New Group",
                 selectedIcon = Icons.Outlined.Group,
                 unSelectedIcon = Icons.Outlined.Group,
-                onItemClick = {}
+                onItemClick = { Toast.makeText(it.context, "To be implemented", Toast.LENGTH_LONG).show() }
             ),
             DrawerNavItem(
                 title = "VLan",

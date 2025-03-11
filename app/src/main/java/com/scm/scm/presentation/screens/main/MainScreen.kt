@@ -337,7 +337,7 @@ fun MainScreen(
             floatingActionButtonPosition = FabPosition.End,
             floatingActionButton = {
                 FloatingActionButton(
-                    onClick = {},
+                    onClick = { navController.navigate(NavigationItem.Contacts.route) },
                     shape = CircleShape,
                     containerColor = IconsColor,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp)
