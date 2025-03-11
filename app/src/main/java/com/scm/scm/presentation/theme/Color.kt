@@ -1,6 +1,9 @@
 package com.scm.scm.presentation.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import com.scm.scm.utils.ext.lesserAlpha
 
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
@@ -32,3 +35,11 @@ val DarkModeColorTopBars = Color(0xFF263244)
 val DarkModeColorTopBarsLighter = Color(0xFF1D2733)
 val LightMessageStatusColor = Color(0xFF68935E)
 val NameColor = Color(0xFFE8AB5A)
+
+
+@Composable
+fun iconsTint()
+    = MaterialTheme.colorScheme.onSurface.lesserAlpha(
+        0.6f
+    )
+

@@ -59,6 +59,7 @@ import com.scm.scm.presentation.theme.DarkModeColorTopBarsLighter
 import com.scm.scm.presentation.theme.DarkerWhite
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.IconsColorLighter
+import com.scm.scm.presentation.theme.iconsTint
 import com.scm.scm.presentation.viewmodel.SettingsViewModel
 import com.scm.scm.presentation.viewmodel.factories.SettingsVmFactory
 import com.scm.scm.utils.Consts
@@ -96,18 +97,14 @@ fun SettingItem(
                             modifier = Modifier.size(Consts.IconSize),
                             imageVector = (it.icon as IconType.VectorIcon).imageVector,
                             contentDescription = it.textField,
-                            tint = MaterialTheme.colorScheme.onSurface.lesserAlpha(
-                                0.6f
-                            )
+                            tint = iconsTint()
                         )
                     } else if (it.icon is IconType.DrawableResource) {
                         Icon(
                             modifier = Modifier.size(Consts.IconSize),
                             painter = painterResource((it.icon as IconType.DrawableResource).resId),
                             contentDescription = it.textField,
-                            tint =  MaterialTheme.colorScheme.onSurface.lesserAlpha(
-                                0.6f
-                            )
+                            tint = iconsTint()
                         )
                     } else throw InputMismatchException("Image should be either VectorImage or Painter")
                     Spacer(Modifier.width(18.dp))
