@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -205,13 +206,14 @@ fun MessageItemModel(
     position: MessageTextPosition = MessageTextPosition.RIGHT,
     // we need to show options when they hold the message box
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .then(modifier)
             .fillMaxWidth()
             .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
             .safeClickable {
-                Logger.i("Tag", "${message.file} ${message.messageModel.message.messageId}")
+                Toast.makeText(context, "Hello", Toast.LENGTH_SHORT).show()
             },
         horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
@@ -518,23 +520,18 @@ fun ImageMessageModel(
             if (uiMessageModel.file?.isNotEmpty() == true) {
                 val imageItem =
                     "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessageModel.file!!.first().fileName}.${uiMessageModel.file!!.first().mimeType}"
-//                val x = uiMessageModel.file!!.first()
-//                Logger.i(
-//                    "Tag",
-//                    imageItem + " ---- ${uiMessageModel.file?.first()?.fileId} -- ${uiMessageModel.file?.first()?.misc} --- " +
-//                            "${uiMessageModel.messageModel.message.messageId}"
-//                )
-//                val files = File(LocalContext.current.filesDir, "files")
-//                val file = File(files, x.fileName + "." + x.mimeType)
-//                if (file.exists())
-//                    Logger.i("Tag", "Say HEllo")
                 AsyncImage(
                     model = imageItem,
                     modifier = Modifier
                         .heightIn(max = Consts.ImageFileMessageMaxHeight)
                         .widthIn(max = Consts.MessageBlobMaxWidth)
                         .padding(2.dp)
-                        .clip(RoundedCornerShape(topStart = Consts.MessageRadius , topEnd = Consts.MessageRadius)),
+                        .clip(
+                            RoundedCornerShape(
+                                topStart = Consts.MessageRadius,
+                                topEnd = Consts.MessageRadius
+                            )
+                        ),
                     contentDescription = null,
                     contentScale = ContentScale.Inside
                 )
@@ -630,6 +627,11 @@ private fun ImageMessageModelPrev() {
         }
     }
 }
+
+
+
+
+
 
 
 
