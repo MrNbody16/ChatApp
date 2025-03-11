@@ -11,6 +11,7 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
@@ -69,6 +70,19 @@ fun StartViews() {
         }
         snackbarRunScop = rememberCoroutineScope()
     }
+
+    CompositionRequirement {
+        Navigation()
+    }
+
+
+    
+}
+
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun CompositionRequirement( content :@Composable () -> Unit) {
     val context = LocalContext.current
     var lightMode = remember {
         mutableStateOf(
@@ -86,7 +100,7 @@ fun StartViews() {
         ScmTheme(darkTheme = !LocalLightMode.current.value) {
             SharedTransitionLayout {
                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-                    Navigation()
+                    content()
                 }
             }
         }

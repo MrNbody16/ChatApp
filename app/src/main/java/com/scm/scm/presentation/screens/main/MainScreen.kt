@@ -180,6 +180,9 @@ fun MainScreen(
                             username = data.mainUser.username,
                             userFullName = data.mainUser.name,
                             scmNum = data.mainUser.scmNumber,
+                            onProfileClick = {
+                                navController.navigate(NavigationItem.SETTINGS.route)
+                            }
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         DrawerNavItem.mainScreenDrawerItems().forEachIndexed { navIndex, navItem ->
@@ -198,10 +201,7 @@ fun MainScreen(
                                         drawerState.close()
                                         selectedItemIndex = -1
                                     }
-                                    if (navItem.title.equals("Contacts"))
-                                        navController.navigate(NavigationItem.Contacts.route)
-                                    else if (navItem.title.equals("VLan"))
-                                        navController.navigate(NavigationItem.VLan.route)
+                                    navItem.onItemClick(navController)
                                 },
                                 icon = {
                                     Icon(

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.scm.scm.LocalLightMode
+import com.scm.scm.LocalNavController
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.utils.data
 import com.scm.scm.R
@@ -47,6 +48,7 @@ import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
@@ -184,7 +186,8 @@ fun DrawerProfilePreview(
     mainUserProfile: ProfileModel,
     username: String,
     userFullName: String,
-    scmNum: String
+    scmNum: String ,
+    onProfileClick : () -> Unit
 ) {
     val lightMode = LocalLightMode.current
 
@@ -209,31 +212,40 @@ fun DrawerProfilePreview(
                 if (LocalLightMode.current.value) Chambray.lesserAlpha(
                     0.9f
                 ) else DarkModeColorTopBars
-            )
+            ).safeClickable(onClick = onProfileClick)
     ) {
-        ProfileImage(
-            profileFileItem = ProfileModel(
-                file = mainUserProfile.file,
-                bitSpecs = mainUserProfile.bitSpecs
-            ),
-            name = username,
-            modifier = Modifier
-                .padding(end = 32.dp, top = 32.dp, bottom = 32.dp, start = 24.dp)
-                .align(Alignment.TopStart),
-            imageSize = Consts.BiggerProfileImageSize
-        )
+        val navigation = LocalNavController.current
+        Box(modifier = Modifier.wrapContentSize()
+            .clip(CircleShape)
+            .safeClickable{
+                navigation.navigate(NavigationItem.SETTINGS.route)
+            },
+            contentAlignment = Alignment.Center) {
+            ProfileImage(
+                profileFileItem = ProfileModel(
+                    file = mainUserProfile.file,
+                    bitSpecs = mainUserProfile.bitSpecs
+                ),
+                name = username,
+                modifier = Modifier
+                    .padding(end = 32.dp, top = 32.dp, bottom = 32.dp, start = 24.dp)
+                    .align(Alignment.TopStart),
+                imageSize = Consts.BiggerProfileImageSize
+            )
+        }
         Icon(
             imageVector = if (lightMode.value) Icons.Outlined.LightMode else Icons.Outlined.ModeNight,
             contentDescription = stringResource(R.string.lightModeSwitch),
             modifier = Modifier
                 .rotate(30f)
-                .graphicsLayer(rotationZ = rotation)
+//                .graphicsLayer(rotationZ = rotation)
                 .align(Alignment.TopEnd)
                 .clip(CircleShape)
                 .padding(end = 24.dp, top = 32.dp, start = 32.dp, bottom = 32.dp)
                 .size(Consts.IconSize)
                 .safeClickable {
-                    isRotating = true
+//                    isRotating = true
+                    lightMode.value = !lightMode.value
                 },
             tint = Color.White
         )
@@ -315,6 +327,7 @@ private fun DrawerProfilePreviewPrev() {
         username = data.mainUser.username,
         userFullName = data.mainUser.name,
         scmNum = data.mainUser.scmNumber,
-        mainUserProfile = ProfileModel(bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(relatedId = data.mainUser.userUuid))
+        mainUserProfile = ProfileModel(bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(relatedId = data.mainUser.userUuid)) ,
+        onProfileClick = {}
     )
 }

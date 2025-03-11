@@ -1,6 +1,7 @@
 package com.scm.scm.presentation.screens.profile
 
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -28,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Message
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
@@ -109,7 +111,6 @@ fun ChatProfileScreen(
     }
 
     Box(contentAlignment = Alignment.Center) {
-
         Column(
             modifier = Modifier.fillMaxSize()
         )
@@ -318,7 +319,9 @@ fun ChatProfileScreen(
                             showDeleteChatDialog = true
                         },
                         contentDescription = null
-                    ))
+                    )) ,
+                profileFab = ProfileFab(Icons.AutoMirrored.Outlined.Message , { Toast.makeText(context , "To be implemented" ,
+                    Toast.LENGTH_LONG).show() } )
             )
         }
 
@@ -356,6 +359,8 @@ fun ChatProfileScreen(
                     currentSelectedImage = -1
                 })
         }
+
+
 
     }
 

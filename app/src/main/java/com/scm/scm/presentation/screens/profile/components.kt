@@ -1,17 +1,13 @@
 package com.scm.scm.presentation.screens.profile
 
-import android.util.Log
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -19,8 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Message
-import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -36,20 +30,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -57,27 +49,27 @@ import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ExperimentalMotionApi
 import androidx.constraintlayout.compose.MotionLayout
 import androidx.constraintlayout.compose.MotionScene
-import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
-import com.scm.scm.data.datasource.local.db.views.ProfiledChat
-import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.presentation.components.DropdownMenuWithDetails
 import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MotionLayoutProfileImage
-import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.DarkerWhite
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
-import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
-import com.scm.scm.utils.generateColoredBitmap
 import kotlinx.coroutines.launch
+
+
+data class ProfileFab(
+    val icon : ImageVector,
+    val action : () -> Unit
+)
 
 @OptIn(ExperimentalMotionApi::class)
 @Composable
@@ -89,13 +81,14 @@ fun Profile(
     profileItem: ProfileModel,
     status: String,
     name: String,
-    actions : List<MenuItems>,
+    actions: List<MenuItems>,
     mainContent: LazyListScope.() -> Unit,
-    onBackPress : () -> Unit
+    onBackPress: () -> Unit ,
+    profileFab: ProfileFab
 ) {
     val context = LocalContext.current
     val motionScene = remember {
-        context.resources.openRawResource(R.raw.final_profile_scene)
+        context.resources.openRawResource(R.raw.profile_scene)
             .readBytes()
             .decodeToString()
     }
@@ -302,7 +295,7 @@ fun Profile(
             tint = Color.White
         )
         FloatingActionButton(
-            onClick = {},
+            onClick = profileFab.action,
             shape = CircleShape,
             containerColor = IconsColor,
             elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 16.dp),
@@ -311,7 +304,7 @@ fun Profile(
                 .layoutId("fab")
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Outlined.Message,
+                imageVector = profileFab.icon,
                 contentDescription = stringResource(R.string.newChat),
                 tint = Color.White
             )
@@ -349,9 +342,13 @@ fun Profile(
 //                .layoutId("ic_more"),
 //            tint = Color.White
 //        )
-        DropdownMenuWithDetails(modifier = Modifier.zIndex(1f)
-                .size(Consts.IconSize)
-                .layoutId("ic_more") , items =actions)
+        if (actions.isNotEmpty())
+            DropdownMenuWithDetails(
+                modifier = Modifier
+                    .zIndex(1f)
+                    .size(Consts.IconSize)
+                    .layoutId("ic_more"), items = actions
+            )
         LazyColumn(
             state = listState,
             modifier = Modifier

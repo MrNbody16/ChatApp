@@ -35,7 +35,9 @@
     <string name="account">Account</string>
     <string name="info">Info</string>
     <string name="notifications">Notifications</string>
+    <string name="scmNumber">Scm number</string>
 
     <string name="sharedMedia">Shared Media</string>
+    
 
 </resources>

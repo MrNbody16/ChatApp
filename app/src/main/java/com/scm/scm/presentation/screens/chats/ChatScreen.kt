@@ -157,7 +157,7 @@ fun ChatScreen(
             topBar = {
                 TopAppBar(
                     modifier = Modifier.safeClickable{
-                        navigation.navigate(route = NavigationItem.PROFILE.route + "/${chat.chatId}")
+                        navigation.navigate(route = NavigationItem.CHAT_DETAILS.route + "/${chat.chatId}")
 
                     },
                     // use the extension

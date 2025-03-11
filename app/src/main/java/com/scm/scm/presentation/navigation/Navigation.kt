@@ -47,16 +47,19 @@ import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
 import com.scm.scm.presentation.screens.profile.ChatProfileScreen
+import com.scm.scm.presentation.screens.setting.SettingsScreen
 import com.scm.scm.presentation.screens.vlan.VLanScreen
 import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
+import com.scm.scm.presentation.viewmodel.SettingsViewModel
 import com.scm.scm.presentation.viewmodel.VLanViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatProfileVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
+import com.scm.scm.presentation.viewmodel.factories.SettingsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.VLanVmFactory
 import com.scm.scm.utils.nonSpatialExpressiveSpring
 import kotlinx.serialization.Serializable
@@ -268,8 +271,7 @@ fun Navigation() {
                 VLanScreen(vlanVm)
             }
             composableWithCompositionLocal(
-                route = NavigationItem.PROFILE.route + "/{chatId}" ,
-
+                route = NavigationItem.CHAT_DETAILS.route + "/{chatId}" ,
                 arguments = listOf(
                     navArgument("chatId") {type = NavType.StringType}
                 )
@@ -277,6 +279,13 @@ fun Navigation() {
                 ChatProfileScreen(viewModel = viewModel<ChatProfileViewModel>(factory = ChatProfileVmFactory(backStackEntry.arguments?.getString("chatId") ?: ""  , LocalContext.current ,
                     ChatsRepo(LocalContext.current))))
             }
+
+            composableWithCompositionLocal(
+                route = NavigationItem.SETTINGS.route
+            ) {
+                SettingsScreen(viewModel = viewModel<SettingsViewModel>(factory = SettingsVmFactory(LocalContext.current)))
+            }
+
         }
     }
 }
