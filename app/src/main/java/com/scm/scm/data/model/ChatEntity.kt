@@ -14,14 +14,19 @@ data class ChatEntity(
 //    var imageFileId : Int? = null,
     // the list of user uuids
     var participantUUIDs: List<String> = emptyList<String>(),
-
+    //remove this and update state to cleared_history
+    // remove
     var isCleared: Boolean = false  ,
-
+    var state : State = State.REQUESTED,
     // ignore
     @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
 ) {
     enum class Type(val value : Int) {
         PEER(0), GP(1), CHAN(2), BOT(3)
+    }
+
+    enum class State(val value : Int) {
+        REQUESTED(0) , APPROVED(1) , CLEARED_HISTORY(2)
     }
 
     override fun equals(other: Any?): Boolean {

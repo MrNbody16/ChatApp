@@ -134,6 +134,17 @@ class Converters {
         else -> BitMapSpecsEntity.Purpose.OTHER
     } as BitMapSpecsEntity.Purpose
 
+    @TypeConverter
+    fun fromChatState(value : ChatEntity.State) = value.value
+
+
+    @TypeConverter
+    fun toChatState(value : Int) = when(value) {
+        0 -> ChatEntity.State.REQUESTED
+        1 -> ChatEntity.State.APPROVED
+        else -> ChatEntity.State.CLEARED_HISTORY
+    } as ChatEntity.State
+
 
 
 
