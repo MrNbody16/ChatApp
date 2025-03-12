@@ -1,6 +1,7 @@
 package com.scm.scm.encryption
 
 import android.annotation.SuppressLint
+import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.PrivateKey
@@ -8,6 +9,8 @@ import java.security.PublicKey
 import java.security.SecureRandom
 import java.security.Signature
 import java.security.spec.ECGenParameterSpec
+import java.security.spec.PKCS8EncodedKeySpec
+import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.KeyAgreement
@@ -105,6 +108,58 @@ object AES256CBC {
             keyAgreement.init(privateKey)
             keyAgreement.doPhase(publicKey, true)
             return keyAgreement.generateSecret()
+        }
+
+        // Encode PrivateKey to Base64
+//        fun encodePrivateKeyToBase64(privateKey: PrivateKey): String {
+//            return Base64.getEncoder().encodeToString(privateKey.encoded)
+//        }
+//
+//        // Encode PublicKey to Base64
+//        fun encodePublicKeyToBase64(publicKey: PublicKey): String {
+//            org.bouncycastle.util.encoders.Base64.toBase64String(publicKey.encoded)
+//            return Base64.getEncoder().encodeToString(publicKey.encoded)
+//        }
+//
+//
+//        private fun decodePrivateKey(base64Key: String): PrivateKey {
+//            val keyBytes = Base64.getDecoder().decode(base64Key)
+//            val keySpec = PKCS8EncodedKeySpec(keyBytes)
+//            val keyFactory = KeyFactory.getInstance("EC")
+//            return keyFactory.generatePrivate(keySpec)
+//        }
+//
+//        private fun decodePublicKey(base64Key: String): PublicKey {
+//            val keyBytes = Base64.getDecoder().decode(base64Key)
+//            val keySpec = X509EncodedKeySpec(keyBytes)
+//            val keyFactory = KeyFactory.getInstance("EC")
+//            return keyFactory.generatePublic(keySpec)
+//        }
+
+        // Encode PrivateKey to Base64 using Bouncy Castle
+        fun encodePrivateKeyToBase64(privateKey: PrivateKey): String {
+            return String(org.bouncycastle.util.encoders.Base64.encode(privateKey.encoded))
+        }
+
+        // Encode PublicKey to Base64 using Bouncy Castle
+        fun encodePublicKeyToBase64(publicKey: PublicKey): String {
+            return String(org.bouncycastle.util.encoders.Base64.encode(publicKey.encoded))
+        }
+
+        // Decode Base64 to PrivateKey using Bouncy Castle
+        fun decodePrivateKeyFromBase64(base64Key: String): PrivateKey {
+            val keyBytes = org.bouncycastle.util.encoders.Base64.decode(base64Key)
+            val keySpec = PKCS8EncodedKeySpec(keyBytes)
+            val keyFactory = KeyFactory.getInstance("EC")
+            return keyFactory.generatePrivate(keySpec)
+        }
+
+        // Decode Base64 to PublicKey using Bouncy Castle
+        fun decodePublicKeyFromBase64(base64Key: String): PublicKey {
+            val keyBytes = org.bouncycastle.util.encoders.Base64.decode(base64Key)
+            val keySpec = X509EncodedKeySpec(keyBytes)
+            val keyFactory = KeyFactory.getInstance("EC")
+            return keyFactory.generatePublic(keySpec)
         }
     }
 
