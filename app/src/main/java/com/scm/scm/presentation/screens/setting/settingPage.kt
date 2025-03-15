@@ -59,6 +59,7 @@ import com.scm.scm.presentation.theme.DarkModeColorTopBarsLighter
 import com.scm.scm.presentation.theme.DarkerWhite
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.IconsColorLighter
+import com.scm.scm.presentation.theme.iconsTint
 import com.scm.scm.presentation.viewmodel.SettingsViewModel
 import com.scm.scm.presentation.viewmodel.factories.SettingsVmFactory
 import com.scm.scm.utils.Consts
@@ -79,9 +80,10 @@ fun SettingItem(
     title: String
 ) {
     Box(
-        modifier = Modifier.background(color = if (LocalLightMode.current.value) Color.White else DarkModeColor)
+        modifier = Modifier.background(color = if (LocalLightMode.current.value) Color.White else DarkModeColorTopBarsLighter)
     ) {
-        Column(modifier = Modifier.padding(start = 20.dp, end = 0.dp)) {
+        Column(modifier = Modifier.padding(start = 20.dp, end = 0.dp)
+            .background(if (LocalLightMode.current.value) Color.White else DarkModeColorTopBarsLighter)) {
             Text(
                 text = title,
                 modifier = Modifier.padding(start = 0.dp, top = 16.dp, bottom = 8.dp, end = 16.dp),
@@ -95,18 +97,14 @@ fun SettingItem(
                             modifier = Modifier.size(Consts.IconSize),
                             imageVector = (it.icon as IconType.VectorIcon).imageVector,
                             contentDescription = it.textField,
-                            tint = if (LocalLightMode.current.value) MaterialTheme.colorScheme.onSurface.lesserAlpha(
-                                0.6f
-                            ) else MaterialTheme.colorScheme.surface.lesserAlpha(0.6f)
+                            tint = iconsTint()
                         )
                     } else if (it.icon is IconType.DrawableResource) {
                         Icon(
                             modifier = Modifier.size(Consts.IconSize),
                             painter = painterResource((it.icon as IconType.DrawableResource).resId),
                             contentDescription = it.textField,
-                            tint = if (LocalLightMode.current.value) MaterialTheme.colorScheme.onSurface.lesserAlpha(
-                                0.6f
-                            ) else MaterialTheme.colorScheme.surface.lesserAlpha(0.6f)
+                            tint = iconsTint()
                         )
                     } else throw InputMismatchException("Image should be either VectorImage or Painter")
                     Spacer(Modifier.width(18.dp))
@@ -114,7 +112,7 @@ fun SettingItem(
                         Text(
                             text = it.textField,
                             modifier = Modifier.padding(top = 20.dp),
-                            color = if (LocalLightMode.current.value) DarkModeColor else Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         HorizontalDivider(
                             modifier = Modifier.padding(top = 20.dp),
@@ -277,7 +275,7 @@ fun SettingsScreen(
                 item {
                     HorizontalDivider(
                         modifier = Modifier
-                            .fillMaxWidth(), 16.dp, DarkerWhite
+                            .fillMaxWidth(), 16.dp, if (LocalLightMode.current.value) DarkerWhite else Color.Transparent
                     )
                 }
                 item {

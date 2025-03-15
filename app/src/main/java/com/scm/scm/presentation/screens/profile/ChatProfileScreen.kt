@@ -225,7 +225,7 @@ fun ChatProfileScreen(
 
                     item {
                         HorizontalDivider(modifier = Modifier
-                            .fillMaxWidth(), 16.dp , DarkerWhite )
+                            .fillMaxWidth(), 16.dp , if (LocalLightMode.current.value) DarkerWhite else Color.Transparent )
                         if (images.isNotEmpty()) {
                             Row(
                                 modifier = Modifier

@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -31,37 +32,49 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.KeyboardVoice
 import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.SubdirectoryArrowLeft
+import androidx.compose.material.icons.twotone.SubdirectoryArrowLeft
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
@@ -78,9 +91,11 @@ import com.scm.scm.presentation.components.MessageStateImage
 import com.scm.scm.presentation.components.MessageText
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.LightMessageStatusColor
 import com.scm.scm.presentation.theme.ScmTheme
+import com.scm.scm.presentation.theme.iconsTint
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.Logger
@@ -205,77 +220,121 @@ fun MessageItemModel(
     position: MessageTextPosition = MessageTextPosition.RIGHT,
     // we need to show options when they hold the message box
 ) {
-    Row(
-        modifier = Modifier
-            .then(modifier)
-            .fillMaxWidth()
-            .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
-            .safeClickable {
-                Logger.i("Tag", "${message.file} ${message.messageModel.message.messageId}")
-            },
-        horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
-        verticalAlignment = Alignment.Bottom
-    ) {
-        when (position) {
-            MessageTextPosition.LEFT -> {
-                if (showProfile)
-                    if (message.senderInfo != null)
-                        ProfileImage(
-                            profileFileItem = ProfileModel(
-                                file = message.senderInfo.profileFile,
-                                bitSpecs = message.senderInfo.profileBitmapColor
-                            ),
-                            name = message.senderInfo.user.username,
-                            imageSize = Consts.SmallerProfileImageSize
-                        )
-                Spacer(modifier = Modifier.width(4.dp))
-                when (message.messageModel.message.messageType) {
-                    MessageEntity.Type.TEXT -> {
-                        LeftPointingTriangle()
-                        MessageText(message = message, position = position)
-                    }
+    val density = LocalDensity.current
+    val configuration = LocalConfiguration.current
+    var showMenu by remember { mutableStateOf(false) }
+    var menuOffset by remember { mutableStateOf(Offset.Zero) }
+    val clipBoard = LocalClipboardManager.current
+    val context = LocalContext.current
 
-                    MessageEntity.Type.PHOTO -> {
-                        ImageMessageModel(uiMessageModel = message, position = position)
-                    }
+    Box {
+        Row(
+            modifier = Modifier
+                .then(modifier)
+                .fillMaxWidth()
+                .padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+                .safeClickable {
+                    showMenu = true
+                },
+            horizontalArrangement = if (position == MessageTextPosition.RIGHT) Arrangement.End else Arrangement.Start,
+            verticalAlignment = Alignment.Bottom
+        )
+        {
+            when (position) {
+                MessageTextPosition.LEFT -> {
+                    if (showProfile)
+                        if (message.senderInfo != null)
+                            ProfileImage(
+                                profileFileItem = ProfileModel(
+                                    file = message.senderInfo.profileFile,
+                                    bitSpecs = message.senderInfo.profileBitmapColor
+                                ),
+                                name = message.senderInfo.user.username,
+                                imageSize = Consts.SmallerProfileImageSize
+                            )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    when (message.messageModel.message.messageType) {
+                        MessageEntity.Type.TEXT -> {
+                            LeftPointingTriangle()
+                            MessageText(message = message, position = position)
+                        }
 
-                    else -> {
-                        LeftPointingTriangle()
-                        MessageText(message = message, position = position)
+                        MessageEntity.Type.PHOTO -> {
+                            ImageMessageModel(uiMessageModel = message, position = position)
+                        }
+
+                        else -> {
+                            LeftPointingTriangle()
+                            MessageText(message = message, position = position)
+                        }
                     }
                 }
-            }
 
-            MessageTextPosition.RIGHT -> {
-                when (message.messageModel.message.messageType) {
-                    MessageEntity.Type.TEXT -> {
-                        MessageText(message = message, position = position)
-                        RightPointingTriangle()
-                    }
+                MessageTextPosition.RIGHT -> {
+                    when (message.messageModel.message.messageType) {
+                        MessageEntity.Type.TEXT -> {
+                            MessageText(message = message, position = position)
+                            RightPointingTriangle()
+                        }
 
-                    MessageEntity.Type.PHOTO -> {
-                        ImageMessageModel(uiMessageModel = message, position = position)
-                    }
+                        MessageEntity.Type.PHOTO -> {
+                            ImageMessageModel(uiMessageModel = message, position = position)
+                        }
 
-                    else -> {
-                        MessageText(message = message, position = position)
-                        RightPointingTriangle()
+                        else -> {
+                            MessageText(message = message, position = position)
+                            RightPointingTriangle()
+                        }
                     }
-                }
 //                Spacer(modifier = Modifier.width(4.dp))
-                /*if (showProfile)
-                    if (message.senderInfo != null)
-                        ProfileImage(
-                            profileFileItem = ProfileModel(
-                                file = message.senderInfo!!.profileFile,
-                                bitSpecs = message.senderInfo!!.profileBitmapColor
-                            ),
-                            name = message.senderInfo!!.user.username ,
-                            imageSize = Consts.SmallerProfileImageSize
-                        )*/
+                    /*if (showProfile)
+                        if (message.senderInfo != null)
+                            ProfileImage(
+                                profileFileItem = ProfileModel(
+                                    file = message.senderInfo!!.profileFile,
+                                    bitSpecs = message.senderInfo!!.profileBitmapColor
+                                ),
+                                name = message.senderInfo!!.user.username ,
+                                imageSize = Consts.SmallerProfileImageSize
+                            )*/
+                }
             }
         }
+        DropdownMenu(
+            modifier = Modifier
+                .background(if (LocalLightMode.current.value) Color.White else DarkModeColorTopBars)
+                .width(172.dp),
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false },
+            offset = DpOffset(
+                with(density) { configuration.screenWidthDp.dp / 2 },
+                with(density) { menuOffset.y.toDp() })
+        ) {
+            DropdownMenuItem(text = { Text("Reply") }, onClick = { },
+                leadingIcon = {
+                    Icon(Icons.Rounded.SubdirectoryArrowLeft,
+                        tint = iconsTint(),
+                        contentDescription = null,
+                        modifier = Modifier.graphicsLayer {
+                            scaleY = -1f
+                        })
+                })
+            DropdownMenuItem(text = { Text("Copy") }, onClick = {
+                if (message.messageModel.message.content.isNotEmpty()) clipBoard.setText(
+                    AnnotatedString(message.messageModel.message.content)
+                ) else
+                    Toast.makeText(context, "your message is empty", Toast.LENGTH_SHORT).show()
+            },
+                leadingIcon = {
+                    Icon(
+                        Icons.Outlined.ContentCopy,
+                        tint = iconsTint(),
+                        contentDescription = null
+                    )
+                })
+        }
     }
+
 }
 
 @Preview(showSystemUi = true)
@@ -518,23 +577,18 @@ fun ImageMessageModel(
             if (uiMessageModel.file?.isNotEmpty() == true) {
                 val imageItem =
                     "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessageModel.file!!.first().fileName}.${uiMessageModel.file!!.first().mimeType}"
-//                val x = uiMessageModel.file!!.first()
-//                Logger.i(
-//                    "Tag",
-//                    imageItem + " ---- ${uiMessageModel.file?.first()?.fileId} -- ${uiMessageModel.file?.first()?.misc} --- " +
-//                            "${uiMessageModel.messageModel.message.messageId}"
-//                )
-//                val files = File(LocalContext.current.filesDir, "files")
-//                val file = File(files, x.fileName + "." + x.mimeType)
-//                if (file.exists())
-//                    Logger.i("Tag", "Say HEllo")
                 AsyncImage(
                     model = imageItem,
                     modifier = Modifier
                         .heightIn(max = Consts.ImageFileMessageMaxHeight)
                         .widthIn(max = Consts.MessageBlobMaxWidth)
                         .padding(2.dp)
-                        .clip(RoundedCornerShape(topStart = Consts.MessageRadius , topEnd = Consts.MessageRadius)),
+                        .clip(
+                            RoundedCornerShape(
+                                topStart = Consts.MessageRadius,
+                                topEnd = Consts.MessageRadius
+                            )
+                        ),
                     contentDescription = null,
                     contentScale = ContentScale.Inside
                 )
@@ -619,7 +673,8 @@ private fun ImageMessageModelPrev() {
         Scaffold(
             Modifier
                 .systemBarsPadding()
-                .fillMaxSize()) {
+                .fillMaxSize()
+        ) {
             Column(modifier = Modifier.padding(it)) {
                 Spacer(Modifier.height(16.dp))
                 Row {
@@ -630,6 +685,11 @@ private fun ImageMessageModelPrev() {
         }
     }
 }
+
+
+
+
+
 
 
 
