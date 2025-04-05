@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -74,8 +75,9 @@ fun ProfileImage(
         if (profileFileItem.file == null) {
             Text(
                 if (name.isNotEmpty()) name.slice(0..1)
-                    .uppercase() else "CH"
-            )
+                    .uppercase() else "N/A" ,
+                color = Color.White ,
+                style = MaterialTheme.typography.titleLarge)
         }
     }
 }
@@ -109,7 +111,8 @@ fun MotionLayoutProfileImage(
         contentAlignment = Alignment.Center
     ) {
         AsyncImage(
-            modifier = Modifier.matchParentSize(),
+            modifier = Modifier.size(Consts.SmallProfileImageSize)
+                .clip(CircleShape),
             model = imageSrc,
             contentDescription = stringResource(R.string.chatProfileImage),
             contentScale = ContentScale.FillBounds
@@ -117,7 +120,9 @@ fun MotionLayoutProfileImage(
         if (profileFileItem.file == null) {
             Text(
                 if (name.isNotEmpty()) name.slice(0..1)
-                    .uppercase() else "CH"
+                    .uppercase() else "N/A",
+                color = Color.White,
+                style = MaterialTheme.typography.titleLarge
             )
         }
     }

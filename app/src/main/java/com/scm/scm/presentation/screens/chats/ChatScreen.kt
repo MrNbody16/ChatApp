@@ -204,7 +204,8 @@ fun ChatScreen(
                                         modifier = Modifier
                                            /* .sharedElement(rememberSharedContentState(key = chat.chatName) ,
                                                 animatedVisibilityScope)*/
-                                            .padding(start = 8.dp)
+                                            .padding(start = 8.dp) ,
+                                        style = MaterialTheme.typography.titleLarge
                                     )
                                     if (chat.type != ChatEntity.Type.PEER) {
                                         Text(
