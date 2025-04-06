@@ -433,7 +433,9 @@ fun ContactsScreen(
                                     // Navigate to the chat screen with the correct chatId
                                     navController.navigate(NavigationItem.CHAT.route + "/$chatId")
                                 } else {
-
+                                    // Handle case where chat does not exist (create new chat if needed)
+                                    val newChatId = chatsViewModel.createNewChat(userUuid) //TODO
+                                    navController.navigate(NavigationItem.CHAT.route + "/$newChatId")
                                 }
 
                             }

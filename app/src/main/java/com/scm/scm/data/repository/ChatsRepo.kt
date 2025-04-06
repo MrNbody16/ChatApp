@@ -4,10 +4,12 @@ import android.content.Context
 import android.util.Log
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
+import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.utils.data
+import java.util.UUID
 
 class ChatsRepo(override val context: Context) : Repository {
 
@@ -51,6 +53,21 @@ class ChatsRepo(override val context: Context) : Repository {
         Log.i("get chat for user in repo", "getChatIdByUser: " +database.chatDao().getChatIdByParticipants( userUuid))
         return database.chatDao().getChatIdByParticipants(userUuid)
     }
+
+    suspend fun createNewChatWithUser(userUuid: String): String {
+        val chatId = UUID.randomUUID().toString()
+        val chatEntity = ChatEntity(
+            chatId = chatId,
+            type = ChatEntity.Type.PEER,
+            participantUUIDs = listOf(data.mainUser.userUuid, userUuid),
+            state = ChatEntity.State.APPROVED
+        )
+        database.chatDao().insert(chatEntity)
+        return chatId
+    }
+
+
+
 
 
 }

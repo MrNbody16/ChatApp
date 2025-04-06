@@ -223,7 +223,9 @@ class ChatsViewModel(
 
 
 
-
+    suspend fun createNewChat(userUuid: String): String {
+        return chatsRepo.createNewChatWithUser(userUuid)
+    }
 //
 //    fun getChatIdForUser(userUuid: String): String? {
 //        // Fetch existing chats and find the chat with this user
