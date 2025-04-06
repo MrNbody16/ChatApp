@@ -196,7 +196,6 @@ fun ChatScreen(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
 
-
                                 Column {
                                     Text(
                                         text = chat.chatName,
