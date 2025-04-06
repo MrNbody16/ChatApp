@@ -29,6 +29,8 @@ import kotlinx.coroutines.CoroutineScope
 
 fun Color.lesserAlpha(value: Float = 0.5f) = copy(alpha = value)
 
+fun Color.textAlpha() = copy(alpha = 0.5f)
+
 
 object SnackBarLauncher {
     lateinit var snackbarHostState: SnackbarHostState

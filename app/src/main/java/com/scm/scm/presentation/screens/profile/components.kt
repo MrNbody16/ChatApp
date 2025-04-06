@@ -108,7 +108,7 @@ fun Profile(
         Animatable(0f)
     }
     var isAbleToResize = remember {
-        mutableStateOf(false)
+        mutableStateOf(profileItem.file != null)
     }
     LaunchedEffect(animatedValueProgress.value) {
         motionProgress = animatedValueProgress.value

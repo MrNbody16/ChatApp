@@ -3,7 +3,9 @@ package com.scm.scm.data.model
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
+import androidx.room.util.TableInfo
 import java.util.Date
 
 @Entity(
@@ -14,7 +16,17 @@ import java.util.Date
             parentColumns = ["chatId"],
             childColumns = ["chatId"],
             onDelete = ForeignKey.CASCADE
+        )  ,
+        ForeignKey(
+            entity = MessageEntity::class,
+            parentColumns = ["messageId"] ,
+            childColumns = ["repliedToMessageId"] ,
+            onDelete = ForeignKey.SET_NULL
         )
+    ] ,
+    indices = [
+        Index(value = ["messageId"], unique = true),
+        Index(value = ["repliedToMessageId"])
     ]
 )
 data class MessageEntity(
@@ -28,7 +40,8 @@ data class MessageEntity(
     val sendTime: Date,
     val sendTimeInMillis: Long,
     @ColumnInfo(index = true) val chatId: String,
-    val sender: String
+    val sender: String ,
+    var repliedToMessageId: String? = null
 ) {
     enum class Type(val value: Int) {
         TEXT(0), PHOTO(1), MUSIC(2), FILE(3), VIDEO(4), VOICE(5)

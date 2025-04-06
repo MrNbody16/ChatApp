@@ -294,8 +294,6 @@ fun ChatProfileScreen(
                             }
                         }
                     }
-
-
                 },
                 profileItem = profile,
                 status = status,

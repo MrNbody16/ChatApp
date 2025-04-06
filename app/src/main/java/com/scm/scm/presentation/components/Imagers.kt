@@ -111,8 +111,11 @@ fun MotionLayoutProfileImage(
         contentAlignment = Alignment.Center
     ) {
         AsyncImage(
-            modifier = Modifier.size(Consts.SmallProfileImageSize)
-                .clip(CircleShape),
+            modifier = Modifier
+//                .size(Consts.SmallProfileImageSize)
+                .matchParentSize()
+//                .clip(CircleShape)
+            ,
             model = imageSrc,
             contentDescription = stringResource(R.string.chatProfileImage),
             contentScale = ContentScale.FillBounds

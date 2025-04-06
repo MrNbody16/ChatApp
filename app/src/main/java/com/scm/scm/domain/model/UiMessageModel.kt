@@ -7,7 +7,9 @@ import com.scm.scm.data.model.FileItemEntity
 data class UiMessageModel(
     val messageModel : MessageModel,
     var senderInfo : ProfiledUser,
-    var file: List<FileItemEntity>?= null
+    var file: List<FileItemEntity>?= null ,
+    var replayMessage : MessageModel? = null ,
+    var replaySenderInfo : ProfiledUser?=null
 ) {
     override fun equals(other: Any?): Boolean {
         if(this === other ) return true

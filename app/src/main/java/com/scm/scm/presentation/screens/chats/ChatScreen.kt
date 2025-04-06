@@ -1,6 +1,5 @@
 package com.scm.scm.presentation.screens.chats
 
-import android.os.Bundle
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -22,16 +21,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -57,19 +51,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.gson.Gson
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
 import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.R
 import com.scm.scm.data.model.ChatEntity
-import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
-import com.scm.scm.domain.model.shared.SharedProfileKey
-import com.scm.scm.presentation.components.Components.menuItems
+import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.presentation.components.DropdownMenuWithDetails
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
@@ -88,11 +79,11 @@ import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import com.scm.scm.utils.ext.textAlpha
 import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.keyboardAsState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.log
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
@@ -104,7 +95,6 @@ fun ChatScreen(
 
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showDeleteChatDialog by remember { mutableStateOf(false) }
-
     var firstTimeUpdate = false
     val profiledChat by viewModel.chat.collectAsState()
     val uiMessages by viewModel.uiMessageItems.collectAsState()
@@ -112,6 +102,9 @@ fun ChatScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val visibleItems = remember { mutableStateOf(emptyList<Int>()) }
+
+    var replyMessage by remember { mutableStateOf<UiMessageModel?>(null) }
+
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo }
             .collect { visibleItemsInfo ->
@@ -217,7 +210,7 @@ fun ChatScreen(
                                                 }
                                             },
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.lesserAlpha(0.5f),
+                                            color = Color.White.textAlpha(),
                                             modifier = Modifier
                                                 /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
                                                     animatedVisibilityScope)*/
@@ -274,10 +267,15 @@ fun ChatScreen(
                     onInputChanged = { input = it },
                     emptyList(),
                     onSendClick = {
-                        viewModel.sendNewMessages(input.text)
+                        viewModel.sendNewMessages(input.text , replyTo = if(replyMessage == null) null else replyMessage!!.messageModel.message)
+                        replyMessage = null
                     },
                     onRecordClick = {},
-                    onAttachFileClick = {}
+                    onAttachFileClick = {},
+                    onClearReply = {
+                        replyMessage = null
+                    },
+                    onReplyMessage = replyMessage
                 )
             },
         ) { paddingValues ->
@@ -303,7 +301,10 @@ fun ChatScreen(
                             position =
                             if (message.senderInfo!!.user.userUuid == data.mainUser.userUuid)
                                 MessageTextPosition.RIGHT
-                            else MessageTextPosition.LEFT
+                            else MessageTextPosition.LEFT ,
+                            onReplayAction = { replayOnMessage ->
+                                replyMessage = replayOnMessage
+                            }
                         )
                         if (visibleItems.value.contains(uiMessages.indexOf(message)) &&
                             message.messageModel.message.sender != data.mainUser.userUuid && message.messageModel.message.state == MessageEntity.State.RECEIVE

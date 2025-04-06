@@ -172,7 +172,6 @@ object data {
                 fPurpose = FileItemEntity.Purpose.OTHER,
             ),
             FileItemEntity(
-
                 fileName = generateRandomString(5) + System.currentTimeMillis(),
                 mimeType = "jpg",
                 fileHash = "4270b6d0db6c6992883f595d8b748058",
@@ -283,7 +282,6 @@ object data {
         }
     }
 
-
     val lastMessages: List<LastMessageEntity> by lazy {
         chats.map { chat ->
             // Filter messages belonging to the current chat
@@ -336,6 +334,41 @@ object data {
     }
 
 
+    val replayMessages : List<MessageEntity> by lazy {
+        chats.flatMap { chat ->
+            val chatMessages = messages.filter { it.chatId == chat.chatId }
+            val repliesCount = Random.nextInt(2, 4) // 2 or 3 replies per chat
+            List(repliesCount) {
+
+                val repliedTo = chatMessages.random()
+                val sender = if (Random.nextBoolean()) {
+                    mainUser.userUuid
+                } else {
+                    chat.participantUUIDs.filterNot { it == mainUser.userUuid }.randomOrNull()
+                        ?: mainUser.userUuid
+                }
+
+                val sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000))
+
+                MessageEntity(
+                    messageId = UUID.randomUUID().toString(),
+                    messageType = MessageEntity.Type.TEXT, // Let's keep replies text-based for simplicity
+                    content = generateRandomString(Random.nextInt(10, 50)),
+                    state = MessageEntity.State.SENT,
+                    mode = 0,
+                    sendTime = sendTime,
+                    sendTimeInMillis = sendTime.time,
+                    chatId = chat.chatId,
+                    sender = sender,
+                    repliedToMessageId = repliedTo.messageId
+                )
+
+            }
+
+        }
+    }
+
+
     fun addMockData(
         scope: CoroutineScope = CoroutineScope(Dispatchers.IO + Job()),
         context: Context
@@ -344,6 +377,7 @@ object data {
                 .getBoolean("oneTimeMock", false)
         ) {
             scope.launch(Dispatchers.IO) {
+
                 val db = AppDatabase.getInstance(context.applicationContext)
                 Log.i("Tag", "onCreate: Starting")
                 val files = fileItem
@@ -379,6 +413,7 @@ object data {
                 }
 
                 delay(500)
+
                 Log.i("Tag2", "onCreate: chatPics size  ${chatsProfiles.size}")
                 chatsProfiles.forEach {
                     val result = storeFilesFromRemote(
@@ -412,7 +447,6 @@ object data {
                         Log.i("Tag", "onCreate: File good hash")
                 }
 
-
                 runBlocking {
                     chats.forEach { item ->
                         if (chatsProfiles.find { it.fRelatedId == item.chatId } == null) {
@@ -437,7 +471,6 @@ object data {
                             Log.i("TAG", "addMockData: bitmapAdded userProfile ${bitmapEntity}")
                         }
                     }
-
                 }
                 val x = users.toTypedArray()
                 Log.i("TAG", "addMockData: ${x.size}")
@@ -448,6 +481,8 @@ object data {
                 Log.i("Tag", "onCreate: Chats")
                 db.messageDao().insert(*messages.toTypedArray())
                 Log.i("Tag", "onCreate: Messages")
+                db.messageDao().insert(*replayMessages.toTypedArray())
+                Log.i("Tag", "onCreate: ReplayMessages")
                 db.lastMessageDao().insert(*lastMessages.toTypedArray())
                 db.vLanDao().insert(*vLands.toTypedArray())
                 Log.i("Tag", "onCreate: LastMessages")

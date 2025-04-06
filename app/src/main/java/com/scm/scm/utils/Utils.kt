@@ -97,6 +97,15 @@ fun randomColor(): Color {
 }
 
 
+fun lighten(color: Color, factor: Float = 0.7f , alpha : Float): Color {
+    return Color(
+        red = color.red + (1 - color.red) * factor,
+        green = color.green + (1 - color.green) * factor,
+        blue = color.blue + (1 - color.blue) * factor,
+        alpha = alpha
+    )
+}
+
 fun generateColoredBitmap(
     color: Color = randomColor(),
     width: Int,
