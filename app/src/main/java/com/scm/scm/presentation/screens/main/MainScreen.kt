@@ -416,12 +416,15 @@ fun MainScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         }
-                        LazyColumn(modifier = Modifier.padding(8.dp)) {
-                            itemsIndexed(filteredAllUsers ?: emptyList()) { index, contact ->
-                                ContactItemModel(uiUserModel = contact) {
-                                }
-                            }
-                        }
+//                        LazyColumn(modifier = Modifier.padding(8.dp)) {
+//                            itemsIndexed(filteredAllUsers ?: emptyList()) { index, contact ->
+//                                ContactItemModel(uiUserModel = contact) { userUuid ->
+//                                    // Navigate to chat screen with userUuid
+//                                    navController.navigate(route = NavigationItem.CHAT.route + "/$userUuid")
+//
+//                                }
+//                            }
+//                        }
                     }
                 }
             }

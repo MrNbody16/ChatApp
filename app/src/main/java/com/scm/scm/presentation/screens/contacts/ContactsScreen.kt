@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.contacts
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -66,14 +67,17 @@ import com.scm.scm.LocalNavController
 import com.scm.scm.R
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.presentation.components.Components
+import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.screens.main.ContactItemModel
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.IconsColor
+import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.scmTopAppBarColor
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +85,7 @@ import com.scm.scm.utils.ext.scmTopAppBarColor
 fun ContactsScreen(
     modifier: Modifier = Modifier,
     viewModel: ContactsViewModel,
+    chatsViewModel: ChatsViewModel,
     contactsList: List<UserEntity> = emptyList<UserEntity>()
 ) {
 
@@ -151,6 +156,8 @@ fun ContactsScreen(
     } else {
         emptyList()
     }
+
+    val coroutineScope = rememberCoroutineScope()
 
 
      /*LaunchedEffect(isSearchState) {
@@ -362,7 +369,8 @@ fun ContactsScreen(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                     )
                     TextButton(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
                             .padding(16.dp),
                         onClick = {
                             if (ncName.isEmpty()) {
@@ -412,9 +420,23 @@ fun ContactsScreen(
                     )
                 }
 
+
                 if (!contacts.isEmpty())
                     itemsIndexed(contacts) { index, contact ->
-                        ContactItemModel(uiUserModel = contact) {
+                        ContactItemModel(uiUserModel = contact) { userUuid ->
+                            coroutineScope.launch {
+                                // Fetch or create a chat ID inside a coroutine
+                                Log.i("user id in contact screen", userUuid)
+                                val chatId = chatsViewModel.getChatIdForUser(userUuid)
+
+                                if (chatId != null) {
+                                    // Navigate to the chat screen with the correct chatId
+                                    navController.navigate(NavigationItem.CHAT.route + "/$chatId")
+                                } else {
+
+                                }
+
+                            }
                         }
                     }
                 // else if its empty
@@ -432,14 +454,14 @@ fun ContactsScreen(
     }
 }
 
-
-@Preview(showSystemUi = true)
-@Composable
-private fun ContactsScreenPrev() {
-    val users = data.users
-    val contacts = users.filter { it.isContacted }
-    val viewModel = viewModel<ContactsViewModel>(
-        factory = ContactsVmFactory(LocalContext.current)
-    )
-    ContactsScreen(viewModel = viewModel, contactsList = contacts)
-}
+//
+//@Preview(showSystemUi = true)
+//@Composable
+//private fun ContactsScreenPrev() {
+//    val users = data.users
+//    val contacts = users.filter { it.isContacted }
+//    val viewModel = viewModel<ContactsViewModel>(
+//        factory = ContactsVmFactory(LocalContext.current)
+//    )
+//    ContactsScreen(viewModel = viewModel, contactsList = contacts)
+//}

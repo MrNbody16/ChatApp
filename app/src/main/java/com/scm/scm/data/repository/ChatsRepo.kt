@@ -1,6 +1,7 @@
 package com.scm.scm.data.repository
 
 import android.content.Context
+import android.util.Log
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
@@ -45,6 +46,11 @@ class ChatsRepo(override val context: Context) : Repository {
     suspend fun updateLastMessage(message: LastMessageEntity) = database.lastMessageDao().update(message)
 
     suspend fun insertLastMessage(message: LastMessageEntity) = database.lastMessageDao().insert(message)
+
+    suspend fun getChatIdByUser(userUuid: String): String? {
+        Log.i("get chat for user in repo", "getChatIdByUser: " +database.chatDao().getChatIdByParticipants( userUuid))
+        return database.chatDao().getChatIdByParticipants(userUuid)
+    }
 
 
 }
