@@ -223,8 +223,8 @@ class ChatsViewModel(
 
 
 
-    suspend fun createNewChat(userUuid: String): String {
-        return chatsRepo.createNewChatWithUser(userUuid)
+    suspend fun createNewChat(userUuid: String , nameOfUser: String): String {
+        return chatsRepo.createNewChatWithUser(userUuid , nameOfUser)
     }
 //
 //    fun getChatIdForUser(userUuid: String): String? {
