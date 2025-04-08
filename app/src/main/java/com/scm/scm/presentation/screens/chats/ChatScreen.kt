@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -133,6 +134,7 @@ fun ChatScreen(
             }
     }
 
+
     val light = LocalLightMode.current
     val sharedTransitionScope = LocalSharedTransitionScope.current
         ?: throw IllegalStateException("No Scope found")
@@ -144,6 +146,7 @@ fun ChatScreen(
         Scaffold(
             containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColor,
             modifier = modifier
+                .navigationBarsPadding()
                 .imePadding(),
             // remove this snackbar
             snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
