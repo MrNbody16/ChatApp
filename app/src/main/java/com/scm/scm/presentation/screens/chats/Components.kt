@@ -403,7 +403,7 @@ fun ChatInputRow(
         }
         AnimatedVisibility(
             visible = showEmojis,
-            enter = expandVertically(expandFrom = Alignment.Top, animationSpec = tween(300)),
+            enter = expandVertically(expandFrom = Alignment.Bottom, animationSpec = tween(300)),
             exit = shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = tween(300))
         ) {
             EmojiPicker(

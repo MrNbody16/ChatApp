@@ -1,6 +1,8 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.util.Log
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -124,12 +126,12 @@ fun ChatScreen(
     }
     val isKeyboardOpen by keyboardAsState()
 
-
     LaunchedEffect(isKeyboardOpen) {
         if (isKeyboardOpen == Keyboard.Opened)
             scope.launch {
-                if (visibleItems.value.isNotEmpty()) {
-                    listState.scrollToItem(visibleItems.value.last())
+                val index = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
+                if (visibleItems.value.isNotEmpty() && index != null){
+                    listState.scrollToItem(index + 1)
                 }
             }
     }
@@ -147,7 +149,8 @@ fun ChatScreen(
             containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColor,
             modifier = modifier
                 .navigationBarsPadding()
-                .imePadding(),
+                .imePadding()
+                .animateContentSize(),
             // remove this snackbar
             snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
             topBar = {
@@ -288,13 +291,15 @@ fun ChatScreen(
                     .padding(paddingValues)
             ) {
                 Image(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .animateContentSize(),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.FillBounds,
                     painter = painterResource(if (LocalLightMode.current.value) R.drawable.light_background else R.drawable.background_dark)
                 )
                 LazyColumn(
-                    modifier = Modifier.imePadding(),
+                    modifier = Modifier.matchParentSize().imePadding(),
                     state = listState
                 ) {
                     itemsIndexed(uiMessages) { index, message ->
