@@ -1,7 +1,9 @@
 package com.scm.scm.presentation.components
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
@@ -31,6 +33,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
@@ -88,7 +91,7 @@ fun TextFieldColors.textColor(
 fun ChatInputEditText(
     modifier : Modifier,
     input : TextFieldValue ,
-    onInputChanged : (TextFieldValue) -> Unit
+    onInputChanged : (TextFieldValue) -> Unit ,
 ) {
     val textEmpty: Boolean by derivedStateOf { input.text.isEmpty() }
     val interactionSource = remember { MutableInteractionSource() }
@@ -148,7 +151,7 @@ fun ChatInputEditText(
     }
     // Use LaunchedEffect to scroll to the bottom when input changes
     LaunchedEffect(input.text) {
-        scope. launch{
+        scope.launch{
             inputTextScrollState.animateScrollTo(inputTextScrollState.maxValue)
         }
     }

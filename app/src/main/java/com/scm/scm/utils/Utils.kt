@@ -3,12 +3,28 @@ package com.scm.scm.utils
 import android.content.Context
 import android.graphics.Rect
 import android.view.ViewTreeObserver
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Help
+import androidx.compose.material.icons.filled.Mood
+import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.FrontHand
+import androidx.compose.material.icons.rounded.Help
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -38,6 +54,7 @@ fun generateRandomString(length: Int): String {
         .map { chars.random() }
         .joinToString("")
 }
+
 
 // Helper function to generate random IP addresses
 fun generateRandomIp(): String {
@@ -263,4 +280,20 @@ fun keyboardAsState(): State<Keyboard> {
     return keyboardState
 }
 
+
+@Composable
+fun categoryToIcon(category: String): ImageVector {
+    return when (category) {
+        "Smileys & Emotion" -> Icons.Rounded.Mood
+        "Animals & Nature" -> Icons.Rounded.Pets
+        "People & Body" -> Icons.Rounded.FrontHand
+        "Food & Drink" -> Icons.Rounded.Restaurant
+        "Activities" -> Icons.Rounded.SportsSoccer
+        "Travel & Places" -> Icons.Rounded.DirectionsCar
+        "Objects" -> Icons.Rounded.Lightbulb
+        "Symbols" -> Icons.Rounded.Star
+        "Flags" -> Icons.Rounded.Flag
+        else -> Icons.AutoMirrored.Rounded.Help
+    }
+}
 

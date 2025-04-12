@@ -108,4 +108,19 @@ dependencies {
 
     //Bouncy Castle
     implementation (libs.bcprov.jdk18on)
+
+    //emoji
+//    implementation ("com.github.Abhimanyu14:compose-emoji-picker:1.0.0-alpha16")
+//    implementation ("com.github.Abhimanyu14:emoji-core:1.0.13")
+//    val emojiVersion = "1.5.0"
+//    implementation ("androidx.emoji2:emoji2:$emojiVersion")
+//    implementation ("androidx.emoji2:emoji2-views:$emojiVersion")
+//    implementation ("androidx.emoji2:emoji2-views-helper:$emojiVersion")
+//    implementation ("androidx.emoji2:emoji2-emojipicker:1.5.0")
+
+    implementation("androidx.emoji2:emoji2:1.2.0")
+    implementation("androidx.emoji2:emoji2-bundled:1.2.0")
+
+
+
 }
