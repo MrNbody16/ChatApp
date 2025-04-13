@@ -219,6 +219,7 @@ fun ChatInputRow(
 
     Column(
         modifier = Modifier.fillMaxWidth()
+            .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
 //            .animateContentSize()
     ) {
 
@@ -1056,6 +1057,7 @@ fun EmojiPicker(
             }
         }
     }
+
     AnimatedVisibility(
         visible = enabled,
         enter = fadeIn(),

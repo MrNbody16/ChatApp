@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -295,5 +296,39 @@ fun categoryToIcon(category: String): ImageVector {
         "Flags" -> Icons.Rounded.Flag
         else -> Icons.AutoMirrored.Rounded.Help
     }
+}
+
+
+@Composable
+fun rememberKeyboardHeight(): State<Int> {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val keyboardHeight = remember { mutableStateOf(0) }
+
+    DisposableEffect(view) {
+        val rootView = view.rootView
+        val rect = android.graphics.Rect()
+
+        val listener = ViewTreeObserver.OnGlobalLayoutListener {
+            rootView.getWindowVisibleDisplayFrame(rect)
+            val screenHeight = rootView.height
+            val visibleHeight = rect.height()
+            val heightDiff = screenHeight - visibleHeight
+
+            // Threshold to filter out status/nav bars
+            if (heightDiff > screenHeight * 0.15) {
+                keyboardHeight.value = heightDiff
+            } else {
+                keyboardHeight.value = 0
+            }
+        }
+
+        rootView.viewTreeObserver.addOnGlobalLayoutListener(listener)
+        onDispose {
+            rootView.viewTreeObserver.removeOnGlobalLayoutListener(listener)
+        }
+    }
+
+    return keyboardHeight
 }
 

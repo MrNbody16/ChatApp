@@ -20,7 +20,7 @@
             android:exported="true"
             android:label="@string/Scm"
             android:theme="@style/Theme.Scm.Splash"
-            android:windowSoftInputMode="adjustPan">
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
