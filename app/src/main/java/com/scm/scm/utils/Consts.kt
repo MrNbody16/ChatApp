@@ -24,4 +24,6 @@ object Consts {
 
     val DefaultBubbleTailSize = 8.dp
 
+    val MediaItemsListSize = 98.dp
+
 }

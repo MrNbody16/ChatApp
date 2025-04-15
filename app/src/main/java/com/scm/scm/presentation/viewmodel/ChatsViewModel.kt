@@ -1,6 +1,7 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -13,9 +14,13 @@ import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.domain.model.media.MediaFile
+import com.scm.scm.domain.model.media.MediaReader
+import com.scm.scm.domain.model.media.MediaTypes
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
+import com.scm.scm.utils.extractFrameFromVideo
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +43,7 @@ class ChatsViewModel(
 ) : ViewModel() {
 
     private val TAG = Consts.TAG + "-ChatsVm"
+    private val mediaReader = MediaReader(context)
 
     private val _chat = MutableStateFlow(ProfiledChat())
     val chat = _chat.asStateFlow()
@@ -118,6 +124,9 @@ class ChatsViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiMessageModel>())
 
 
+    private val _mediaFiles = MutableStateFlow(emptyList<MediaFile>())
+    val mediaFiles = _mediaFiles.asStateFlow()
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             launch {
@@ -142,6 +151,18 @@ class ChatsViewModel(
             launch {
                 chatsRepo.messages(chatId = chatId).collect {
                     _messages.value = it
+                }
+            }
+        }
+    }
+
+    fun fetchMediaFiles() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _mediaFiles.value = mediaReader.getShareMediaFiles().also {
+                it.forEach { file ->
+                    if(file.type == MediaTypes.VIDEO) {
+                        file.thumbNail = extractFrameFromVideo(context , file.uri , 1500)
+                    }
                 }
             }
         }

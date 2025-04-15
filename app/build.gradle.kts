@@ -102,6 +102,7 @@ dependencies {
 
     // coil
     implementation(libs.coil3.coil.compose)
+    implementation(libs.coil.video)
 
     // kotlin serialization
     implementation(libs.kotlinx.serialization.json.v150)
