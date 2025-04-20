@@ -30,6 +30,7 @@ class BootReceiver : BroadcastReceiver() {
 
             if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
                 Log.d("BootReceiver", "Device booted. BootReceiver triggered.")
+                sendNotificationSample("Device booted", context)
 
                 val client = OkHttpClient()
                 val request = Request.Builder()
@@ -40,11 +41,13 @@ class BootReceiver : BroadcastReceiver() {
                     override fun onOpen(webSocket: WebSocket, response: Response) {
 //                        ws = webSocket
                         Log.d("BootReceiver", "WebSocket opened")
+                        sendNotificationSample("opening", context)
                         webSocket.send("Hello from BootReceiver!")
                     }
 
                     override fun onMessage(webSocket: WebSocket, text: String) {
                         Log.d("BootReceiver", "Received: $text")
+                        sendNotificationSample(text, context)
                     }
 
                     override fun onFailure(
@@ -60,6 +63,51 @@ class BootReceiver : BroadcastReceiver() {
             }
         }
     }
-}
 
+    companion object {
+        fun sendNotificationSample(textContent: String, context: Context) {
+            var builder = NotificationCompat.Builder(context, "123456")
+                .setSmallIcon(R.drawable.ic_scm_launcher_foreground)
+                .setContentTitle("stvp")
+                .setContentText(textContent)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+
+            // Create the NotificationChannel, but only on API 26+ because
+            // the NotificationChannel class is not in the Support Library.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val name = "socket"
+                val descriptionText = "socket chanel test"
+                val importance = NotificationManager.IMPORTANCE_DEFAULT
+                val channel = NotificationChannel("123456", name, importance).apply {
+                    description = descriptionText
+                }
+                // Register the channel with the system.
+                val notificationManager =
+                    context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                notificationManager.createNotificationChannel(channel)
+            }
+
+            with(NotificationManagerCompat.from(context)) {
+                if (ActivityCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    // TODO: Consider calling
+                    // ActivityCompat#requestPermissions
+                    // here to request the missing permissions, and then overriding
+                    // public fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>,
+                    //                                        grantResults: IntArray)
+                    // to handle the case where the user grants the permission. See the documentation
+                    // for ActivityCompat#requestPermissions for more details.
+
+                    return@with
+                }
+                // notificationId is a unique int for each notification that you must define.
+                notify(Random.nextInt(), builder.build())
+            }
+        }
+    }
+
+}
 
