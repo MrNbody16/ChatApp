@@ -23,6 +23,7 @@ import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.R
+import com.scm.scm.broadcasts.BootReceiver
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.encryption.AES256CBC
@@ -42,7 +43,7 @@ class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
 
-
+        BootReceiver.sendNotificationSample("hi" , this)
         setTheme(
             if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
                     .getBoolean("lightMode", true)
