@@ -1,7 +1,10 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraControl
@@ -12,12 +15,18 @@ import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +35,7 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -35,6 +45,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -67,11 +78,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -82,9 +96,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.SecureFlagPolicy
@@ -145,6 +161,7 @@ import com.scm.scm.utils.extractFrameFromVideo
 import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.keyboardAsState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import okhttp3.MediaType
@@ -222,6 +239,10 @@ fun ChatScreen(
             }
         }
     }
+    // camera size state
+    var isCameraFullScreen by remember { mutableStateOf(false) }
+    var gridBounds by remember { mutableStateOf<Rect?>(null) }
+
 
     val light = LocalLightMode.current
     val sharedTransitionScope = LocalSharedTransitionScope.current
@@ -288,7 +309,6 @@ fun ChatScreen(
                                         name = chat.chatName
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
-
                                     Column {
                                         Text(
                                             text = chat.chatName,
@@ -452,106 +472,86 @@ fun ChatScreen(
                         containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColorTopBars,
                         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = true),
                     ) {
-                        var bottomBarHeight by remember { mutableStateOf(0.dp) }
-                        AnimatedVisibility(visible = selectedMediaIndex == 0) {
-                            var totalWidth by remember { mutableStateOf(0.dp) }
-                            AnimatedVisibility(visible = mediaFiles.isEmpty()) {
-                                Box(
+                        Box() {
+                            var bottomBarHeight by remember { mutableStateOf(0.dp) }
+                            androidx.compose.animation.AnimatedVisibility(visible = selectedMediaIndex == 0) {
+                                var totalWidth by remember { mutableStateOf(0.dp) }
+                                androidx.compose.animation.AnimatedVisibility(visible = mediaFiles.isEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp), contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(48.dp),
+                                            color = IconsColor
+                                        )
+                                    }
+                                }
+                                androidx.compose.animation.AnimatedVisibility(visible = !mediaFiles.isEmpty()) {
+                                    LazyVerticalGrid(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = LocalConfiguration.current.screenHeightDp.dp / 2 , max = LocalConfiguration.current.screenHeightDp.dp - bottomBarHeight - 68.dp)
+                                            .padding(bottom = bottomBarHeight + 4.dp)
+                                            .onGloballyPositioned { coordiantes ->
+                                                totalWidth =
+                                                    with(density) { coordiantes.size.width.toDp() }
+                                            },
+                                        columns = GridCells.Fixed(3)
+                                    ) {
+                                        item {
+                                            SmallCameraPreview(totalWidth , context) {
+                                                it?.let {
+                                                    val position = it.localToWindow(Offset.Zero)
+                                                    val size = it.size
+                                                    gridBounds = Rect(
+                                                        position.x ,
+                                                        position.y ,
+                                                        position.x + size.width,
+                                                        position.y + size.height
+                                                    )
+//                                                showMediaSelection = false
+                                                    isCameraFullScreen = true
+                                                }
+                                            }
+                                        }
+                                        itemsIndexed(mediaFiles) { index, item ->
+                                            SmallMediaItems(totalWidth , index , item)
+                                        }
+                                    }
+                                }
+                            }
+                            Box(modifier = Modifier
+                                .padding(top = 18.dp , bottom = 4.dp)
+                                .align(Alignment.BottomCenter),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                BottomSelectableNav(
+                                    items = SetItem.chatMediaSelectTabs(),
+                                    selectedIndex = selectedMediaIndex,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(16.dp), contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(48.dp),
-                                        color = IconsColor
+                                        .padding(horizontal = 16.dp)
+                                        .onGloballyPositioned { coordinations ->
+                                            bottomBarHeight =
+                                                with(density) { 4.dp + coordinations.size.height.toDp() }
+                                        },
+                                    onItemSelectChange = { selectedMediaIndex = it }
+                                )
+                            }
+
+                            if (isCameraFullScreen) {
+                                gridBounds?.let { bounds ->
+                                    FullScreenCameraPreview(
+                                        enabled = isCameraFullScreen ,
+                                        startBounds = bounds ,
+                                        onClose = {
+                                            isCameraFullScreen = false
+                                        }
                                     )
                                 }
                             }
-                            AnimatedVisibility(visible = !mediaFiles.isEmpty()) {
-                                LazyVerticalGrid(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(LocalConfiguration.current.screenHeightDp.dp - bottomBarHeight)
-                                        .padding(bottom = bottomBarHeight)
-                                        .onGloballyPositioned { coordiantes ->
-                                            totalWidth =
-                                                with(density) { coordiantes.size.width.toDp() }
-                                        },
-                                    columns = GridCells.Fixed(3)
-                                ) {
-                                    item {
-                                        // Camera View
-                                        Box(
-                                            modifier = Modifier
-                                                .size((totalWidth / 3))
-                                                .padding(4.dp)
-                                                .clip(RoundedCornerShape(topStart = 8.dp)),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            val controller = remember {
-                                                LifecycleCameraController(context.applicationContext).apply {
-                                                    setEnabledUseCases(
-                                                        CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
-                                                    )
-                                                }
-                                            }
-                                            CameraPreview(
-                                                controller = controller ,
-                                                modifier = Modifier.matchParentSize()
-                                            )
-                                        }
-                                    }
-                                    itemsIndexed(mediaFiles) { index, item ->
-                                        Box(
-                                            contentAlignment = Alignment.Center,
-                                            modifier = Modifier.padding(vertical = 4.dp)
-                                        ) {
-                                            val model = remember {
-                                                if (item.type == MediaTypes.IMAGE) {
-                                                    item.uri
-                                                } else {
-                                                    item.thumbNail
-                                                }
-                                            }
-                                            if (item.thumbNail == null && item.type == MediaTypes.VIDEO)
-                                                Image(
-                                                    modifier = Modifier.size((totalWidth / 3) - 12.dp),
-                                                    imageVector = Icons.Outlined.VideoLibrary,
-                                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
-                                                    contentDescription = null
-                                                )
-                                            else
-                                                AsyncImage(
-                                                    model,
-                                                    modifier = Modifier.size((totalWidth / 3) - 12.dp),
-                                                    contentDescription = null,
-                                                    contentScale = ContentScale.Crop,
-                                                )
-                                        }
-                                    }
-                                }
-                            }
-
-                        }
-                        Box(
-                            modifier = Modifier
-                                .shadow(elevation = 2.dp, clip = true)
-                                .padding(top = 16.dp, bottom = 4.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            BottomSelectableNav(
-                                items = SetItem.chatMediaSelectTabs(),
-                                selectedIndex = selectedMediaIndex,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp)
-//                                .zIndex(1f)
-                                    .onGloballyPositioned { coordinations ->
-                                        bottomBarHeight =
-                                            with(density) { coordinations.size.height.toDp() }
-                                    },
-                                onItemSelectChange = { selectedMediaIndex = it }
-                            )
                         }
                     }
                 }
@@ -607,6 +607,9 @@ fun ChatScreen(
                     }
                 }
             }
+
+
+
         }
 
 
@@ -680,6 +683,163 @@ fun ConfirmationDialog(
         }
     }
 }
+
+@Composable
+private fun LazyGridItemScope.SmallCameraPreview(
+    totalWidth : Dp ,
+    context : Context ,
+    onClick : (LayoutCoordinates?) -> Unit
+) {
+    var coordinates by remember {
+        mutableStateOf<LayoutCoordinates?>(null)
+    }
+    Box(
+        modifier = Modifier
+            .size((totalWidth / 3))
+            .padding(4.dp)
+            .clip(RoundedCornerShape(topStart = 8.dp))
+            .onGloballyPositioned {
+                coordinates = it
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        val controller = remember {
+            LifecycleCameraController(context.applicationContext).apply {
+                setEnabledUseCases(
+                    CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
+                )
+            }
+        }
+        CameraPreview(
+            controller = controller ,
+            modifier = Modifier.matchParentSize() ,
+            onClick = {
+                onClick(coordinates)
+            }
+        )
+    }
+}
+
+@Composable
+fun LazyGridItemScope.SmallMediaItems(totalWidth : Dp , index : Int , item : MediaFile) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .padding(vertical = 4.dp)
+            .clickable {
+                Log.i("CameraClick", "SmallMediaItems: ")
+            }
+    ) {
+        val model = remember {
+            if (item.type == MediaTypes.IMAGE) {
+                item.uri
+            } else {
+                item.thumbNail
+            }
+        }
+        if (item.thumbNail == null && item.type == MediaTypes.VIDEO)
+            Image(
+                modifier = Modifier.size((totalWidth / 3) - 12.dp),
+                imageVector = Icons.Outlined.VideoLibrary,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                contentDescription = null
+            )
+        else
+            AsyncImage(
+                model,
+                modifier = Modifier.size((totalWidth / 3) - 12.dp),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+            )
+    }
+}
+
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@Composable
+private fun FullScreenCameraPreview(
+    modifier: Modifier = Modifier ,
+    enabled : Boolean ,
+    startBounds : Rect ,
+    onClose : () -> Unit) {
+    val density = LocalDensity.current
+
+    BoxWithConstraints(Modifier
+        .fillMaxSize()
+        .zIndex(4f)
+        ) {
+        // Convert start bounds (px)
+        val startX = startBounds.left
+        val startY = startBounds.top
+        val startW = startBounds.width
+        val startH = startBounds.height
+
+        // Max target sizes in px
+        val targetW = constraints.maxWidth.toFloat()
+        val targetH = constraints.maxHeight.toFloat()
+
+        // Animates the values (floats in px)
+        val animX = remember { Animatable(startX) }
+        val animY = remember { Animatable(startY) }
+        val animW = remember { Animatable(startW) }
+        val animH = remember { Animatable(startH) }
+
+        LaunchedEffect(Unit) {
+            coroutineScope {
+                launch {
+                    animX.animateTo(0f, animationSpec = tween(200))
+                }
+                launch{
+                    animY.animateTo(0f, animationSpec = tween(200))
+                }
+                launch{
+                    animW.animateTo(targetW, animationSpec = tween(200))
+                }
+                launch{
+                    animH.animateTo(targetH, animationSpec = tween(200))
+                }
+            }
+        }
+
+        val offsetX = with(density) { animX.value.toDp() }
+        val offsetY = with(density) { animY.value.toDp() }
+        val width = with(density) { animW.value.toDp() }
+        val height = with(density) { animH.value.toDp() }
+
+        BackHandler(enabled = enabled) {
+            onClose()
+        }
+
+        val cornerRadius by remember {
+            derivedStateOf {
+                val progress = (animW.value - startW) / (targetW - startW)
+                val eased = FastOutSlowInEasing.transform(progress.coerceIn(0f, 1f))
+                lerp(8.dp, 0.dp, eased)
+            }
+        }
+
+        // Animated expanding box
+        Box(
+            Modifier
+                .offset(offsetX, offsetY)
+                .size(width, height)
+                .background(Color.White, RoundedCornerShape(cornerRadius))
+                .clip(RoundedCornerShape(cornerRadius))
+        ) {
+            // Preview content goes here
+            Box(modifier = Modifier
+                .size(250.dp)
+                .border(1.dp, Color.Red)) {
+                Text("HEloooooo" , fontSize = 32.sp , color = Color.Black)
+            }
+        }
+    }
+}
+
+
+
+
+
 
 
 @Preview(showBackground = true)

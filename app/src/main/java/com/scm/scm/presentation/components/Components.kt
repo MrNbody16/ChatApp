@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.components
 
+import android.view.View
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
@@ -409,6 +410,7 @@ private fun BottomSelectableNavPrev() {
 fun CameraPreview(
     modifier: Modifier = Modifier ,
     controller : LifecycleCameraController ,
+    onClick : (View?) -> Unit
     ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     AndroidView(
@@ -416,9 +418,14 @@ fun CameraPreview(
             PreviewView(it).apply {
                 this.controller = controller
                 controller.bindToLifecycle(lifecycleOwner)
+                setOnClickListener(object : View.OnClickListener {
+                    override fun onClick(v: View?) {
+                        onClick.invoke(v)
+                    }
+                })
             }
         } ,
-        modifier = modifier,
+        modifier = Modifier.then(modifier),
     )
 }
 
@@ -438,7 +445,10 @@ private fun CameraPreviewPrev() {
     ) {
         CameraPreview(
             controller = controller,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize() ,
+            onClick = {
+
+            }
         )
     }
 }
