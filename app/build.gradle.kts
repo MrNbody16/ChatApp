@@ -108,20 +108,30 @@ dependencies {
     implementation(libs.kotlinx.serialization.json.v150)
 
     //Bouncy Castle
-    implementation (libs.bcprov.jdk18on)
+    implementation(libs.bcprov.jdk18on)
 
     //emoji
-//    implementation ("com.github.Abhimanyu14:compose-emoji-picker:1.0.0-alpha16")
-//    implementation ("com.github.Abhimanyu14:emoji-core:1.0.13")
-//    val emojiVersion = "1.5.0"
-//    implementation ("androidx.emoji2:emoji2:$emojiVersion")
-//    implementation ("androidx.emoji2:emoji2-views:$emojiVersion")
-//    implementation ("androidx.emoji2:emoji2-views-helper:$emojiVersion")
-//    implementation ("androidx.emoji2:emoji2-emojipicker:1.5.0")
+    implementation(libs.androidx.emoji2)
+    implementation(libs.androidx.emoji2.bundled)
 
-    implementation("androidx.emoji2:emoji2:1.2.0")
-    implementation("androidx.emoji2:emoji2-bundled:1.2.0")
+    //camera view
+//    implementation (libs.androidx.camera.core)
+//    implementation (libs.androidx.camera.camera2)
+//    implementation (libs.androidx.camera.view)
+//    implementation (libs.androidx.camera.lifecycle)
+    val cameraxVersion = "1.5.0-alpha06"
+    implementation("androidx.camera:camera-core:${cameraxVersion}")
+    implementation("androidx.camera:camera-camera2:${cameraxVersion}")
+    implementation("androidx.camera:camera-view:${cameraxVersion}")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
 
+    // If you want to additionally use the CameraX VideoCapture library
+    implementation("androidx.camera:camera-video:${cameraxVersion}")
+    // If you want to additionally use the CameraX View class
+    // If you want to additionally add CameraX ML Kit Vision Integration
+    implementation("androidx.camera:camera-mlkit-vision:${cameraxVersion}")
+    // If you want to additionally use the CameraX Extensions library
+    implementation("androidx.camera:camera-extensions:${cameraxVersion}")
 
 
 }

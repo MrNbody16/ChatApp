@@ -1,5 +1,8 @@
 package com.scm.scm.presentation.components
 
+import androidx.camera.view.CameraController
+import androidx.camera.view.LifecycleCameraController
+import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,9 +69,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
@@ -398,4 +403,45 @@ private fun BottomSelectableNavPrev() {
         selectedIndex = it
     }
 }
+
+
+@Composable
+fun CameraPreview(
+    modifier: Modifier = Modifier ,
+    controller : LifecycleCameraController ,
+    ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    AndroidView(
+        factory = {
+            PreviewView(it).apply {
+                this.controller = controller
+                controller.bindToLifecycle(lifecycleOwner)
+            }
+        } ,
+        modifier = modifier,
+    )
+}
+
+
+@Preview
+@Composable
+private fun CameraPreviewPrev() {
+    val context = LocalContext.current
+    val controller = remember {
+        LifecycleCameraController(context.applicationContext).apply {
+            setEnabledUseCases(
+                CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
+            )
+        }
+    }
+    Box(
+    ) {
+        CameraPreview(
+            controller = controller,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+
 

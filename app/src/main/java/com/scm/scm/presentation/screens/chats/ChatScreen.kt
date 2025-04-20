@@ -4,6 +4,11 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraControl
+import androidx.camera.core.CameraSelector
+import androidx.camera.view.CameraController
+import androidx.camera.view.LifecycleCameraController
+import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateContentSize
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,6 +83,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -85,6 +92,7 @@ import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.ImageLoader
@@ -108,6 +116,7 @@ import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.media.MediaFile
 import com.scm.scm.domain.model.media.MediaTypes
 import com.scm.scm.presentation.components.BottomSelectableNav
+import com.scm.scm.presentation.components.CameraPreview
 import com.scm.scm.presentation.components.DropdownMenuWithDetails
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
@@ -128,6 +137,7 @@ import com.scm.scm.utils.PermissionDialog
 import com.scm.scm.utils.Permissions
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
+import com.scm.scm.utils.ext.getCameraProvider
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.ext.textAlpha
@@ -461,7 +471,8 @@ fun ChatScreen(
                                 LazyVerticalGrid(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(LocalConfiguration.current.screenHeightDp.dp / 2)
+                                        .height(LocalConfiguration.current.screenHeightDp.dp - bottomBarHeight)
+                                        .padding(bottom = bottomBarHeight)
                                         .onGloballyPositioned { coordiantes ->
                                             totalWidth =
                                                 with(density) { coordiantes.size.width.toDp() }
@@ -470,19 +481,23 @@ fun ChatScreen(
                                 ) {
                                     item {
                                         // Camera View
-                                        Column(
+                                        Box(
                                             modifier = Modifier
-                                                .size((totalWidth / 3) - 12.dp)
-                                                .background(Color.White)
-                                                .padding(vertical = 4.dp),
-                                            verticalArrangement = Arrangement.Center,
-                                            horizontalAlignment = Alignment.CenterHorizontally
+                                                .size((totalWidth / 3))
+                                                .padding(4.dp)
+                                                .clip(RoundedCornerShape(topStart = 8.dp)),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.CameraAlt,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(32.dp),
-                                                contentDescription = stringResource(R.string.cameraPermTitle)
+                                            val controller = remember {
+                                                LifecycleCameraController(context.applicationContext).apply {
+                                                    setEnabledUseCases(
+                                                        CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
+                                                    )
+                                                }
+                                            }
+                                            CameraPreview(
+                                                controller = controller ,
+                                                modifier = Modifier.matchParentSize()
                                             )
                                         }
                                     }
@@ -508,8 +523,7 @@ fun ChatScreen(
                                             else
                                                 AsyncImage(
                                                     model,
-                                                    modifier = Modifier
-                                                        .size((totalWidth / 3) - 12.dp),
+                                                    modifier = Modifier.size((totalWidth / 3) - 12.dp),
                                                     contentDescription = null,
                                                     contentScale = ContentScale.Crop,
                                                 )

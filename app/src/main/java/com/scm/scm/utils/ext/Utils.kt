@@ -3,6 +3,7 @@ package com.scm.scm.utils.ext
 import android.R
 import android.content.Context
 import android.util.TypedValue
+import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.scm.scm.LocalLightMode
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.theme.Chambray
@@ -25,6 +27,8 @@ import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.NileBlue
 import kotlinx.coroutines.CoroutineScope
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 
 fun Color.lesserAlpha(value: Float = 0.5f) = copy(alpha = value)
@@ -129,6 +133,16 @@ fun MessageBoxGradientColor(position: MessageTextPosition) = Brush.verticalGradi
 fun CalculateDpToPx(amount : Dp) = with(LocalDensity.current) {
     amount.toPx()
 }
+
+
+suspend fun Context.getCameraProvider() : ProcessCameraProvider =
+    suspendCoroutine { continuation ->
+        ProcessCameraProvider.getInstance(this).also {cameraProvider ->
+            cameraProvider.addListener({
+                continuation.resume(cameraProvider.get())
+            } , ContextCompat.getMainExecutor(this))
+        }
+    }
 
 
 
