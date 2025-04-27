@@ -1,6 +1,8 @@
 package com.scm.scm.presentation.activities
 
 import android.content.Context
+import android.content.Intent
+import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -88,7 +90,12 @@ class MainActivity : ComponentActivity() {
                 "shared",
                 AES256CBC.ECDHUtils.generateSharedSecret(myPrivate, myPublic).toString()
             )
+
         }
+
+
+
+
 
         setTheme(
             if (getSharedPreferences(packageName, Context.MODE_PRIVATE)

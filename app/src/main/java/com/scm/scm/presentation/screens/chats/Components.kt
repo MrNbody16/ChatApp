@@ -164,6 +164,8 @@ import com.scm.scm.utils.ext.textAlpha
 import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
+import com.scm.scm.utils.handleBackspace
+import com.scm.scm.utils.insertEmojiAtCursor
 import kotlinx.coroutines.launch
 import java.text.BreakIterator
 import java.util.Date
@@ -218,7 +220,8 @@ fun ChatInputRow(
 
 
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
 //            .animateContentSize()
     ) {
@@ -421,49 +424,9 @@ fun ChatInputRow(
 
 }
 
-/**
- * enters a new emoji into the [ChatInputRow]
- * */
-private fun insertEmojiAtCursor(input: TextFieldValue, emoji: String): TextFieldValue {
-    val text = input.text
-    val cursor = input.selection.start
 
-    val newText = buildString {
-        append(text.substring(0, cursor))
-        append(emoji)
-        append(text.substring(cursor))
-    }
 
-    val newCursor = cursor + emoji.length
 
-    return TextFieldValue(
-        text = newText,
-        selection = TextRange(newCursor)
-    )
-}
-
-/**
- * handles each backSpace press in the [EmojiPicker] and removes the corresponding character (its either a character or emoji)
- * */
-private fun handleBackspace(input: TextFieldValue): TextFieldValue {
-    val text = input.text
-    val cursor = input.selection.start
-
-    if (cursor <= 0) return input
-
-    val iterator = BreakIterator.getCharacterInstance(Locale.getDefault())
-    iterator.setText(text)
-
-    val prevBoundary = iterator.preceding(cursor)
-    if (prevBoundary == BreakIterator.DONE) return input
-
-    val newText = text.removeRange(prevBoundary, cursor)
-    return TextFieldValue(
-        text = newText,
-        selection = TextRange(prevBoundary)
-    )
-
-}
 
 @Preview(showBackground = true)
 @Composable
@@ -1161,6 +1124,9 @@ private fun EmojiPreview() {
         }
     }
 }
+
+
+
 
 
 

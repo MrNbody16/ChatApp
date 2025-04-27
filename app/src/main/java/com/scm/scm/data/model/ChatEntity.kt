@@ -13,11 +13,13 @@ data class ChatEntity(
     var chatName: String = "",
 //    var imageFileId : Int? = null,
     // the list of user uuids
-    var participantUUIDs: List<String> = emptyList<String>(),
+    var participantUUIDs: List<String> = emptyList<String>(), // we add the main user to participants
     //remove this and update state to cleared_history
     // remove
     var isCleared: Boolean = false  ,
     var state : State = State.REQUESTED,
+    // add this creator : String (uuid)
+    // description
     // ignore
     @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
 ) {

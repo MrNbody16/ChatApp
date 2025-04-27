@@ -1,6 +1,7 @@
 package com.scm.scm.presentation.components
 
 import android.view.View
+import androidx.camera.core.CameraSelector
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
@@ -59,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -411,11 +413,12 @@ fun CameraPreview(
     modifier: Modifier = Modifier ,
     controller : LifecycleCameraController ,
     onClick : (View?) -> Unit
-    ) {
+    ){
     val lifecycleOwner = LocalLifecycleOwner.current
     AndroidView(
         factory = {
             PreviewView(it).apply {
+                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                 this.controller = controller
                 controller.bindToLifecycle(lifecycleOwner)
                 setOnClickListener(object : View.OnClickListener {
@@ -424,8 +427,9 @@ fun CameraPreview(
                     }
                 })
             }
-        } ,
-        modifier = Modifier.then(modifier),
+        },
+        modifier = Modifier.then(modifier)
+            .clipToBounds(),
     )
 }
 
@@ -439,6 +443,7 @@ private fun CameraPreviewPrev() {
             setEnabledUseCases(
                 CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
             )
+            cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
         }
     }
     Box(

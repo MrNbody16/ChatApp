@@ -1,11 +1,14 @@
 package com.scm.scm.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Rect
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.view.ViewTreeObserver
+import androidx.camera.core.ImageProxy
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Help
 import androidx.compose.material.icons.filled.Mood
@@ -27,12 +30,17 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import android.graphics.Matrix
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.scm.scm.dataStore
+import com.scm.scm.presentation.screens.chats.ChatInputRow
+import com.scm.scm.presentation.screens.chats.EmojiPicker
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -43,6 +51,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
+import java.text.BreakIterator
 import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -118,7 +127,7 @@ fun randomColor(): Color {
 }
 
 
-fun lighten(color: Color, factor: Float = 0.7f , alpha : Float): Color {
+fun lighten(color: Color, factor: Float = 0.7f, alpha: Float): Color {
     return Color(
         red = color.red + (1 - color.red) * factor,
         green = color.green + (1 - color.green) * factor,
@@ -196,13 +205,14 @@ fun formatDateWithAt(date: Date): String {
 }
 
 const val FILES_DIR = "/files"
+
 /**
  * Stores the given file into app dirs
  * this fun can be modified later into something that shows progress and download a file from remote
  * **/
 fun storeFilesFromRemote(
     context: Context,
-    originalFileName : String ,
+    originalFileName: String,
     fileName: String,
     mimeType: String,
     subDirs: String
@@ -220,7 +230,7 @@ fun storeFilesFromRemote(
             inputStream.skip(if (outputFile.exists()) outputFile.length() else 0L)
         else
             outputFile.createNewFile()
-        outputStream = FileOutputStream(outputFile , true)
+        outputStream = FileOutputStream(outputFile, true)
         inputStream.copyTo(outputStream)
         outputStream.flush()
         getMD5HashForFile(outputFile)
@@ -252,7 +262,6 @@ fun getMD5HashForFile(file: File): String? {
         null
     }
 }
-
 
 
 enum class Keyboard {
@@ -348,7 +357,69 @@ fun extractFrameFromVideo(context: Context, videoUri: Uri, timeMs: Long): Bitmap
     }
 }
 
+fun imageProxyToBitmap(image: ImageProxy, mirrorHorizontally: Boolean = false): Bitmap {
+    val buffer = image.planes[0].buffer
+    val bytes = ByteArray(buffer.remaining())
+    buffer.get(bytes)
+
+    val originalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+
+    val rotationDegrees = image.imageInfo.rotationDegrees
+    val matrix = Matrix().apply {
+        postRotate(rotationDegrees.toFloat())
+        if (mirrorHorizontally) {
+            postScale(-1f, 1f) // Flip horizontally
+        }
+    }
+
+    val rotatedBitmap = Bitmap.createBitmap(
+        originalBitmap,
+        0, 0,
+        originalBitmap.width,
+        originalBitmap.height,
+        matrix,
+        true
+    )
+
+    originalBitmap.recycle() // Recycle old bitmap to free memory
+    return rotatedBitmap
+}
 
 
+/**
+ * handles each backSpace press in the [EmojiPicker] and removes the corresponding character (its either a character or emoji)
+ * */
+fun handleBackspace(input: TextFieldValue): TextFieldValue {
+    val text = input.text
+    val cursor = input.selection.start
+    if (cursor <= 0) return input
+    val iterator = BreakIterator.getCharacterInstance(Locale.getDefault())
+    iterator.setText(text)
+    val prevBoundary = iterator.preceding(cursor)
+    if (prevBoundary == BreakIterator.DONE) return input
+    val newText = text.removeRange(prevBoundary, cursor)
+    return TextFieldValue(
+        text = newText,
+        selection = TextRange(prevBoundary)
+    )
+}
+
+/**
+ * enters a new emoji into the [ChatInputRow]
+ * */
+fun insertEmojiAtCursor(input: TextFieldValue, emoji: String): TextFieldValue {
+    val text = input.text
+    val cursor = input.selection.start
+    val newText = buildString {
+        append(text.substring(0, cursor))
+        append(emoji)
+        append(text.substring(cursor))
+    }
+    val newCursor = cursor + emoji.length
+    return TextFieldValue(
+        text = newText,
+        selection = TextRange(newCursor)
+    )
+}
 
 
