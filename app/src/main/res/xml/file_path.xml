@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+
+
+
+    <cache-path name="cache" path="." />
+    <cache-path name="videoCache" path="videos/" />
+    <cache-path name="imagesCache" path="images/" />
+
+    <!--<external-path name="my_external" path="external" />
+    <external-files-path name="my_external_files" path="external_files" />
+    <external-cache-path name="my_external_cache" path="external_cache" />
+    <external-media-path name="my_external_media" path="external_media" />-->
+</paths>

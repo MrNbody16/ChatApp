@@ -115,10 +115,6 @@ dependencies {
     implementation(libs.androidx.emoji2.bundled)
 
     //camera view
-//    implementation (libs.androidx.camera.core)
-//    implementation (libs.androidx.camera.camera2)
-//    implementation (libs.androidx.camera.view)
-//    implementation (libs.androidx.camera.lifecycle)
     val cameraxVersion = "1.4.2"
     implementation("androidx.camera:camera-core:${cameraxVersion}")
     implementation("androidx.camera:camera-camera2:${cameraxVersion}")
@@ -132,6 +128,10 @@ dependencies {
     implementation("androidx.camera:camera-mlkit-vision:${cameraxVersion}")
     // If you want to additionally use the CameraX Extensions library
     implementation("androidx.camera:camera-extensions:${cameraxVersion}")
+
+    // exoPlayer
+    implementation("androidx.media3:media3-exoplayer:1.6.1")
+    implementation("androidx.media3:media3-ui:1.6.1")
 
 
 }

@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.presentation.theme.DarkModeColor
@@ -66,13 +67,26 @@ sealed class Permissions() {
                             Manifest.permission.READ_MEDIA_VIDEO
                         ) == PackageManager.PERMISSION_GRANTED
             } else
+                ActivityCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+                ) == PackageManager.PERMISSION_GRANTED
+
+        fun checkCameraPermission(context: Context) =
             ActivityCompat.checkSelfPermission(
                 context,
-                Manifest.permission.READ_EXTERNAL_STORAGE
+                Manifest.permission.CAMERA
             ) == PackageManager.PERMISSION_GRANTED
 
-        fun checkCameraPermission(context : Context) =
-            ActivityCompat.checkSelfPermission(context , Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        fun checkVideoPermission(context: Context) =
+            ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED &&
+                    ActivityCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.RECORD_AUDIO
+                    ) == PackageManager.PERMISSION_GRANTED
 
 
         fun mediaPermission(context: Context) = object : Details {
@@ -100,6 +114,7 @@ sealed class Permissions() {
                     )
         }
 
+
         @RequiresApi(value = Build.VERSION_CODES.TIRAMISU)
         fun mediaAudioPermission(context: Context) = object : Details {
             override val permissionTitle: String
@@ -123,31 +138,87 @@ sealed class Permissions() {
                 get() = arrayOf(Manifest.permission.CAMERA)
         }
 
-        fun didPermanentlyDeclinedMedia(context : Context): Boolean {
-            val sp = context.getSharedPreferences(Consts.ConfigSp , Context.MODE_PRIVATE)
-            if(Build.VERSION.SDK_INT >= 33){
+
+        fun videoPermission(context: Context) = object : Details {
+            override val permissionTitle: String
+                get() = context.resources.getString(R.string.videoPermTitle)
+            override val description: String
+                get() = context.resources.getString(R.string.videoPermDescription)
+            override val permoDescription: String
+                get() = context.resources.getString(R.string.videoPermPermoDescription)
+            override val permissions: Array<String>
+                get() = arrayOf(
+                    Manifest.permission.CAMERA,
+                    Manifest.permission.RECORD_AUDIO
+                )
+        }
+
+
+        fun didPermanentlyDeclinedMedia(context: Context): Boolean {
+            val sp = context.getSharedPreferences(Consts.ConfigSp, Context.MODE_PRIVATE)
+            if (Build.VERSION.SDK_INT >= 33) {
                 var videoState = false
                 var imageState = false
-                if(sp.getBoolean(Manifest.permission.READ_MEDIA_IMAGES , false ) == true && ActivityCompat.shouldShowRequestPermissionRationale(context as Activity ,
-                        Manifest.permission.READ_MEDIA_IMAGES) == false)
+                if (sp.getBoolean(
+                        Manifest.permission.READ_MEDIA_IMAGES,
+                        false
+                    ) == true && ActivityCompat.shouldShowRequestPermissionRationale(
+                        context as Activity,
+                        Manifest.permission.READ_MEDIA_IMAGES
+                    ) == false
+                )
                     imageState = true
-                if(sp.getBoolean(Manifest.permission.READ_MEDIA_VIDEO , false) == true && ActivityCompat.shouldShowRequestPermissionRationale(context as Activity ,
-                        Manifest.permission.READ_MEDIA_VIDEO) == false)
+                if (sp.getBoolean(
+                        Manifest.permission.READ_MEDIA_VIDEO,
+                        false
+                    ) == true && ActivityCompat.shouldShowRequestPermissionRationale(
+                        context as Activity,
+                        Manifest.permission.READ_MEDIA_VIDEO
+                    ) == false
+                )
                     videoState = true
-                if(videoState || imageState)
+                if (videoState || imageState)
                     return true
             } else {
-                if(sp.getBoolean(Manifest.permission.READ_EXTERNAL_STORAGE , false) == true && ActivityCompat.shouldShowRequestPermissionRationale(context as Activity ,
-                        Manifest.permission.READ_EXTERNAL_STORAGE) == false)
+                if (sp.getBoolean(
+                        Manifest.permission.READ_EXTERNAL_STORAGE,
+                        false
+                    ) == true && ActivityCompat.shouldShowRequestPermissionRationale(
+                        context as Activity,
+                        Manifest.permission.READ_EXTERNAL_STORAGE
+                    ) == false
+                )
                     return true
             }
             return false
         }
 
-        fun didPermanentlyDeclinedCamera(context : Context) : Boolean {
-            val sp = context.getSharedPreferences(Consts.ConfigSp , Context.MODE_PRIVATE)
-            return sp.getBoolean(Manifest.permission.CAMERA , false) == true && ActivityCompat.shouldShowRequestPermissionRationale(context as Activity ,
-                Manifest.permission.CAMERA) == false
+        fun didPermanentlyDeclinedCamera(context: Context): Boolean {
+            val sp = context.getSharedPreferences(Consts.ConfigSp, Context.MODE_PRIVATE)
+            return sp.getBoolean(
+                Manifest.permission.CAMERA,
+                false
+            ) == true && ActivityCompat.shouldShowRequestPermissionRationale(
+                context as Activity,
+                Manifest.permission.CAMERA
+            ) == false
+        }
+
+        fun didPermanentlyDeclinedVideo(context: Context): Boolean {
+            val sp = context.getSharedPreferences(Consts.ConfigSp, Context.MODE_PRIVATE)
+            return (sp.getBoolean(
+                Manifest.permission.CAMERA,
+                false
+            ) == true && ActivityCompat.shouldShowRequestPermissionRationale(
+                context as Activity,
+                Manifest.permission.CAMERA
+            ) == false) && (sp.getBoolean(
+                Manifest.permission.RECORD_AUDIO,
+                false
+            ) == true && ActivityCompat.shouldShowRequestPermissionRationale(
+                context as Activity,
+                Manifest.permission.RECORD_AUDIO
+            ) == false)
         }
 
     }
@@ -173,7 +244,10 @@ fun PermissionDialog(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .background(if (LocalLightMode.current.value) Color.White else DarkModeColor , RoundedCornerShape(Consts.MessageTopEndRadius) )
+                .background(
+                    if (LocalLightMode.current.value) Color.White else DarkModeColor,
+                    RoundedCornerShape(Consts.MessageTopEndRadius)
+                )
                 .clip(RoundedCornerShape(Consts.MessageTopEndRadius))
                 .padding(16.dp)
         ) {
@@ -242,6 +316,7 @@ fun PermissionDialog(
 @Preview(showBackground = true)
 @Composable
 private fun PermissionDialogPreview() {
-    PermissionDialog(permission = Permissions.mediaPermission(LocalContext.current),
+    PermissionDialog(
+        permission = Permissions.mediaPermission(LocalContext.current),
         isPermanentlyDeclined = false, onDismiss = {}, onGoToAppSettingsClick = {}, onConfirm = {})
 }

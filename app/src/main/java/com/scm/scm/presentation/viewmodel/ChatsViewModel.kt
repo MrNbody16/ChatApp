@@ -242,6 +242,14 @@ class ChatsViewModel(
 
     }
 
+    fun saveBitmapToFile(context: Context, bitmap: Bitmap, filename: String): File {
+        val file = File(context.cacheDir, filename)
+        file.outputStream().use {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, it)
+        }
+        return file
+    }
+
 
     fun clearChat(chatId: String) {
         viewModelScope.launch {

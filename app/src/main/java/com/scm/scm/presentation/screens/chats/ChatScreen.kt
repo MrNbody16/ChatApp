@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
 import android.view.ViewTreeObserver
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,8 +13,12 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
+import androidx.camera.video.FileOutputOptions
+import androidx.camera.video.Recording
+import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
+import androidx.camera.view.video.AudioConfig
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateColorAsState
@@ -31,6 +36,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,6 +54,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -125,7 +132,9 @@ import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
+import androidx.core.util.Consumer
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -153,6 +162,7 @@ import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.components.VideoPlayer
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.screens.setting.SetItem
 import com.scm.scm.presentation.theme.Chambray
@@ -166,6 +176,7 @@ import com.scm.scm.utils.Keyboard
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.PermissionDialog
 import com.scm.scm.utils.Permissions
+import com.scm.scm.utils.createVideoFile
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlpha
@@ -181,6 +192,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 import kotlin.random.Random
 
 
@@ -810,7 +822,7 @@ private fun FullScreenCameraPreview(
     enabled: Boolean,
     title: String? = null,
     cameraController: LifecycleCameraController,
-    viewModel : ChatsViewModel,
+    viewModel: ChatsViewModel,
     startBounds: MutableState<Rect>,
     onPreClosing: () -> Unit,
     onClose: () -> Unit,
@@ -818,8 +830,34 @@ private fun FullScreenCameraPreview(
 ) {
     val density = LocalDensity.current
     val context = LocalContext.current
+    // preview part
     var preview by remember { mutableStateOf(false) }
     var bitmap by remember { mutableStateOf<Bitmap>(generateColoredBitmap(width = 1, height = 1)) }
+    var isVideoTaken by remember { mutableStateOf(false) }
+    var activeRecording: Recording? by remember { mutableStateOf(null) }
+    var tempVideoFile by remember {
+        mutableStateOf<File?>(null)
+    }
+    // permission
+    var displayCameraDialogPermission by remember { mutableStateOf(false) }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { cameraState ->
+        Log.i("ahmadTags", "ChatScreen: Camera ${cameraState}")
+
+    }
+
+    var displayVideoDialPermission by remember { mutableStateOf(false) }
+    val videoPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { perms ->
+        Log.i("ahmadTags", "ChatScreen: Camera ${perms.toString()}")
+    }
+
+
+
+
 
 
     BoxWithConstraints() {
@@ -917,6 +955,8 @@ private fun FullScreenCameraPreview(
                 else {
                     preview = false
                     bitmap = createBitmap(width = 1, height = 1)
+                    tempVideoFile = null
+                    isVideoTaken = false
                 }
             }
         }
@@ -934,103 +974,185 @@ private fun FullScreenCameraPreview(
                 .size(width, height)
                 .alpha(animAlpha.value)
                 .background(Color.Black)
-                .clickable {
-                    scope.launch {
-                        mOnClose()
-                    }
-                }
+                .clickable(
+                    indication = null ,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {}
         ) {
-
-            AnimatedVisibility(
-                visible = !preview,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Box {
-                    CameraPreview(
-                        controller = cameraController,
-                        modifier = Modifier.fillMaxSize(),
-                        onClick = {}
-                    )
-
-                    IconButton(
-                        onClick = {
-                            if(!preview)
-                                scope.launch {
-                                    mOnClose()
-                                }
-                        } ,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .offset( 32.dp , 32.dp )
-                            .background(Color.Black.copy(alpha = 0.4f) , RoundedCornerShape(16.dp))
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(Consts.IconSize) ,
-                            imageVector = Icons.Outlined.ArrowBack ,
-                            contentDescription = stringResource(R.string.icBack),
-                            tint = IconsColor
+            if (Permissions.checkCameraPermission(context)) {
+                AnimatedVisibility(
+                    visible = !preview,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Box {
+                        CameraPreview(
+                            controller = cameraController,
+                            modifier = Modifier.fillMaxSize(),
+                            onClick = {}
                         )
-                    }
 
-
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(
-                                vertical = 32.dp,
-                                horizontal = (LocalConfiguration.current.screenWidthDp.dp / 5)
-                            )
-                            .navigationBarsPadding()
-                            .background(Color.Black.lesserAlpha()),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AnimatedIconButton(
+                        IconButton(
+                            onClick = {
+                                if (!preview)
+                                    scope.launch {
+                                        mOnClose()
+                                    }
+                            },
                             modifier = Modifier
-                                .size(Consts.SmallerProfileImageSize)
-                                .align(alignment = Alignment.CenterStart), icon = flashIcon
+                                .align(Alignment.TopStart)
+                                .offset(32.dp, 32.dp)
+                                .background(
+                                    Color.Black.copy(alpha = 0.4f),
+                                    RoundedCornerShape(16.dp)
+                                )
                         ) {
-                            flashState = Random.nextInt(0, 3)
+                            Icon(
+                                modifier = Modifier.size(Consts.IconSize),
+                                imageVector = Icons.Outlined.ArrowBack,
+                                contentDescription = stringResource(R.string.icBack),
+                                tint = IconsColor
+                            )
                         }
 
                         Box(
                             modifier = Modifier
-                                .padding(bottom = 32.dp)
-                                .align(Alignment.Center)
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(
+                                    vertical = 32.dp,
+                                    horizontal = (LocalConfiguration.current.screenWidthDp.dp / 5)
+                                )
+                                .navigationBarsPadding()
+                                .background(Color.Black.lesserAlpha()),
+                            contentAlignment = Alignment.Center
                         ) {
-                            CameraCaptureButton(
-                                modifier = Modifier.size(60.dp),
-                                onTakePicture = {
-                                    onTakePicture(
-                                        context,
-                                        cameraController,
-                                        isFrontCamera = isSelfieCamera
-                                    ){
-                                        bitmap = it
-                                        preview = true
-                                    }
-                                },
-                                onStartRecording = {},
-                                onStopRecording = {}
-                            )
-                        }
+                            AnimatedIconButton(
+                                modifier = Modifier
+                                    .size(Consts.SmallerProfileImageSize)
+                                    .align(alignment = Alignment.CenterStart), icon = flashIcon
+                            ) {
+                                flashState = Random.nextInt(0, 3)
+                            }
 
-                        AnimatedIconButton(
-                            modifier = Modifier
-                                .size(Consts.SmallerProfileImageSize)
-                                .align(Alignment.CenterEnd),
-                            icon = cameraStateIcon
-                        ) {
-                            isSelfieCamera = !isSelfieCamera
-                            if (isSelfieCamera)
-                                cameraController.cameraSelector =
-                                    CameraSelector.DEFAULT_FRONT_CAMERA
-                            else cameraController.cameraSelector =
-                                CameraSelector.DEFAULT_BACK_CAMERA
+                            Box(
+                                modifier = Modifier
+                                    .padding(bottom = 32.dp)
+                                    .align(Alignment.Center)
+                            ) {
+                                CameraCaptureButton(
+                                    modifier = Modifier.size(60.dp),
+                                    onTakePicture = {
+                                        cameraController.setEnabledUseCases(CameraController.IMAGE_CAPTURE)
+                                        onTakePicture(
+                                            context,
+                                            cameraController,
+                                            isFrontCamera = isSelfieCamera
+                                        ) {
+                                            bitmap = it
+                                            preview = true
+                                        }
+                                    },
+                                    onStartRecording = {
+                                        if (Permissions.checkVideoPermission(context)) {
+                                            cameraController.setEnabledUseCases(CameraController.VIDEO_CAPTURE)
+                                            // we have to handle the video file deleting process
+                                            // or we can create a temp dir in cache and then delete its contents
+                                            // the second option is much much better and i suggest we do this .
+                                            tempVideoFile = createVideoFile(
+                                                context,
+                                                "${viewModel.chat.value.chat.chatId}_${System.currentTimeMillis()}.mp4"
+                                            )
+                                            activeRecording = cameraController.startRecording(
+                                                FileOutputOptions.Builder(tempVideoFile!!).build(),
+                                                AudioConfig.create(true),
+                                                ContextCompat.getMainExecutor(context),
+                                                object : Consumer<VideoRecordEvent> {
+                                                    override fun accept(event: VideoRecordEvent) {
+                                                        if (event is VideoRecordEvent.Finalize) {
+                                                            if (event.hasError()) {
+                                                                Log.e(
+                                                                    "Recording",
+                                                                    "Error: ${event.error}"
+                                                                )
+                                                            } else {
+                                                                Log.d(
+                                                                    "Recording",
+                                                                    "Video saved to: ${event.outputResults.outputUri}"
+                                                                )
+                                                                // preview the video file
+                                                                preview = true
+                                                                isVideoTaken = true
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    "videoSaved",
+                                                                    Toast.LENGTH_LONG
+                                                                ).show()
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            )
+                                        } else {
+                                            isVideoTaken = false
+                                            displayVideoDialPermission = true
+                                        }
+                                    },
+                                    onStopRecording = {
+                                        activeRecording?.stop()
+                                        activeRecording = null
+                                    }
+                                )
+                            }
+
+                            AnimatedIconButton(
+                                modifier = Modifier
+                                    .size(Consts.SmallerProfileImageSize)
+                                    .align(Alignment.CenterEnd),
+                                icon = cameraStateIcon
+                            ) {
+                                isSelfieCamera = !isSelfieCamera
+                                if (isSelfieCamera)
+                                    cameraController.cameraSelector =
+                                        CameraSelector.DEFAULT_FRONT_CAMERA
+                                else cameraController.cameraSelector =
+                                    CameraSelector.DEFAULT_BACK_CAMERA
+                            }
                         }
                     }
                 }
+            } else {
+                PermissionDialog(
+                    permission = Permissions.cameraPermission(context),
+                    isPermanentlyDeclined = Permissions.didPermanentlyDeclinedCamera(context),
+                    onDismiss = {
+                        displayCameraDialogPermission = false
+                    },
+                    onGoToAppSettingsClick = {
+                        displayCameraDialogPermission = false
+                    },
+                    onConfirm = {
+                        displayCameraDialogPermission = false
+                        cameraPermissionLauncher.launch(Permissions.cameraPermission(context).permissions[0])
+                    }
+                )
+            }
+
+            if (displayVideoDialPermission) {
+                PermissionDialog(
+                    permission = Permissions.videoPermission(context),
+                    isPermanentlyDeclined = Permissions.didPermanentlyDeclinedVideo(context),
+                    onDismiss = {
+                        displayVideoDialPermission = false
+                    },
+                    onGoToAppSettingsClick = {
+                        displayVideoDialPermission = false
+                    },
+                    onConfirm = {
+                        displayVideoDialPermission = false
+                        videoPermissionLauncher.launch(Permissions.videoPermission(context).permissions)
+                    }
+                )
             }
 
             AnimatedVisibility(
@@ -1038,18 +1160,32 @@ private fun FullScreenCameraPreview(
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize().clickable(
+                    indication = null ,
+                    interactionSource = remember { MutableInteractionSource() }
+                ){}) {
+                    var bottomBoxHeight by remember {
+                        mutableStateOf(0.dp)
+                    }
+                    var topBarHeight by remember {
+                        mutableStateOf(0.dp)
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.TopCenter)
-                            .statusBarsPadding(),
+                            .statusBarsPadding()
+                            .onGloballyPositioned {coordination ->
+                                topBarHeight = with(density) { coordination.size.height.toDp() }
+                            },
                         horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IcBack() {
                             preview = false
                             bitmap = createBitmap(width = 1, height = 1)
+                            isVideoTaken = false
+                            tempVideoFile = null
                         }
 
                         Spacer(Modifier.width(16.dp))
@@ -1062,20 +1198,37 @@ private fun FullScreenCameraPreview(
                             )
 
                     }
-                    Image(
-                        bitmap = bitmap.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(10.dp))
-                    )
+                    if (!isVideoTaken) {
+                        Image(
+                            bitmap = bitmap.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(10.dp))
+                        )
+                    } else {
+
+                        tempVideoFile?.let {videoFile ->
+                            FileProvider.getUriForFile(
+                                context,
+                                "${context.packageName}.provider",
+                                videoFile
+                            )?.let {videoUri ->
+                                VideoPlayer(videoUri = videoUri , modifier = Modifier.fillMaxSize().padding(bottom = bottomBoxHeight , top = topBarHeight )
+                                    .systemBarsPadding())
+                            }
+                        }
+                    }
 
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
-                            .animateContentSize(), horizontalArrangement = Arrangement.Start,
+                            .animateContentSize()
+                            .onGloballyPositioned {coordination ->
+                                bottomBoxHeight = with(density) {coordination.size.height.toDp()}
+                            }, horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.Bottom
                     ) {
                         var input by remember { mutableStateOf(TextFieldValue()) }
@@ -1233,7 +1386,7 @@ private fun onTakePicture(
 
             override fun onError(exception: ImageCaptureException) {
                 super.onError(exception)
-                Logger.e(TAG , "Failed to capture image" , exception)
+                Logger.e(TAG, "Failed to capture image", exception)
             }
         }
     )
