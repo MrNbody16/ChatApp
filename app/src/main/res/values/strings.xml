@@ -42,9 +42,11 @@
     <string name="mediaPermTitle">Media</string>
     <string name="mediaDescription">Inorder to select media and attach into your messages we need to access image and video</string>
     <string name="mediaPermoDescription">Media permission is permanently declined please grant it in permission in application details settings</string>
+
     <string name="mediaAudioPermTitle">Audio and music</string>
     <string name="mediaAudioDescription">Inorder to select an audio or music file we need to access to audio and music files</string>
     <string name="mediaAudioPermoDescription">Media Audio and music permission is permanently declined and we are not able to show the list of audio files please grant it in permission in application details settings</string>
+
     <string name="cameraPermTitle">Camera</string>
     <string name="cameraDecription">To take photos and later send them in our app</string>
     <string name="cameraPermoDescription">Camera access is permanently declined and we are not able to take pictures please grant it in permission in application details settings</string>
@@ -52,6 +54,10 @@
     <string name="readExternalPermTitle">Read storage access</string>
     <string name="readExternalPermDescription">To preview your media files in storage you need to grant accessing to files</string>
     <string name="readExternalPermoDescription">Inorder to preview your media list we need to grant the permission to files in application details settings</string>
+
+    <string name="videoPermTitle">Capturing Video</string>
+    <string name="videoPermDescription">To capture videos with audio in our you need to grant the permission to audio and camera</string>
+    <string name="videoPermPermoDescription">Audio or camera is permanently declined and we are not able to capture videos please grant them in permission in application details settings</string>
 
     <string name="later">Later</string>
     <string name="confirm">Confirm</string>

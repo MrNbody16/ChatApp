@@ -423,3 +423,19 @@ fun insertEmojiAtCursor(input: TextFieldValue, emoji: String): TextFieldValue {
 }
 
 
+fun Context.checkVideosCacheDir() : File {
+    return File(cacheDir , "videos").also {
+        if(!it.exists())
+            it.mkdirs()
+    }
+}
+
+fun createVideoFile(context : Context , filename : String) : File {
+    val videoCache = context.checkVideosCacheDir()
+    return File(videoCache , filename).also {
+        if (it.exists())
+            it.delete()
+    }
+}
+
+
