@@ -1,6 +1,7 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -233,6 +234,12 @@ class ChatsViewModel(
                 )
             )
         }
+    }
+
+
+    fun sendCapturedImage( capturedImage : Bitmap , caption : String? = null  ) {
+        // image take a process to be send because we need  to store it first then send
+
     }
 
 

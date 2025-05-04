@@ -97,18 +97,13 @@ class MainActivity : ComponentActivity() {
 
 
 
-        setTheme(
-            if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
-                    .getBoolean("lightMode", true)
-            ) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark
-        )
+        setTheme(if (getSharedPreferences(packageName, Context.MODE_PRIVATE).getBoolean("lightMode", true)) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark)
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setTheme(R.style.Theme_Scm)
         setContent {
             StartViews()
-
         }
     }
 }

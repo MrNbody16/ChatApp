@@ -1000,6 +1000,7 @@ private fun ImageMessageModelPrev() {
  * */
 @Composable
 fun EmojiPicker(
+    modifier : Modifier = Modifier,
     enabled: Boolean,
     onBackspacePress: () -> Unit,
     onEmojiSelected: (String) -> Unit,
@@ -1026,7 +1027,9 @@ fun EmojiPicker(
         enter = fadeIn(),
         exit = fadeOut()
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier
+            .then(modifier)
+            .fillMaxWidth()) {
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
