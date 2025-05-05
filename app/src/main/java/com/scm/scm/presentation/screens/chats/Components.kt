@@ -1,10 +1,15 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.content.Context
 import android.util.Log
 import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.camera.core.CameraSelector
+import androidx.camera.view.CameraController
+import androidx.camera.view.LifecycleCameraController
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -15,6 +20,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +30,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,6 +48,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -60,6 +68,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.KeyboardVoice
+import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.Backspace
 import androidx.compose.material.icons.rounded.Check
@@ -68,6 +77,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.SubdirectoryArrowLeft
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,14 +88,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -94,6 +107,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -105,6 +119,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
@@ -127,6 +142,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import coil.compose.AsyncImage
@@ -142,6 +158,9 @@ import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.domain.model.media.MediaFile
+import com.scm.scm.domain.model.media.MediaTypes
+import com.scm.scm.presentation.components.CameraPreview
 import com.scm.scm.presentation.components.ChatInputEditText
 import com.scm.scm.presentation.components.MessageStateImage
 import com.scm.scm.presentation.components.MessageText
@@ -166,6 +185,7 @@ import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.handleBackspace
 import com.scm.scm.utils.insertEmojiAtCursor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.BreakIterator
 import java.util.Date
@@ -518,7 +538,8 @@ fun MessageItemModel(
     chatType: ChatEntity.Type = ChatEntity.Type.PEER,
     showProfile: Boolean = false,
     position: MessageTextPosition = MessageTextPosition.RIGHT,
-    onReplayAction: (UiMessageModel) -> Unit
+    onReplayAction: (UiMessageModel) -> Unit ,
+    onMediaClicked : (UiMessageModel , LayoutCoordinates?) -> Unit
     // we need to show options when they hold the message box
 ) {
     val density = LocalDensity.current
@@ -560,7 +581,7 @@ fun MessageItemModel(
                         }
 
                         MessageEntity.Type.PHOTO -> {
-                            ImageMessageModel(uiMessageModel = message, position = position)
+                            ImageMessageModel(uiMessageModel = message, position = position , onImageClicked = onMediaClicked)
                         }
 
                         else -> {
@@ -578,7 +599,7 @@ fun MessageItemModel(
                         }
 
                         MessageEntity.Type.PHOTO -> {
-                            ImageMessageModel(uiMessageModel = message, position = position)
+                            ImageMessageModel(uiMessageModel = message, position = position, onImageClicked = onMediaClicked)
                         }
 
                         else -> {
@@ -711,7 +732,8 @@ private fun SendMessageItemModelPrev() {
                     ),
                     showProfile = true,
                     position = MessageTextPosition.RIGHT,
-                    onReplayAction = {}
+                    onReplayAction = {} ,
+                    onMediaClicked = { message , coordinates ->  }
                 )
                 MessageItemModel(
                     message = ui.copy(
@@ -723,25 +745,29 @@ private fun SendMessageItemModelPrev() {
                     ),
                     showProfile = true,
                     position = MessageTextPosition.LEFT,
-                    onReplayAction = {}
+                    onReplayAction = {},
+                    onMediaClicked = {message , coordinates -> }
                 )
                 MessageItemModel(
                     message = ui,
                     showProfile = true,
                     position = MessageTextPosition.RIGHT,
-                    onReplayAction = {}
+                    onReplayAction = {} ,
+                    onMediaClicked = { message , coordinates ->  }
                 )
                 MessageItemModel(
                     message = ui,
                     showProfile = true,
                     position = MessageTextPosition.RIGHT,
-                    onReplayAction = {}
+                    onReplayAction = {} ,
+                    onMediaClicked = { message , coordinates ->  }
                 )
                 MessageItemModel(
                     message = ui,
                     showProfile = true,
                     position = MessageTextPosition.RIGHT,
-                    onReplayAction = {}
+                    onReplayAction = {} ,
+                    onMediaClicked = { message , coordinates ->  }
                 )
             }
         }
@@ -874,7 +900,8 @@ fun MessageStatusAndSendTime(
 fun ImageMessageModel(
     modifier: Modifier = Modifier,
     uiMessageModel: UiMessageModel,
-    position: MessageTextPosition = MessageTextPosition.RIGHT
+    position: MessageTextPosition = MessageTextPosition.RIGHT,
+    onImageClicked : (UiMessageModel, LayoutCoordinates?) -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -882,6 +909,7 @@ fun ImageMessageModel(
             .background(MessageBoxGradientColor(position), RoundedCornerShape(Consts.MessageRadius))
     ) {
         Column {
+            var coornidations by remember { mutableStateOf<LayoutCoordinates?>(null) }
             if (uiMessageModel.file?.isNotEmpty() == true) {
                 val imageItem =
                     "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessageModel.file!!.first().fileName}.${uiMessageModel.file!!.first().mimeType}"
@@ -896,7 +924,11 @@ fun ImageMessageModel(
                                 topStart = Consts.MessageRadius,
                                 topEnd = Consts.MessageRadius
                             )
-                        ),
+                        ).safeClickable {
+                            onImageClicked(uiMessageModel,coornidations)
+                        }.onGloballyPositioned { coordinates ->
+                            coornidations = coordinates
+                        },
                     contentDescription = null,
                     contentScale = ContentScale.Inside
                 )
@@ -987,7 +1019,7 @@ private fun ImageMessageModelPrev() {
                 Spacer(Modifier.height(16.dp))
                 Row {
                     Spacer(Modifier.width(16.dp))
-                    ImageMessageModel(uiMessageModel = ui)
+                    ImageMessageModel(uiMessageModel = ui) { message , coordinates ->  }
                 }
             }
         }
@@ -1130,7 +1162,181 @@ private fun EmojiPreview() {
 
 
 
+@Composable
+internal fun LazyGridItemScope.SmallCameraPreview(
+    totalWidth: Dp,
+    context: Context,
+    onClick: (controller: LifecycleCameraController, MutableState<LayoutCoordinates?>) -> Unit
+) {
+    var coordinates = remember {
+        mutableStateOf<LayoutCoordinates?>(null)
+    }
+    Box(
+        modifier = Modifier
+            .size((totalWidth / 3))
+            .padding(4.dp)
+            .clip(RoundedCornerShape(topStart = 8.dp))
+            .onGloballyPositioned {
+                coordinates.value = it
+            }
+            .clipToBounds(),
+        contentAlignment = Alignment.Center
+    ) {
+        val controller = remember {
+            LifecycleCameraController(context.applicationContext).apply {
+                setEnabledUseCases(
+                    CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
+                )
+                cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
+            }
+        }
+        CameraPreview(
+            controller = controller,
+            modifier = Modifier.matchParentSize(),
+            onClick = {
+                onClick(controller, coordinates)
+            }
+        )
+    }
+}
 
+@Composable
+internal fun LazyGridItemScope.SmallMediaItems(totalWidth: Dp, index: Int, item: MediaFile) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .padding(vertical = 4.dp)
+            .clickable {
+                Log.i("CameraClick", "SmallMediaItems: ")
+            }
+    ) {
+        val model = remember {
+            if (item.type == MediaTypes.IMAGE) {
+                item.uri
+            } else {
+                item.thumbNail
+            }
+        }
+        if (item.thumbNail == null && item.type == MediaTypes.VIDEO)
+            Image(
+                modifier = Modifier.size((totalWidth / 3) - 12.dp),
+                imageVector = Icons.Outlined.VideoLibrary,
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
+                contentDescription = null
+            )
+        else
+            AsyncImage(
+                model,
+                modifier = Modifier.size((totalWidth / 3) - 12.dp),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+            )
+    }
+}
+
+
+
+@Composable
+fun CameraCaptureButton(
+    modifier: Modifier = Modifier,
+    onTakePicture: () -> Unit,
+    onStartRecording: () -> Unit,
+    onStopRecording: () -> Unit
+) {
+    var isRecording by remember { mutableStateOf(false) }
+    var isPressed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val centerColor by animateColorAsState(
+        targetValue = when {
+            isRecording -> Color.Red
+            isPressed -> Color.White
+            else -> Color.Transparent
+        }
+    )
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .background(Color.Transparent, shape = CircleShape)
+            .border(width = 4.dp, color = Color.White, shape = CircleShape)
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        isPressed = true
+                        var didRecord = false
+                        val job = scope.launch {
+                            delay(1000)
+                            isRecording = true
+                            onStartRecording()
+                            didRecord = true
+                        }
+                        val success = tryAwaitRelease()
+                        job.cancel()
+                        isPressed = false
+                        if (!didRecord && success)
+                            onTakePicture()
+                        else {
+                            isRecording = false
+                            onStopRecording()
+                        }
+                    }
+                )
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        if (isPressed) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(6.dp) // Space between center and border
+                    .background(centerColor, shape = CircleShape)
+            )
+        }
+    }
+}
+
+
+@Composable
+fun ConfirmationDialog(
+    title: String,
+    message: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = title,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Start
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = message, textAlign = TextAlign.Start)
+                Spacer(modifier = Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text("Cancel")
+                    }
+                    TextButton(onClick = onConfirm) {
+                        Text("Delete", color = Color.Red)
+                    }
+                }
+            }
+        }
+    }
+}
 
 
 

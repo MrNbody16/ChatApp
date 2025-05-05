@@ -31,11 +31,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import android.graphics.Matrix
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.Dp
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.scm.scm.dataStore
@@ -435,6 +440,14 @@ fun createVideoFile(context : Context , filename : String) : File {
     return File(videoCache , filename).also {
         if (it.exists())
             it.delete()
+    }
+}
+
+@Composable
+fun statusBarHeight() : Dp {
+    val insets = WindowInsets.statusBars
+    return with(LocalDensity.current) {
+        insets.getTop(this).toDp()
     }
 }
 

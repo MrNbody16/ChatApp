@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
@@ -172,6 +173,7 @@ import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.utils.Consts
+import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.Keyboard
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.PermissionDialog
@@ -188,6 +190,7 @@ import com.scm.scm.utils.handleBackspace
 import com.scm.scm.utils.imageProxyToBitmap
 import com.scm.scm.utils.insertEmojiAtCursor
 import com.scm.scm.utils.keyboardAsState
+import com.scm.scm.utils.statusBarHeight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -229,6 +232,11 @@ fun ChatScreen(
     val mediaFiles by viewModel.mediaFiles.collectAsStateWithLifecycle()
     var displayMediaDialogPermissions by remember { mutableStateOf(false) }
     var displayCameraDialogPermission by remember { mutableStateOf(false) }
+    // Camera Media
+    // camera size state
+    var isCameraFullScreen by remember { mutableStateOf(false) }
+    var gridBounds = remember { mutableStateOf<Rect?>(null) }
+    var cameraController = remember { mutableStateOf<LifecycleCameraController?>(null) }
     // MediaSelection Request Permission
     val mediaPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -243,7 +251,11 @@ fun ChatScreen(
         Log.i("ahmadTags", "ChatScreen: Camera ${cameraState}")
 
     }
-
+    // Expandable media preview
+    var expandMediaView by remember { mutableStateOf(false) }
+    // for now the type of the mediaModel is UiModel
+    var selectedMediaModel by remember { mutableStateOf<UiMessageModel?>(null) }
+    var selectedMediaMessagePosition = remember { mutableStateOf<Rect?>(null) }
 
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo }
@@ -272,10 +284,6 @@ fun ChatScreen(
             }
         }
     }
-    // camera size state
-    var isCameraFullScreen by remember { mutableStateOf(false) }
-    var gridBounds = remember { mutableStateOf<Rect?>(null) }
-    var cameraController = remember { mutableStateOf<LifecycleCameraController?>(null) }
 
 
     val light = LocalLightMode.current
@@ -615,6 +623,20 @@ fun ChatScreen(
                                     else MessageTextPosition.LEFT,
                                 onReplayAction = { replayOnMessage ->
                                     replyMessage = replayOnMessage
+                                },
+                                onMediaClicked = { message, coordinates ->
+                                    coordinates?.let {
+                                        val position = it.localToWindow(Offset.Zero)
+                                        val size = it.size
+                                        selectedMediaMessagePosition.value = Rect(
+                                            position.x,
+                                            position.y,
+                                            position.x + size.width,
+                                            position.y + size.height
+                                        )
+                                        selectedMediaModel = message
+                                        expandMediaView = true
+                                    }
                                 }
                             )
                             if (visibleItems.value.contains(uiMessages.indexOf(message)) &&
@@ -669,6 +691,19 @@ fun ChatScreen(
                 }
             }
 
+
+            if (expandMediaView && selectedMediaModel != null ) {
+                selectedMediaMessagePosition?.let { position ->
+                    FullScreenMediaPreview(
+                        uiMessage = selectedMediaModel!!,
+                        startBounds = position as MutableState<Rect>,
+                        onClose = {
+                            expandMediaView = false
+                            selectedMediaModel = null
+                            selectedMediaMessagePosition.value = null
+                        })
+                }
+            }
         }
 
 
@@ -697,121 +732,6 @@ fun ChatScreen(
                 onDismiss = { showDeleteChatDialog = false }
             )
         }
-    }
-}
-
-@Composable
-fun ConfirmationDialog(
-    title: String,
-    message: String,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.Start
-            ) {
-                Text(
-                    text = title,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Start
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(text = message, textAlign = TextAlign.Start)
-                Spacer(modifier = Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("Cancel")
-                    }
-                    TextButton(onClick = onConfirm) {
-                        Text("Delete", color = Color.Red)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun LazyGridItemScope.SmallCameraPreview(
-    totalWidth: Dp,
-    context: Context,
-    onClick: (controller: LifecycleCameraController, MutableState<LayoutCoordinates?>) -> Unit
-) {
-    var coordinates = remember {
-        mutableStateOf<LayoutCoordinates?>(null)
-    }
-    Box(
-        modifier = Modifier
-            .size((totalWidth / 3))
-            .padding(4.dp)
-            .clip(RoundedCornerShape(topStart = 8.dp))
-            .onGloballyPositioned {
-                coordinates.value = it
-            }
-            .clipToBounds(),
-        contentAlignment = Alignment.Center
-    ) {
-        val controller = remember {
-            LifecycleCameraController(context.applicationContext).apply {
-                setEnabledUseCases(
-                    CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
-                )
-                cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-            }
-        }
-        CameraPreview(
-            controller = controller,
-            modifier = Modifier.matchParentSize(),
-            onClick = {
-                onClick(controller, coordinates)
-            }
-        )
-    }
-}
-
-@Composable
-fun LazyGridItemScope.SmallMediaItems(totalWidth: Dp, index: Int, item: MediaFile) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .padding(vertical = 4.dp)
-            .clickable {
-                Log.i("CameraClick", "SmallMediaItems: ")
-            }
-    ) {
-        val model = remember {
-            if (item.type == MediaTypes.IMAGE) {
-                item.uri
-            } else {
-                item.thumbNail
-            }
-        }
-        if (item.thumbNail == null && item.type == MediaTypes.VIDEO)
-            Image(
-                modifier = Modifier.size((totalWidth / 3) - 12.dp),
-                imageVector = Icons.Outlined.VideoLibrary,
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface),
-                contentDescription = null
-            )
-        else
-            AsyncImage(
-                model,
-                modifier = Modifier.size((totalWidth / 3) - 12.dp),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-            )
     }
 }
 
@@ -975,7 +895,7 @@ private fun FullScreenCameraPreview(
                 .alpha(animAlpha.value)
                 .background(Color.Black)
                 .clickable(
-                    indication = null ,
+                    indication = null,
                     interactionSource = remember { MutableInteractionSource() }
                 ) {}
         ) {
@@ -1071,16 +991,23 @@ private fun FullScreenCameraPreview(
                                                     override fun accept(event: VideoRecordEvent) {
                                                         if (event is VideoRecordEvent.Finalize) {
                                                             if (event.hasError()) {
-                                                                Log.e(
-                                                                    "Recording",
-                                                                    "Error: ${event.error}"
+                                                                Logger.e(
+                                                                    TAG,
+                                                                    "Error while recording with code ${event.error}",
+                                                                    event.cause ?: Throwable()
                                                                 )
+                                                                // we need to show an error or something
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    "Recording Failed",
+                                                                    Toast.LENGTH_LONG
+                                                                ).show()
+                                                                isVideoTaken = false
+                                                                preview = false
+                                                                activeRecording?.stop()
+                                                                activeRecording = null
                                                             } else {
-                                                                Log.d(
-                                                                    "Recording",
-                                                                    "Video saved to: ${event.outputResults.outputUri}"
-                                                                )
-                                                                // preview the video file
+                                                                // preview the video file and we need to fix the file issues
                                                                 preview = true
                                                                 isVideoTaken = true
                                                                 Toast.makeText(
@@ -1160,10 +1087,13 @@ private fun FullScreenCameraPreview(
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {
-                Box(modifier = Modifier.fillMaxSize().clickable(
-                    indication = null ,
-                    interactionSource = remember { MutableInteractionSource() }
-                ){}) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) {}) {
                     var bottomBoxHeight by remember {
                         mutableStateOf(0.dp)
                     }
@@ -1175,7 +1105,7 @@ private fun FullScreenCameraPreview(
                             .fillMaxWidth()
                             .align(Alignment.TopCenter)
                             .statusBarsPadding()
-                            .onGloballyPositioned {coordination ->
+                            .onGloballyPositioned { coordination ->
                                 topBarHeight = with(density) { coordination.size.height.toDp() }
                             },
                         horizontalArrangement = Arrangement.Start,
@@ -1208,14 +1138,18 @@ private fun FullScreenCameraPreview(
                         )
                     } else {
 
-                        tempVideoFile?.let {videoFile ->
+                        tempVideoFile?.let { videoFile ->
                             FileProvider.getUriForFile(
                                 context,
                                 "${context.packageName}.provider",
                                 videoFile
-                            )?.let {videoUri ->
-                                VideoPlayer(videoUri = videoUri , modifier = Modifier.fillMaxSize().padding(bottom = bottomBoxHeight , top = topBarHeight )
-                                    .systemBarsPadding())
+                            )?.let { videoUri ->
+                                VideoPlayer(
+                                    videoUri = videoUri, modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(bottom = bottomBoxHeight, top = topBarHeight)
+                                        .systemBarsPadding()
+                                )
                             }
                         }
                     }
@@ -1226,8 +1160,8 @@ private fun FullScreenCameraPreview(
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
                             .animateContentSize()
-                            .onGloballyPositioned {coordination ->
-                                bottomBoxHeight = with(density) {coordination.size.height.toDp()}
+                            .onGloballyPositioned { coordination ->
+                                bottomBoxHeight = with(density) { coordination.size.height.toDp() }
                             }, horizontalArrangement = Arrangement.Start,
                         verticalAlignment = Alignment.Bottom
                     ) {
@@ -1338,8 +1272,8 @@ private fun FullScreenCameraPreview(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .background(
-                                            if(LocalLightMode.current.value) Color.White else
-                                            DarkModeColor
+                                            if (LocalLightMode.current.value) Color.White else
+                                                DarkModeColor
                                         )
                                 ) {
                                     EmojiPicker(
@@ -1387,65 +1321,6 @@ private fun onTakePicture(
 }
 
 
-@Composable
-fun CameraCaptureButton(
-    modifier: Modifier = Modifier,
-    onTakePicture: () -> Unit,
-    onStartRecording: () -> Unit,
-    onStopRecording: () -> Unit
-) {
-    var isRecording by remember { mutableStateOf(false) }
-    var isPressed by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    val centerColor by animateColorAsState(
-        targetValue = when {
-            isRecording -> Color.Red
-            isPressed -> Color.White
-            else -> Color.Transparent
-        }
-    )
-    Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .background(Color.Transparent, shape = CircleShape)
-            .border(width = 4.dp, color = Color.White, shape = CircleShape)
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onPress = {
-                        isPressed = true
-                        var didRecord = false
-                        val job = scope.launch {
-                            delay(1000)
-                            isRecording = true
-                            onStartRecording()
-                            didRecord = true
-                        }
-                        val success = tryAwaitRelease()
-                        job.cancel()
-                        isPressed = false
-                        if (!didRecord && success)
-                            onTakePicture()
-                        else {
-                            isRecording = false
-                            onStopRecording()
-                        }
-                    }
-                )
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        if (isPressed) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(6.dp) // Space between center and border
-                    .background(centerColor, shape = CircleShape)
-            )
-        }
-    }
-}
-
-
 @Preview(showBackground = true)
 @Composable
 private fun ChatScreenPrev() {
@@ -1464,6 +1339,102 @@ private fun ChatScreenPrev() {
         snackbarRunScop = rememberCoroutineScope()
     }
     ChatScreen(viewModel = chatsViewModel)
+}
+
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@Composable
+private fun FullScreenMediaPreview(
+    modifier: Modifier = Modifier,
+    uiMessage: UiMessageModel,
+    startBounds : MutableState<Rect> ,
+    onClose : () -> Unit ,
+    ) {
+    val density = LocalDensity.current
+    val context = LocalContext.current
+    val conf = LocalConfiguration.current
+
+    BoxWithConstraints {
+        val startX = startBounds.value.left
+        val startY = startBounds.value.top
+        val startW = startBounds.value.width
+        val startH = startBounds.value.height
+
+        val targetW = constraints.maxWidth.toFloat()
+        // how much the height should be ??
+        val targetH = constraints.maxHeight.toFloat()
+
+        val animX = remember { Animatable(startX) }
+        val animY = remember { Animatable(startY) }
+        val animW = remember { Animatable(startW) }
+        val animH = remember { Animatable(startH) }
+
+        val animAlpha = remember { Animatable(1f) }
+        val scope = rememberCoroutineScope()
+
+        LaunchedEffect(Unit) {
+            coroutineScope {
+                launch { animX.animateTo(0f , animationSpec = tween(200)) }
+                launch { animY.animateTo(0f , animationSpec = tween(200)) }
+                launch { animW.animateTo(targetW , animationSpec = tween(200)) }
+                launch { animH.animateTo(targetH , animationSpec = tween(200)) }
+            }
+        }
+
+        val offsetX = with (density) {animX.value.toDp()}
+        val offsetY = with (density) {animY.value.toDp()}
+        val width = with (density) {animW.value.toDp()}
+        val height = with (density) {animH.value.toDp()}
+
+        val mOnClose = suspend {
+            // Animate in parallel back to start bounds
+            coroutineScope {
+                launch { animX.animateTo(startX, tween(150)) }
+                launch { animY.animateTo(startY, tween(150)) }
+                launch { animW.animateTo(startW, tween(150)) }
+                launch { animH.animateTo(startH, tween(150)) }
+                launch { animAlpha.animateTo(0f, tween(150)) }
+            }
+            onClose()
+        }
+
+        BackHandler(enabled = true) {
+            scope.launch {
+                mOnClose()
+            }
+        }
+
+        Box(
+            modifier = Modifier.offset(offsetX , offsetY)
+                .fillMaxSize()
+                .alpha(animAlpha.value)
+                .background(Color.Black)
+                .clickable(indication = null ,
+                    interactionSource = remember { MutableInteractionSource() }) {} ,
+            contentAlignment = Alignment.Center
+        ) {
+
+            if (uiMessage.file?.isNotEmpty() == true) {
+                val imageItem =
+                    "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessage.file!!.first().fileName}.${uiMessage.file!!.first().mimeType}"
+                AsyncImage(
+                    model = imageItem,
+                    modifier = Modifier
+                        .size(width , height),
+                    contentDescription = null,
+                    contentScale = ContentScale.Inside
+                )
+            }
+
+            Row(
+                modifier  = Modifier.background(Color.Red).fillMaxWidth()
+                    .height(156.dp + statusBarHeight())
+                    .align(Alignment.TopCenter)
+            ) {}
+            Column(modifier = Modifier.fillMaxWidth().height(156.dp).background(Color.Green).navigationBarsPadding().align(Alignment.BottomCenter)){}
+
+        }
+    }
 }
 
 
