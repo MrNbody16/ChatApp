@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalSharedTransitionScope
@@ -24,6 +25,8 @@ import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.R
 import com.scm.scm.broadcasts.BootReceiver
+import com.scm.scm.broadcasts.connectivityObserver.ConnectivityObserver
+import com.scm.scm.broadcasts.connectivityObserver.NetworkConnectivityObserver
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.encryption.AES256CBC
@@ -39,6 +42,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 class MainActivity : ComponentActivity() {
 
+
     @OptIn(ExperimentalEncodingApi::class)
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +57,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setTheme(R.style.Theme_Scm)
+
         setContent {
+            val status by NetworkConnectivityObserver(applicationContext).observe().collectAsStateWithLifecycle(
+                initialValue = ConnectivityObserver.Status.Unavailable
+            )
             StartViews()
 
         }

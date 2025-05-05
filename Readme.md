@@ -38,7 +38,8 @@
             │   │   ├── MainActivity.kt
             │   │   ├── fragments/
             │   ├── viewmodel/
-            │       ├── MainViewModel.kt
+            │       ├── 
+MainViewModel.kt
             │
             ├── domain/
             │   ├── model/
