@@ -1338,14 +1338,8 @@ private fun FullScreenCameraPreview(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .background(
-                                            Brush.linearGradient(
-                                                colors = listOf(
-                                                    DarkModeColor.copy(alpha = 1f),
-                                                    DarkModeColor.copy(alpha = 1f),
-                                                ),
-                                                start = Offset(0f, Float.POSITIVE_INFINITY),
-                                                end = Offset(Float.POSITIVE_INFINITY, 0f)
-                                            )
+                                            if(LocalLightMode.current.value) Color.White else
+                                            DarkModeColor
                                         )
                                 ) {
                                     EmojiPicker(
