@@ -36,6 +36,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,6 +114,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -164,6 +167,7 @@ import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.components.VideoPlayer
+import com.scm.scm.presentation.components.ZoomableBox
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.screens.setting.SetItem
 import com.scm.scm.presentation.theme.Chambray
@@ -178,12 +182,14 @@ import com.scm.scm.utils.Keyboard
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.PermissionDialog
 import com.scm.scm.utils.Permissions
+import com.scm.scm.utils.chatDateFormatter
 import com.scm.scm.utils.createVideoFile
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
 import com.scm.scm.utils.ext.textAlpha
+import com.scm.scm.utils.formatDateWithAt
 import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
 import com.scm.scm.utils.handleBackspace
@@ -303,6 +309,9 @@ fun ChatScreen(
                 contentScale = ContentScale.FillBounds,
                 painter = painterResource(if (LocalLightMode.current.value) R.drawable.light_background else R.drawable.background_dark)
             )
+
+
+
             Scaffold(
                 containerColor = Color.Transparent,
                 modifier = modifier
@@ -665,6 +674,8 @@ fun ChatScreen(
                         }
                     }
                 }
+
+
             }
 
             if (isCameraFullScreen && cameraController.value != null) {
@@ -692,7 +703,7 @@ fun ChatScreen(
             }
 
 
-            if (expandMediaView && selectedMediaModel != null ) {
+            if (expandMediaView && selectedMediaModel != null) {
                 selectedMediaMessagePosition?.let { position ->
                     FullScreenMediaPreview(
                         uiMessage = selectedMediaModel!!,
@@ -704,6 +715,8 @@ fun ChatScreen(
                         })
                 }
             }
+
+
         }
 
 
@@ -1347,9 +1360,9 @@ private fun ChatScreenPrev() {
 private fun FullScreenMediaPreview(
     modifier: Modifier = Modifier,
     uiMessage: UiMessageModel,
-    startBounds : MutableState<Rect> ,
-    onClose : () -> Unit ,
-    ) {
+    startBounds: MutableState<Rect>,
+    onClose: () -> Unit,
+) {
     val density = LocalDensity.current
     val context = LocalContext.current
     val conf = LocalConfiguration.current
@@ -1374,17 +1387,17 @@ private fun FullScreenMediaPreview(
 
         LaunchedEffect(Unit) {
             coroutineScope {
-                launch { animX.animateTo(0f , animationSpec = tween(200)) }
-                launch { animY.animateTo(0f , animationSpec = tween(200)) }
-                launch { animW.animateTo(targetW , animationSpec = tween(200)) }
-                launch { animH.animateTo(targetH , animationSpec = tween(200)) }
+                launch { animX.animateTo(0f, animationSpec = tween(200)) }
+                launch { animY.animateTo(0f, animationSpec = tween(200)) }
+                launch { animW.animateTo(targetW, animationSpec = tween(200)) }
+                launch { animH.animateTo(targetH, animationSpec = tween(200)) }
             }
         }
 
-        val offsetX = with (density) {animX.value.toDp()}
-        val offsetY = with (density) {animY.value.toDp()}
-        val width = with (density) {animW.value.toDp()}
-        val height = with (density) {animH.value.toDp()}
+        val offsetX = with(density) { animX.value.toDp() }
+        val offsetY = with(density) { animY.value.toDp() }
+        val width = with(density) { animW.value.toDp() }
+        val height = with(density) { animH.value.toDp() }
 
         val mOnClose = suspend {
             // Animate in parallel back to start bounds
@@ -1405,34 +1418,104 @@ private fun FullScreenMediaPreview(
         }
 
         Box(
-            modifier = Modifier.offset(offsetX , offsetY)
-                .fillMaxSize()
+            modifier = Modifier
+                .offset(offsetX, offsetY)
+//                .fillMaxSize()
+                .size(width, height)
                 .alpha(animAlpha.value)
                 .background(Color.Black)
-                .clickable(indication = null ,
-                    interactionSource = remember { MutableInteractionSource() }) {} ,
+                .systemBarsPadding()
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }) {},
             contentAlignment = Alignment.Center
         ) {
-
+            var barsVisibilityState by remember { mutableStateOf(true) }
             if (uiMessage.file?.isNotEmpty() == true) {
                 val imageItem =
                     "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessage.file!!.first().fileName}.${uiMessage.file!!.first().mimeType}"
-                AsyncImage(
-                    model = imageItem,
-                    modifier = Modifier
-                        .size(width , height),
-                    contentDescription = null,
-                    contentScale = ContentScale.Inside
-                )
+                ZoomableBox(
+
+                    onTab = {
+                        barsVisibilityState = !barsVisibilityState
+                    }
+                ) {
+                    AsyncImage(
+                        model = imageItem,
+                        modifier = Modifier
+                            .size(width, height)
+                            .graphicsLayer{
+                                scaleX = this@ZoomableBox.scale
+                                scaleY = this@ZoomableBox.scale
+                                translationX = this@ZoomableBox.offsetX
+                                translationY = this@ZoomableBox.offsetY
+                            }
+                        ,
+                        contentDescription = null,
+                    )
+                }
+            }
+            Box(modifier = Modifier
+                .align(Alignment.TopCenter)
+            ) {
+                AnimatedVisibility(
+                    visible = barsVisibilityState,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .background(Color.Black.textAlpha())
+                            .fillMaxWidth()
+                    ) {
+                        IcBack {
+                            scope.launch {
+                                mOnClose()
+                            }
+                        }
+
+                        Spacer(Modifier.width(16.dp))
+
+                        Column(
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.Start,
+                        ) {
+                            Text(
+                                text = uiMessage.senderInfo.user.name,
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = formatDateWithAt(uiMessage.messageModel.message.sendTime),
+                                color = Color.White,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                        }
+                    }
+                }
             }
 
-            Row(
-                modifier  = Modifier.background(Color.Red).fillMaxWidth()
-                    .height(156.dp + statusBarHeight())
-                    .align(Alignment.TopCenter)
-            ) {}
-            Column(modifier = Modifier.fillMaxWidth().height(156.dp).background(Color.Green).navigationBarsPadding().align(Alignment.BottomCenter)){}
-
+            Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+            AnimatedVisibility(visible = barsVisibilityState , enter = fadeIn() , exit = fadeOut()) {
+                if (uiMessage.messageModel.message.content.isNotEmpty())
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.Black.textAlpha())
+                            .navigationBarsPadding()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = uiMessage.messageModel.message.content,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+            }
+                }
         }
     }
 }

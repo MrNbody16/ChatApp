@@ -165,7 +165,7 @@ fun generateColoredBitmap(
     return bitmap
 }
 
-
+// has bug
 fun chatDateFormatter(date: Date): String {
     val calendar = Calendar.getInstance()
     calendar.time = date

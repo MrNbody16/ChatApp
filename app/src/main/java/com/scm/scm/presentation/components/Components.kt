@@ -6,9 +6,12 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,15 +66,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -247,12 +255,14 @@ fun PreviewImage(
     onClose: () -> Unit
 ) {
 
-    Scaffold(containerColor = Color.Black,
+    Scaffold(
+        containerColor = Color.Black,
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding(),
         topBar = {
-            TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black),
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black),
                 title = {
                     val x =
                         participants.find { it.user.userUuid == media[currentIndex].message.sender }
@@ -340,7 +350,8 @@ fun BottomSelectableNav(
             Column(
                 verticalArrangement = Arrangement.Bottom,
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.clickable(indication = null ,
+                modifier = Modifier.clickable(
+                    indication = null,
                     interactionSource = remember { MutableInteractionSource() }) {
                     onItemSelectChange(index)
                 }
@@ -415,10 +426,10 @@ private fun BottomSelectableNavPrev() {
 
 @Composable
 fun CameraPreview(
-    modifier: Modifier = Modifier ,
-    controller : LifecycleCameraController ,
-    onClick : (View?) -> Unit
-    ){
+    modifier: Modifier = Modifier,
+    controller: LifecycleCameraController,
+    onClick: (View?) -> Unit
+) {
     val lifecycleOwner = LocalLifecycleOwner.current
     AndroidView(
         factory = {
@@ -433,7 +444,8 @@ fun CameraPreview(
                 })
             }
         },
-        modifier = Modifier.then(modifier)
+        modifier = Modifier
+            .then(modifier)
             .clipToBounds(),
     )
 }
@@ -455,7 +467,7 @@ private fun CameraPreviewPrev() {
     ) {
         CameraPreview(
             controller = controller,
-            modifier = Modifier.fillMaxSize() ,
+            modifier = Modifier.fillMaxSize(),
             onClick = {
 
             }
@@ -503,6 +515,71 @@ fun VideoPlayer(
         }
     )
 }
+
+
+@Composable
+fun ZoomableBox(
+    modifier: Modifier = Modifier,
+    minScale: Float = 0.1f,
+    maxScale: Float = 5f,
+    onTab: ((Offset) -> Unit)? = null,
+    onDoubleTab: ((Offset) -> Unit)? = null,
+    content: @Composable ZoomableBoxScope.() -> Unit
+){
+    var scale by remember { mutableStateOf(1f) }
+    var offsetX by remember { mutableStateOf(0f) }
+    var offsetY by remember { mutableStateOf(0f) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    Box(
+        modifier = modifier
+            .clip(RectangleShape)
+            .onSizeChanged { size = it }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onDoubleTap = {offset ->
+                        val targetScale = 2f.coerceIn(minScale, maxScale)
+                        val newScale = if (scale < targetScale) targetScale else 1f
+
+                        val relativeX = offset.x - size.width / 2f
+                        val relativeY = offset.y - size.height / 2f
+
+                        val scaleChange = newScale / scale
+                        offsetX = (offsetX - relativeX) * scaleChange + relativeX
+                        offsetY = (offsetY - relativeY) * scaleChange + relativeY
+                        scale = newScale
+
+                        onDoubleTab?.invoke(offset)
+                    },
+                    onTap = onTab
+                )
+            }.pointerInput(Unit) {
+                detectTransformGestures { _, pan, zoom, _ ->
+                    scale = maxOf(minScale, minOf(scale * zoom, maxScale))
+                    val maxX = (size.width * (scale - 1)) / 2
+                    val minX = -maxX
+                    offsetX = maxOf(minX, minOf(maxX, offsetX + pan.x))
+                    val maxY = (size.height * (scale - 1)) / 2
+                    val minY = -maxY
+                    offsetY = maxOf(minY, minOf(maxY, offsetY + pan.y))
+                }
+            }
+    ) {
+        val scope = ZoomableBoxScopeImpl(scale, offsetX, offsetY)
+        scope.content()
+    }
+}
+
+interface ZoomableBoxScope {
+    val scale: Float
+    val offsetX: Float
+    val offsetY: Float
+}
+
+private data class ZoomableBoxScopeImpl(
+    override val scale: Float,
+    override val offsetX: Float,
+    override val offsetY: Float
+) : ZoomableBoxScope
 
 
 
