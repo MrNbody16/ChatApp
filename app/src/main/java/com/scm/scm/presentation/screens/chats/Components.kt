@@ -200,9 +200,10 @@ fun ChatInputRow(
     selectedFilesInfo: List<FileItemEntity>,
     onSendClick: () -> Unit,
     onRecordClick: () -> Unit,
+    recordBtn : @Composable () -> Unit,
     onAttachFileClick: () -> Unit,
     onClearReply: () -> Unit,
-    onReplyMessage: UiMessageModel? = null
+    onReplyMessage: UiMessageModel? = null ,
 ) {
     var replayHeight by remember { mutableStateOf(0) }
     var showEmojis by remember { mutableStateOf(false) }
@@ -409,19 +410,7 @@ fun ChatInputRow(
                     )
                     // Microphone Icon
                     Spacer(modifier = Modifier.width(24.dp))
-                    Icon(
-                        imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
-                        contentDescription = stringResource(R.string.icRecord),
-                        modifier = Modifier
-                            .size(Consts.IconSize)
-                            .clip(CircleShape)
-                            .safeClickable {
-                                onRecordClick()
-                            },
-                        tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                            0.5f
-                        )// Fixed size for the microphone icon
-                    )
+                    recordBtn()
                 }
             }
         }
@@ -526,7 +515,22 @@ private fun ChatInputRowPrev() {
         onRecordClick = {},
         onAttachFileClick = {},
         onClearReply = {},
-        onReplyMessage = uiMessage
+        onReplyMessage = uiMessage ,
+        recordBtn = {
+            Icon(
+                imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
+                contentDescription = stringResource(R.string.icRecord),
+                modifier = Modifier
+                    .size(Consts.IconSize)
+                    .clip(CircleShape)
+                    .safeClickable {
+
+                    },
+                tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                    0.5f
+                )// Fixed size for the microphone icon
+            )
+        }
     )
 }
 

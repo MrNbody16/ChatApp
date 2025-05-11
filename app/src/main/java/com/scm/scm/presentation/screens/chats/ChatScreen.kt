@@ -80,6 +80,7 @@ import androidx.compose.material.icons.outlined.FlashOff
 import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.FlipCameraIos
 import androidx.compose.material.icons.outlined.KeyboardAlt
+import androidx.compose.material.icons.outlined.KeyboardVoice
 import androidx.compose.material.icons.outlined.NoFlash
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Send
@@ -467,7 +468,21 @@ fun ChatScreen(
                         onClearReply = {
                             replyMessage = null
                         },
-                        onReplyMessage = replyMessage
+                        onReplyMessage = replyMessage ,
+                        recordBtn = {
+                            Icon(
+                                imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
+                                contentDescription = stringResource(R.string.icRecord),
+                                modifier = Modifier
+                                    .size(Consts.IconSize)
+                                    .clip(CircleShape)
+                                    .safeClickable {
+                                    },
+                                tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                                    0.5f
+                                )// Fixed size for the microphone icon
+                            )
+                        }
                     )
                 },
             ) { paddingValues ->
@@ -1420,7 +1435,6 @@ private fun FullScreenMediaPreview(
         Box(
             modifier = Modifier
                 .offset(offsetX, offsetY)
-//                .fillMaxSize()
                 .size(width, height)
                 .alpha(animAlpha.value)
                 .background(Color.Black)
@@ -1429,13 +1443,16 @@ private fun FullScreenMediaPreview(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }) {},
             contentAlignment = Alignment.Center
-        ) {
+        ){
             var barsVisibilityState by remember { mutableStateOf(true) }
+
+            // we need to change the file models
+            // the models representing the models need to be checked with the server side too
+            // in order to determine the media types.
             if (uiMessage.file?.isNotEmpty() == true) {
                 val imageItem =
                     "${LocalContext.current.filesDir.absoluteFile}$FILES_DIR/${uiMessage.file!!.first().fileName}.${uiMessage.file!!.first().mimeType}"
                 ZoomableBox(
-
                     onTab = {
                         barsVisibilityState = !barsVisibilityState
                     }
@@ -1455,6 +1472,9 @@ private fun FullScreenMediaPreview(
                     )
                 }
             }
+
+
+
             Box(modifier = Modifier
                 .align(Alignment.TopCenter)
             ) {

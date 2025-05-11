@@ -1,15 +1,20 @@
 package com.scm.scm.presentation.components
 
 import android.net.Uri
+import android.view.MotionEvent
 import android.view.View
 import androidx.camera.core.CameraSelector
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,60 +28,88 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.KeyboardVoice
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.FileCopy
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults.contentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
@@ -92,17 +125,40 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
+import com.scm.scm.LocalNavAnimatedVisibilityScope
+import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
+import com.scm.scm.data.model.BitMapSpecsEntity
+import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.presentation.activities.CompositionRequirement
+import com.scm.scm.presentation.navigation.NavigationItem
+import com.scm.scm.presentation.screens.chats.ChatInputRow
+import com.scm.scm.presentation.screens.chats.MessageItemModel
+import com.scm.scm.presentation.screens.chats.SmallCameraPreview
+import com.scm.scm.presentation.screens.chats.SmallMediaItems
 import com.scm.scm.presentation.screens.setting.SetItem
+import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
+import com.scm.scm.utils.Logger
+import com.scm.scm.utils.PermissionDialog
+import com.scm.scm.utils.Permissions
+import com.scm.scm.utils.data
+import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import com.scm.scm.utils.ext.textAlpha
 import com.scm.scm.utils.formatDateWithAt
+import com.scm.scm.utils.generateColoredBitmap
+import com.scm.scm.utils.generateRandomString
+import kotlinx.coroutines.delay
 import java.util.InputMismatchException
 
 object Components {
@@ -525,7 +581,7 @@ fun ZoomableBox(
     onTab: ((Offset) -> Unit)? = null,
     onDoubleTab: ((Offset) -> Unit)? = null,
     content: @Composable ZoomableBoxScope.() -> Unit
-){
+) {
     var scale by remember { mutableStateOf(1f) }
     var offsetX by remember { mutableStateOf(0f) }
     var offsetY by remember { mutableStateOf(0f) }
@@ -536,7 +592,7 @@ fun ZoomableBox(
             .onSizeChanged { size = it }
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onDoubleTap = {offset ->
+                    onDoubleTap = { offset ->
                         val targetScale = 2f.coerceIn(minScale, maxScale)
                         val newScale = if (scale < targetScale) targetScale else 1f
 
@@ -552,7 +608,8 @@ fun ZoomableBox(
                     },
                     onTap = onTab
                 )
-            }.pointerInput(Unit) {
+            }
+            .pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     scale = maxOf(minScale, minOf(scale * zoom, maxScale))
                     val maxX = (size.width * (scale - 1)) / 2
@@ -580,6 +637,307 @@ private data class ZoomableBoxScopeImpl(
     override val offsetX: Float,
     override val offsetY: Float
 ) : ZoomableBoxScope
+
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun VoiceRecordingButton(
+    amplitude: Int,
+    onStartRecording: () -> Unit,
+    onStopRecording: () -> Unit
+) {
+    val normalizedAmp = (amplitude / 32767f).coerceIn(0f, 1f)
+    val animatedRadius by animateFloatAsState(
+        targetValue = 24f + normalizedAmp * 36f, // radius range: 24dp to 60dp
+        animationSpec = tween(durationMillis = 100)
+    )
+    var isRecording by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = Modifier
+            .wrapContentSize()
+            .pointerInteropFilter {
+                when (it.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        isRecording = true
+                        onStartRecording()
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        isRecording = false
+                        onStopRecording()
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+            .drawBehind {
+                if(isRecording) {
+                    val center = size.center
+                    drawCircle(
+                        color = IconsColor.copy(alpha = 0.4f),
+                        radius = animatedRadius.dp.toPx(),
+                        center = center,
+                        style = Stroke(width = 8.dp.toPx())
+                    )
+                }
+            }
+            .background(
+                if(isRecording) {
+                    IconsColor
+                } else
+                    Color.Transparent
+            , CircleShape ),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
+            contentDescription = stringResource(R.string.icRecord),
+            modifier = Modifier
+                .size(Consts.IconSize)
+                .clip(CircleShape)
+                ,
+            tint = if(isRecording) Color.White else  {(if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                0.5f
+            )}// Fixed size for the microphone icon
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
+@Preview
+@Composable
+private fun VoiceRecordingButtonTestPrev() {
+        val simulatedAmplitudes = listOf(
+            1032, 2548, 3998, 8523, 7048, 6123, 3923, 1823, 943, 2801,
+            4598, 7852, 13201, 17230, 15232, 11983, 9321, 7011, 5200, 4310,
+            1981, 904, 300, 702, 1301, 1983, 3210, 5198, 7301, 9323,
+            11983, 14011, 15830, 17324, 16211, 13890, 11230, 8432, 6211, 4223,
+            3050, 2154, 1800, 1411, 1010, 840, 1200, 2084, 3993, 6134,
+            8100, 10023, 11890, 13560, 15002, 16345, 17201, 16110, 14032, 12001,
+            9423, 7040, 4901, 3601, 2400, 1602, 1004, 600, 900, 1400,
+            2301, 3800, 5400, 7230, 9002, 10984, 13001, 14800, 16000, 17222,
+            16430, 14782, 13009, 10890, 8323, 6011, 4320, 3001, 2001, 1300,
+            800, 500, 950, 1400, 1900, 2500, 3323, 4500, 5832, 7020
+        )
+
+
+        val chat = ChatEntity()
+        var input = TextFieldValue()
+        var uiMessages = mutableListOf<UiMessageModel>()
+        var selectedMediaMessagePosition = remember { mutableStateOf<Rect?>(null) }
+        val amplitude = remember { mutableStateOf(0) }
+        var isRecording by remember { mutableStateOf(false) }
+
+        // This LaunchedEffect only runs when isRecording becomes true
+        LaunchedEffect(isRecording) {
+            if (isRecording) {
+                // Simulate start of recording (replace with actual start logic)
+                // recorder.start()
+
+                while (isRecording) {
+                    delay(100)
+                    amplitude.value = simulatedAmplitudes.random() // or use fake data
+                }
+
+                // Optional: when recording ends
+                amplitude.value = 0
+            }
+        }
+
+        val light = LocalLightMode.current
+
+        Scaffold(
+            containerColor = Color.Transparent,
+            modifier = Modifier
+                .navigationBarsPadding()
+                .imePadding()
+                .animateContentSize(),
+            // remove this snackbar
+            topBar = {
+                TopAppBar(
+                    modifier = Modifier.safeClickable {
+
+                    },
+                    // use the extension
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
+                            0.9f
+                        ) else DarkModeColorTopBars
+                    ),
+                    title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                                        contentDescription = stringResource(R.string.icBack),
+                                        tint = Color.White,
+                                        modifier = Modifier
+                                            .size(Consts.IconSize)
+                                            .clip(CircleShape)
+                                            .safeClickable {
+                                            }
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                ProfileImage(
+                                    profileFileItem = ProfileModel(
+                                        file = null,
+                                        bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(
+                                            generateColoredBitmap(width = 24, height = 24),
+                                            ""
+                                        )
+                                    ),
+                                    name = "Test akbar"
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Column {
+                                    Text(
+                                        text = "Test akbar",
+                                        color = Color.White,
+                                        modifier = Modifier
+                                            /* .sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                             animatedVisibilityScope)*/
+                                            .padding(start = 8.dp),
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
+                                    if (chat.type != ChatEntity.Type.PEER) {
+                                        Text(
+                                            text = when (chat.type) {
+                                                ChatEntity.Type.CHAN -> (chat.participantUUIDs.size + 1).toString()
+                                                ChatEntity.Type.GP -> (chat.participantUUIDs.size + 1).toString()
+                                                ChatEntity.Type.BOT -> "Bot Status"
+                                                else -> {
+                                                    generateRandomString(10)
+                                                }
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color.White.textAlpha(),
+                                            modifier = Modifier
+                                                /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                animatedVisibilityScope)*/
+                                                .padding(start = 8.dp)
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "User status",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color.White.lesserAlpha(0.5f),
+                                            modifier = Modifier
+                                                /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                animatedVisibilityScope)*/
+                                                .padding(start = 8.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                    },
+                    actions = {
+                        DropdownMenuWithDetails(
+                            items = listOf(
+                                MenuItems(
+                                    textField = "Search",
+                                    icon = IconType.VectorIcon(Icons.Outlined.Search),
+                                    onClick = { println("Home clicked!") },
+                                    contentDescription = null
+                                ),
+                                MenuItems(
+                                    textField = "Clear history",
+                                    icon = IconType.DrawableResource(R.drawable.broom),
+                                    onClick = {
+
+                                    },
+                                    contentDescription = null
+                                ),
+                                MenuItems(
+                                    textField = "Delete chat",
+                                    icon = IconType.VectorIcon(Icons.Outlined.Delete),
+                                    onClick = {
+
+                                    },
+                                    contentDescription = null
+                                )
+                            )
+                        )
+                    },
+                )
+            },
+            bottomBar = {
+                ChatInputRow(
+                    input = input,
+                    onInputChanged = { input = it },
+                    emptyList(),
+                    onSendClick = {
+
+                    },
+                    onRecordClick = {
+
+                    },
+                    onAttachFileClick = fun() {
+
+                    },
+                    onClearReply = {
+
+                    },
+                    onReplyMessage = null,
+                    recordBtn = {
+                        VoiceRecordingButton(
+                            amplitude = amplitude.value,
+                            onStopRecording = {
+                                isRecording = false
+                            }, onStartRecording = {
+                                isRecording = true
+                            })
+                    }
+                )
+            },
+        ) { paddingValues ->
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .padding(bottom = 1.dp)
+                        .imePadding()
+                        .navigationBarsPadding(),
+                    state = rememberLazyListState()
+                ) {
+                    itemsIndexed(uiMessages) { index, message ->
+                        MessageItemModel(
+                            message = message, chatType = chat.type,
+                            showProfile = chat.type != ChatEntity.Type.PEER,
+                            position =
+                                if (message.senderInfo!!.user.userUuid == data.mainUser.userUuid)
+                                    MessageTextPosition.RIGHT
+                                else MessageTextPosition.LEFT,
+                            onReplayAction = { replayOnMessage ->
+
+                            },
+                            onMediaClicked = { message, coordinates ->
+                                coordinates?.let {
+                                    val position = it.localToWindow(Offset.Zero)
+                                    val size = it.size
+                                    selectedMediaMessagePosition.value = Rect(
+                                        position.x,
+                                        position.y,
+                                        position.x + size.width,
+                                        position.y + size.height
+                                    )
+
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
 
 
 
