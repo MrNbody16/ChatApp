@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import android.view.ViewTreeObserver
@@ -22,9 +23,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
@@ -76,6 +79,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SubdirectoryArrowLeft
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -104,8 +109,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
@@ -162,10 +169,12 @@ import com.scm.scm.domain.model.media.MediaFile
 import com.scm.scm.domain.model.media.MediaTypes
 import com.scm.scm.presentation.components.CameraPreview
 import com.scm.scm.presentation.components.ChatInputEditText
+import com.scm.scm.presentation.components.FadeInFadeoutAnimatedVisibility
 import com.scm.scm.presentation.components.MessageStateImage
 import com.scm.scm.presentation.components.MessageText
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.components.VoiceRecordingButton
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.DarkModeColorTopBarsLighter
@@ -193,23 +202,39 @@ import java.util.Locale
 import java.util.UUID
 
 
+/*
+* We have to add a fun that skips to a certain part of the recorded voice .
+* */
+interface RecordVoiceActions {
+    fun onRecordStarted ()
+    fun onRecordStopped ()
+    fun onSendRecordedVoice ()
+    fun onRecordDiscarded ()
+    fun onPausePlayRecordedVoice()
+    fun onSkipToVoicePart (second : Float)
+    val recordAmplitude : MutableState<Int>
+    val recordProgress : MutableState<Float>
+    val recordedVoiceAmplitude : MutableState<MutableList<Int>>
+}
+
 @Composable
 fun ChatInputRow(
     input: TextFieldValue,
     onInputChanged: (TextFieldValue) -> Unit,
     selectedFilesInfo: List<FileItemEntity>,
     onSendClick: () -> Unit,
-    onRecordClick: () -> Unit,
-    recordBtn : @Composable () -> Unit,
+    recordVoiceActions: RecordVoiceActions,
     onAttachFileClick: () -> Unit,
     onClearReply: () -> Unit,
     onReplyMessage: UiMessageModel? = null ,
 ) {
+
     var replayHeight by remember { mutableStateOf(0) }
     var showEmojis by remember { mutableStateOf(false) }
     var isKeyboardOpen by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
-
+    var isRecording by remember { mutableStateOf(false) }
+    var hasRecorded by remember { mutableStateOf(false) }
     val view = LocalView.current
     val viewTreeObserver = view.viewTreeObserver
     DisposableEffect(viewTreeObserver) {
@@ -234,17 +259,10 @@ fun ChatInputRow(
         if (showEmojis)
             showEmojis = false
     }
-
-    /*LaunchedEffect(isKeyboardOpen) {
-
-    }*/
-
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
-//            .animateContentSize()
     ) {
 
         AnimatedVisibility(
@@ -338,46 +356,90 @@ fun ChatInputRow(
                 .fillMaxWidth()
                 .imePadding()
                 .padding(top = 16.dp, end = 16.dp, start = 16.dp, bottom = 24.dp)
-        )
-        {
-            Icon(imageVector = if (showEmojis) Icons.Rounded.Keyboard else Icons.Rounded.Mood,
-                tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                    0.5f
-                ),
-                contentDescription = stringResource(R.string.icEmoji),
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .safeClickable {
-                        if (showEmojis)
-                            keyboardController?.show()
-                        else
-                            keyboardController?.hide()
-                        showEmojis = !showEmojis
-                    }
-                    .size(Consts.IconSize)
-            )
-
-            /*IconButton(onClick = {}) {
-                Icon(imageVector = if(!showEmojis) Icons.Rounded.Mood else Icons.Rounded.Keyboard,
+        ) {
+            if(!hasRecorded) {
+                Icon(
+                    imageVector = if (showEmojis) Icons.Rounded.Keyboard else Icons.Rounded.Mood,
                     tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
                         0.5f
                     ),
                     contentDescription = stringResource(R.string.icEmoji),
                     modifier = Modifier
+                        .clip(CircleShape)
+                        .safeClickable {
+                            if (showEmojis)
+                                keyboardController?.show()
+                            else
+                                keyboardController?.hide()
+                            showEmojis = !showEmojis
+                        }
                         .size(Consts.IconSize)
                 )
-            }*/
+            } else {
+                var isVoicePlaying by remember { mutableStateOf(false) }
+                Icon(
+                    imageVector = Icons.Rounded.Close,
+                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                        0.5f
+                    ),
+                    contentDescription = stringResource(R.string.icEmoji),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .safeClickable {
+                            // discard the recording
+                            recordVoiceActions.onRecordDiscarded()
+                            hasRecorded = false
+                        }
+                        .clip(CircleShape)
+                        .size(Consts.IconSize)
+                )
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    imageVector = if(isVoicePlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow ,
+                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                        0.5f
+                    ),
+                    contentDescription = null ,
+                    modifier = Modifier
+                        .safeClickable {
+                            recordVoiceActions.onPausePlayRecordedVoice()
+                        }
+                        .clip(CircleShape)
+                        .size(Consts.IconSize)
+                )
+            }
 
-            ChatInputEditText(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(max = 180.dp) // Set the maximum height
-                    .padding(horizontal = 8.dp),
-                input = input,
-                onInputChanged = onInputChanged,
-            )
+            if(!isRecording && !hasRecorded) {
+                ChatInputEditText(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(max = 180.dp) // Set the maximum height
+                        .padding(horizontal = 8.dp),
+                    input = input,
+                    onInputChanged = onInputChanged,
+                )
+            } else if (isRecording) {
+                Row(horizontalArrangement = Arrangement.Start , verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.width(8.dp))
+                    Text("Recording" , color = MaterialTheme.colorScheme.onSurface , modifier = Modifier.weight(1f)
+                        , style = MaterialTheme.typography.bodySmall)
+                }
+            } else if (hasRecorded) {
+                VoicePlaybackBar(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
+                    amplitudes = recordVoiceActions.recordedVoiceAmplitude.value,
+                    progress = recordVoiceActions.recordProgress.value,
+                    onSeek = {
+                        recordVoiceActions.onSkipToVoicePart(it)
+                    })
+            }
 
-            AnimatedVisibility(input.text.isNotEmpty()) {
+
+            AnimatedVisibility(input.text.isNotEmpty() || hasRecorded ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.Send,
                     contentDescription = stringResource(R.string.icSend),
@@ -385,32 +447,48 @@ fun ChatInputRow(
                         .clip(CircleShape)
                         .size(Consts.IconSize)
                         .safeClickable {
-                            onSendClick()
-                            onInputChanged(TextFieldValue(""))
+                            if (!hasRecorded) {
+                                onSendClick()
+                                onInputChanged(TextFieldValue(""))
+                            } else {
+                                recordVoiceActions.onSendRecordedVoice()
+                                hasRecorded = false
+                            }
                         }
                         .clip(CircleShape),
                     tint = IconsColor
                 )
             }
-            AnimatedVisibility(input.text.isEmpty()) {
+            AnimatedVisibility(input.text.isEmpty() && !hasRecorded) {
                 Row {
-                    Icon(
-                        imageVector = Icons.Rounded.AttachFile, // Replace with your pin clip icon
-                        contentDescription = stringResource(R.string.icAttachFile),
-                        modifier = Modifier
-                            .size(Consts.IconSize)
-                            .rotate(37f)
-                            .clip(CircleShape)
-                            .safeClickable {
-                                onAttachFileClick()
-                            },
-                        tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                            0.5f
-                        )  // Fixed size for the pin clip icon
-                    )
+                    FadeInFadeoutAnimatedVisibility(!isRecording) {
+                        Icon(
+                            imageVector = Icons.Rounded.AttachFile, // Replace with your pin clip icon
+                            contentDescription = stringResource(R.string.icAttachFile),
+                            modifier = Modifier
+                                .size(Consts.IconSize)
+                                .rotate(37f)
+                                .clip(CircleShape)
+                                .safeClickable {
+                                    onAttachFileClick()
+                                },
+                            tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                                0.5f
+                            )  // Fixed size for the pin clip icon
+                        )
+                    }
                     // Microphone Icon
                     Spacer(modifier = Modifier.width(24.dp))
-                    recordBtn()
+                    VoiceRecordingButton(
+                        amplitude = recordVoiceActions.recordAmplitude.value,
+                        onStartRecording = {
+                            recordVoiceActions.onRecordStarted()
+                            isRecording = true
+                        }, onStopRecording = {
+                            recordVoiceActions.onRecordStopped()
+                            isRecording = false
+//                            hasRecorded = true
+                        })
                 }
             }
         }
@@ -428,9 +506,51 @@ fun ChatInputRow(
                 onInputChanged(insertEmojiAtCursor(input, it))
             }
         }
-
     }
+}
 
+
+@SuppressLint("UnusedBoxWithConstraintsScope")
+@Composable
+fun VoicePlaybackBar(
+    amplitudes: List<Int>,
+    progress: Float,
+    modifier: Modifier = Modifier,
+    onSeek: (Float) -> Unit
+) {
+    BoxWithConstraints(
+        modifier = modifier
+            .height(48.dp)
+            .fillMaxWidth()
+            .pointerInput(Unit) {
+                detectDragGestures { change, _ ->
+                    val x = change.position.x
+                    val seek = (x / size.width).coerceIn(0f, 1f)
+                    onSeek(seek)
+                }
+            }
+    ) {
+        val density = LocalDensity.current
+        val barWidth = with(density) {4.dp.toPx()}
+        val space = with(density) {2.dp.toPx()}
+        val totalBars = (with(density) {maxWidth.toPx()} / (barWidth + space)).toInt()
+        val sampled = amplitudes.chunked(amplitudes.size / totalBars.coerceAtLeast(1)).map {
+            it.maxOrNull() ?: 0
+        }
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val barHeightFactor = size.height / 100f
+            sampled.forEachIndexed { index, amp ->
+                val x = index * (barWidth + space)
+                val barHeight = amp * barHeightFactor
+                drawRoundRect(
+                    color = if (index.toFloat() / sampled.size < progress) IconsColor else Color.Gray,
+                    topLeft = Offset(x, size.height - barHeight),
+                    size = Size(barWidth, barHeight) ,
+                    cornerRadius = CornerRadius(barWidth / 2 , barWidth / 2)
+                )
+            }
+        }
+    }
 }
 
 
@@ -440,7 +560,6 @@ fun ChatInputRow(
 @Preview(showBackground = true)
 @Composable
 private fun ChatInputRowPrev() {
-
     val sendTime = 1734723050665L
     val message = MessageModel(
         message = MessageEntity(
@@ -506,31 +625,29 @@ private fun ChatInputRowPrev() {
         replayMessage = message.copy(message.message.copy(content = "this is a replay")),
         replaySenderInfo = user.copy(user = user.user.copy(name = "Replay User"))
     )
-
+    val recordAmplitude = remember { mutableStateOf(0) }
     ChatInputRow(
         input = TextFieldValue(),
         onInputChanged = {},
         emptyList(),
         onSendClick = {},
-        onRecordClick = {},
+        recordVoiceActions = object : RecordVoiceActions{
+            override fun onRecordStarted() {}
+            override fun onRecordStopped() {}
+            override fun onSendRecordedVoice() {}
+            override val recordAmplitude: MutableState<Int>
+                get() = recordAmplitude
+            override val recordProgress: MutableState<Float>
+                get() = TODO("Not yet implemented")
+            override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
+                get() = TODO("Not yet implemented")
+            override fun onRecordDiscarded() {}
+            override fun onPausePlayRecordedVoice() {}
+            override fun onSkipToVoicePart(second: Float) {}
+        },
         onAttachFileClick = {},
         onClearReply = {},
-        onReplyMessage = uiMessage ,
-        recordBtn = {
-            Icon(
-                imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
-                contentDescription = stringResource(R.string.icRecord),
-                modifier = Modifier
-                    .size(Consts.IconSize)
-                    .clip(CircleShape)
-                    .safeClickable {
-
-                    },
-                tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                    0.5f
-                )// Fixed size for the microphone icon
-            )
-        }
+        onReplyMessage = uiMessage
     )
 }
 
@@ -815,7 +932,7 @@ private fun Some() {
 @Composable
 fun RightPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
     val brush = MessageBoxGradientColor(MessageTextPosition.RIGHT)
-    Canvas(modifier = androidx.compose.ui.Modifier.size(size)) {
+    Canvas(modifier = Modifier.size(size)) {
         val pxSize = with(density) { size.toPx() }
         val path = Path().apply {
             moveTo(0f, 0f) // Start at the top-left corner
@@ -838,7 +955,7 @@ fun LeftPointingTriangle(size: Dp = Consts.DefaultBubbleTailSize) {
     val brush = MessageBoxGradientColor(
         MessageTextPosition.LEFT
     )
-    Canvas(modifier = androidx.compose.ui.Modifier.size(size)) {
+    Canvas(modifier = Modifier.size(size)) {
         val path = Path().apply {
             val pxSize = with(density) {
                 size.toPx()
@@ -928,9 +1045,11 @@ fun ImageMessageModel(
                                 topStart = Consts.MessageRadius,
                                 topEnd = Consts.MessageRadius
                             )
-                        ).safeClickable {
-                            onImageClicked(uiMessageModel,coornidations)
-                        }.onGloballyPositioned { coordinates ->
+                        )
+                        .safeClickable {
+                            onImageClicked(uiMessageModel, coornidations)
+                        }
+                        .onGloballyPositioned { coordinates ->
                             coornidations = coordinates
                         },
                     contentDescription = null,

@@ -162,6 +162,7 @@ import com.scm.scm.presentation.components.AnimatedIconButton
 import com.scm.scm.presentation.components.BottomSelectableNav
 import com.scm.scm.presentation.components.CameraPreview
 import com.scm.scm.presentation.components.DropdownMenuWithDetails
+import com.scm.scm.presentation.components.FadeInFadeoutAnimatedVisibility
 import com.scm.scm.presentation.components.IcBack
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
@@ -446,7 +447,24 @@ fun ChatScreen(
                             )
                             replyMessage = null
                         },
-                        onRecordClick = {},
+                        recordVoiceActions = object : RecordVoiceActions {
+                            override fun onRecordStarted() {}
+                            override fun onRecordStopped() {}
+                            override fun onSendRecordedVoice() {}
+                            override val recordAmplitude: MutableState<Int>
+                                get() = recordAmplitude
+                            override val recordProgress: MutableState<Float>
+                                get() = TODO("Not yet implemented")
+                            override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
+                                get() = TODO("Not yet implemented")
+
+                            override fun onRecordDiscarded() {}
+                            override fun onPausePlayRecordedVoice() {
+                                TODO("Not yet implemented")
+                            }
+
+                            override fun onSkipToVoicePart(second: Float) {}
+                        },
                         onAttachFileClick = fun() {
                             if (!Permissions.checkMediaPermissions(context)) {
                                 // send the dialog
@@ -469,20 +487,6 @@ fun ChatScreen(
                             replyMessage = null
                         },
                         onReplyMessage = replyMessage ,
-                        recordBtn = {
-                            Icon(
-                                imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
-                                contentDescription = stringResource(R.string.icRecord),
-                                modifier = Modifier
-                                    .size(Consts.IconSize)
-                                    .clip(CircleShape)
-                                    .safeClickable {
-                                    },
-                                tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                                    0.5f
-                                )// Fixed size for the microphone icon
-                            )
-                        }
                     )
                 },
             ) { paddingValues ->
@@ -541,7 +545,7 @@ fun ChatScreen(
                     ) {
                         Box() {
                             var bottomBarHeight by remember { mutableStateOf(0.dp) }
-                            androidx.compose.animation.AnimatedVisibility(visible = selectedMediaIndex == 0) {
+                            FadeInFadeoutAnimatedVisibility(enabled = selectedMediaIndex == 0) {
                                 var totalWidth by remember { mutableStateOf(0.dp) }
                                 androidx.compose.animation.AnimatedVisibility(visible = mediaFiles.isEmpty()) {
                                     Box(
@@ -971,8 +975,7 @@ private fun FullScreenCameraPreview(
                                     vertical = 32.dp,
                                     horizontal = (LocalConfiguration.current.screenWidthDp.dp / 5)
                                 )
-                                .navigationBarsPadding()
-                                .background(Color.Black.lesserAlpha()),
+                                .navigationBarsPadding(),
                             contentAlignment = Alignment.Center
                         ) {
                             AnimatedIconButton(

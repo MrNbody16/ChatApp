@@ -7,10 +7,23 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,11 +59,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Group
@@ -59,6 +75,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.FileCopy
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +84,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItemDefaults.contentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -80,8 +98,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -139,8 +159,10 @@ import com.scm.scm.presentation.activities.CompositionRequirement
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.screens.chats.ChatInputRow
 import com.scm.scm.presentation.screens.chats.MessageItemModel
+import com.scm.scm.presentation.screens.chats.RecordVoiceActions
 import com.scm.scm.presentation.screens.chats.SmallCameraPreview
 import com.scm.scm.presentation.screens.chats.SmallMediaItems
+import com.scm.scm.presentation.screens.chats.VoicePlaybackBar
 import com.scm.scm.presentation.screens.setting.SetItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
@@ -158,8 +180,13 @@ import com.scm.scm.utils.ext.textAlpha
 import com.scm.scm.utils.formatDateWithAt
 import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
+import com.scm.scm.utils.normalizeAmplitudes
 import kotlinx.coroutines.delay
 import java.util.InputMismatchException
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
 
 object Components {
 
@@ -574,6 +601,20 @@ fun VideoPlayer(
 
 
 @Composable
+fun FadeInFadeoutAnimatedVisibility(
+    enabled: Boolean,
+    content: @Composable AnimatedVisibilityScope.() -> Unit
+) {
+    AnimatedVisibility(
+        visible = enabled,
+        enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
+        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
+        content = content
+    )
+}
+
+
+@Composable
 fun ZoomableBox(
     modifier: Modifier = Modifier,
     minScale: Float = 0.1f,
@@ -653,6 +694,31 @@ fun VoiceRecordingButton(
     )
     var isRecording by remember { mutableStateOf(false) }
 
+    val bgSize by animateDpAsState(
+        targetValue = if (isRecording) 38.dp else 28.dp,
+        animationSpec = tween(300)
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (isRecording) IconsColor.lesserAlpha(0.6f) else Color.Transparent,
+        animationSpec = tween(300)
+    )
+
+    val wavePhase = remember { Animatable(0f) }
+    LaunchedEffect(isRecording) {
+        if (isRecording) {
+            wavePhase.animateTo(
+                1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(800, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                )
+            )
+        } else {
+            wavePhase.snapTo(0f)
+        }
+    }
+
+
     Box(
         modifier = Modifier
             .wrapContentSize()
@@ -668,39 +734,57 @@ fun VoiceRecordingButton(
                         onStopRecording()
                         true
                     }
-
                     else -> false
                 }
-            }
-            .drawBehind {
-                if(isRecording) {
-                    val center = size.center
-                    drawCircle(
-                        color = IconsColor.copy(alpha = 0.4f),
-                        radius = animatedRadius.dp.toPx(),
-                        center = center,
-                        style = Stroke(width = 8.dp.toPx())
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        // Background circle
+        Box(
+            modifier = Modifier
+                .size(bgSize)
+                .background(bgColor, shape = CircleShape)
+        )
+        // Circular waveform
+        if (isRecording) {
+            Canvas(modifier = Modifier.size(60.dp)) {
+                val center = size.center
+                val count = 40
+                val baseRadius = size.minDimension / 2.2f
+                val maxLineLength = 8f + normalizedAmp * 20f
+
+                for (i in 0 until count) {
+                    val angle = (i.toFloat() / count) * 2f * PI.toFloat()
+                    val phase = wavePhase.value * 2f * PI.toFloat()
+                    val animatedLength =
+                        maxLineLength * (0.5f + 0.5f * sin(angle + phase)).toFloat()
+
+                    val startX = center.x + cos(angle) * baseRadius
+                    val startY = center.y + sin(angle) * baseRadius
+                    val endX = center.x + cos(angle) * (baseRadius + animatedLength)
+                    val endY = center.y + sin(angle) * (baseRadius + animatedLength)
+
+                    drawLine(
+                        color = Color.Cyan,
+                        start = Offset(startX, startY),
+                        end = Offset(endX, endY),
+                        strokeWidth = 2f
                     )
                 }
             }
-            .background(
-                if(isRecording) {
-                    IconsColor
-                } else
-                    Color.Transparent
-            , CircleShape ),
-        contentAlignment = Alignment.Center
-    ) {
+        }
+        // Icon in center (always)
         Icon(
             imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
             contentDescription = stringResource(R.string.icRecord),
             modifier = Modifier
                 .size(Consts.IconSize)
-                .clip(CircleShape)
-                ,
-            tint = if(isRecording) Color.White else  {(if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                0.5f
-            )}// Fixed size for the microphone icon
+                .clip(CircleShape),
+            tint = if (isRecording) Color.White else {
+                (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                    0.5f
+                )
+            }// Fixed size for the microphone icon
         )
     }
 }
@@ -709,235 +793,271 @@ fun VoiceRecordingButton(
 @Preview
 @Composable
 private fun VoiceRecordingButtonTestPrev() {
-        val simulatedAmplitudes = listOf(
-            1032, 2548, 3998, 8523, 7048, 6123, 3923, 1823, 943, 2801,
-            4598, 7852, 13201, 17230, 15232, 11983, 9321, 7011, 5200, 4310,
-            1981, 904, 300, 702, 1301, 1983, 3210, 5198, 7301, 9323,
-            11983, 14011, 15830, 17324, 16211, 13890, 11230, 8432, 6211, 4223,
-            3050, 2154, 1800, 1411, 1010, 840, 1200, 2084, 3993, 6134,
-            8100, 10023, 11890, 13560, 15002, 16345, 17201, 16110, 14032, 12001,
-            9423, 7040, 4901, 3601, 2400, 1602, 1004, 600, 900, 1400,
-            2301, 3800, 5400, 7230, 9002, 10984, 13001, 14800, 16000, 17222,
-            16430, 14782, 13009, 10890, 8323, 6011, 4320, 3001, 2001, 1300,
-            800, 500, 950, 1400, 1900, 2500, 3323, 4500, 5832, 7020
-        )
+    val simulatedAmplitudes = listOf(
+        1032, 2548, 3998, 8523, 7048, 6123, 3923, 1823, 943, 2801,
+        4598, 7852, 13201, 17230, 15232, 11983, 9321, 7011, 5200, 4310,
+        1981, 904, 300, 702, 1301, 1983, 3210, 5198, 7301, 9323,
+        11983, 14011, 15830, 17324, 16211, 13890, 11230, 8432, 6211, 4223,
+        3050, 2154, 1800, 1411, 1010, 840, 1200, 2084, 3993, 6134,
+        8100, 10023, 11890, 13560, 15002, 16345, 17201, 16110, 14032, 12001,
+        9423, 7040, 4901, 3601, 2400, 1602, 1004, 600, 900, 1400,
+        2301, 3800, 5400, 7230, 9002, 10984, 13001, 14800, 16000, 17222,
+        16430, 14782, 13009, 10890, 8323, 6011, 4320, 3001, 2001, 1300,
+        800, 500, 950, 1400, 1900, 2500, 3323, 4500, 5832, 7020
+    )
 
 
-        val chat = ChatEntity()
-        var input = TextFieldValue()
-        var uiMessages = mutableListOf<UiMessageModel>()
-        var selectedMediaMessagePosition = remember { mutableStateOf<Rect?>(null) }
-        val amplitude = remember { mutableStateOf(0) }
-        var isRecording by remember { mutableStateOf(false) }
+    val chat = ChatEntity()
+    var input = TextFieldValue()
+    var uiMessages = mutableListOf<UiMessageModel>()
+    var selectedMediaMessagePosition = remember { mutableStateOf<Rect?>(null) }
+    val amplitude = remember { mutableStateOf(0) }
+    var isRecording by remember { mutableStateOf(false) }
 
-        // This LaunchedEffect only runs when isRecording becomes true
-        LaunchedEffect(isRecording) {
-            if (isRecording) {
-                // Simulate start of recording (replace with actual start logic)
-                // recorder.start()
+    val amplitudes = remember { simulatedAmplitudes.shuffled().take(100) }
 
-                while (isRecording) {
-                    delay(100)
-                    amplitude.value = simulatedAmplitudes.random() // or use fake data
-                }
 
-                // Optional: when recording ends
-                amplitude.value = 0
+
+    // This LaunchedEffect only runs when isRecording becomes true
+    LaunchedEffect(isRecording) {
+        if (isRecording) {
+            // Simulate start of recording (replace with actual start logic)
+            // recorder.start()
+
+            while (isRecording) {
+                delay(100)
+                amplitude.value = simulatedAmplitudes.random() // or use fake data
             }
-        }
 
-        val light = LocalLightMode.current
-
-        Scaffold(
-            containerColor = Color.Transparent,
-            modifier = Modifier
-                .navigationBarsPadding()
-                .imePadding()
-                .animateContentSize(),
-            // remove this snackbar
-            topBar = {
-                TopAppBar(
-                    modifier = Modifier.safeClickable {
-
-                    },
-                    // use the extension
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
-                            0.9f
-                        ) else DarkModeColorTopBars
-                    ),
-                    title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Default.ArrowBack,
-                                        contentDescription = stringResource(R.string.icBack),
-                                        tint = Color.White,
-                                        modifier = Modifier
-                                            .size(Consts.IconSize)
-                                            .clip(CircleShape)
-                                            .safeClickable {
-                                            }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(16.dp))
-                                ProfileImage(
-                                    profileFileItem = ProfileModel(
-                                        file = null,
-                                        bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(
-                                            generateColoredBitmap(width = 24, height = 24),
-                                            ""
-                                        )
-                                    ),
-                                    name = "Test akbar"
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Column {
-                                    Text(
-                                        text = "Test akbar",
-                                        color = Color.White,
-                                        modifier = Modifier
-                                            /* .sharedElement(rememberSharedContentState(key = chat.chatName) ,
-                                             animatedVisibilityScope)*/
-                                            .padding(start = 8.dp),
-                                        style = MaterialTheme.typography.titleLarge
-                                    )
-                                    if (chat.type != ChatEntity.Type.PEER) {
-                                        Text(
-                                            text = when (chat.type) {
-                                                ChatEntity.Type.CHAN -> (chat.participantUUIDs.size + 1).toString()
-                                                ChatEntity.Type.GP -> (chat.participantUUIDs.size + 1).toString()
-                                                ChatEntity.Type.BOT -> "Bot Status"
-                                                else -> {
-                                                    generateRandomString(10)
-                                                }
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.textAlpha(),
-                                            modifier = Modifier
-                                                /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
-                                                animatedVisibilityScope)*/
-                                                .padding(start = 8.dp)
-                                        )
-                                    } else {
-                                        Text(
-                                            text = "User status",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.lesserAlpha(0.5f),
-                                            modifier = Modifier
-                                                /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
-                                                animatedVisibilityScope)*/
-                                                .padding(start = 8.dp)
-                                        )
-                                    }
-                                }
-                            }
-
-                    },
-                    actions = {
-                        DropdownMenuWithDetails(
-                            items = listOf(
-                                MenuItems(
-                                    textField = "Search",
-                                    icon = IconType.VectorIcon(Icons.Outlined.Search),
-                                    onClick = { println("Home clicked!") },
-                                    contentDescription = null
-                                ),
-                                MenuItems(
-                                    textField = "Clear history",
-                                    icon = IconType.DrawableResource(R.drawable.broom),
-                                    onClick = {
-
-                                    },
-                                    contentDescription = null
-                                ),
-                                MenuItems(
-                                    textField = "Delete chat",
-                                    icon = IconType.VectorIcon(Icons.Outlined.Delete),
-                                    onClick = {
-
-                                    },
-                                    contentDescription = null
-                                )
-                            )
-                        )
-                    },
-                )
-            },
-            bottomBar = {
-                ChatInputRow(
-                    input = input,
-                    onInputChanged = { input = it },
-                    emptyList(),
-                    onSendClick = {
-
-                    },
-                    onRecordClick = {
-
-                    },
-                    onAttachFileClick = fun() {
-
-                    },
-                    onClearReply = {
-
-                    },
-                    onReplyMessage = null,
-                    recordBtn = {
-                        VoiceRecordingButton(
-                            amplitude = amplitude.value,
-                            onStopRecording = {
-                                isRecording = false
-                            }, onStartRecording = {
-                                isRecording = true
-                            })
-                    }
-                )
-            },
-        ) { paddingValues ->
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            ) {
-                LazyColumn(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .padding(bottom = 1.dp)
-                        .imePadding()
-                        .navigationBarsPadding(),
-                    state = rememberLazyListState()
-                ) {
-                    itemsIndexed(uiMessages) { index, message ->
-                        MessageItemModel(
-                            message = message, chatType = chat.type,
-                            showProfile = chat.type != ChatEntity.Type.PEER,
-                            position =
-                                if (message.senderInfo!!.user.userUuid == data.mainUser.userUuid)
-                                    MessageTextPosition.RIGHT
-                                else MessageTextPosition.LEFT,
-                            onReplayAction = { replayOnMessage ->
-
-                            },
-                            onMediaClicked = { message, coordinates ->
-                                coordinates?.let {
-                                    val position = it.localToWindow(Offset.Zero)
-                                    val size = it.size
-                                    selectedMediaMessagePosition.value = Rect(
-                                        position.x,
-                                        position.y,
-                                        position.x + size.width,
-                                        position.y + size.height
-                                    )
-
-                                }
-                            }
-                        )
-                    }
-                }
-            }
+            // Optional: when recording ends
+            amplitude.value = 0
         }
     }
+
+    val light = LocalLightMode.current
+
+    var isPlaying by remember { mutableStateOf(false) }
+    var progress = remember { mutableFloatStateOf(0f) }
+
+    val amplitudevalues = remember { mutableStateOf(mutableListOf<Int>()) }
+
+
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        modifier = Modifier
+            .navigationBarsPadding()
+            .imePadding()
+            .animateContentSize(),
+        topBar = {
+            TopAppBar(
+                modifier = Modifier.safeClickable {
+
+                },
+                // use the extension
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
+                        0.9f
+                    ) else DarkModeColorTopBars
+                ),
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                                contentDescription = stringResource(R.string.icBack),
+                                tint = Color.White,
+                                modifier = Modifier
+                                    .size(Consts.IconSize)
+                                    .clip(CircleShape)
+                                    .safeClickable {
+                                    }
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        ProfileImage(
+                            profileFileItem = ProfileModel(
+                                file = null,
+                                bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(
+                                    generateColoredBitmap(width = 24, height = 24),
+                                    ""
+                                )
+                            ),
+                            name = "Test akbar"
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Column {
+                            Text(
+                                text = "Test akbar",
+                                color = Color.White,
+                                modifier = Modifier
+                                    /* .sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                     animatedVisibilityScope)*/
+                                    .padding(start = 8.dp),
+                                style = MaterialTheme.typography.titleLarge
+                            )
+                            if (chat.type != ChatEntity.Type.PEER) {
+                                Text(
+                                    text = when (chat.type) {
+                                        ChatEntity.Type.CHAN -> (chat.participantUUIDs.size + 1).toString()
+                                        ChatEntity.Type.GP -> (chat.participantUUIDs.size + 1).toString()
+                                        ChatEntity.Type.BOT -> "Bot Status"
+                                        else -> {
+                                            generateRandomString(10)
+                                        }
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.textAlpha(),
+                                    modifier = Modifier
+                                        /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                        animatedVisibilityScope)*/
+                                        .padding(start = 8.dp)
+                                )
+                            } else {
+                                Text(
+                                    text = "User status",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.White.lesserAlpha(0.5f),
+                                    modifier = Modifier
+                                        /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                        animatedVisibilityScope)*/
+                                        .padding(start = 8.dp)
+                                )
+                            }
+                        }
+                    }
+
+                },
+                actions = {
+                    DropdownMenuWithDetails(
+                        items = listOf(
+                            MenuItems(
+                                textField = "Search",
+                                icon = IconType.VectorIcon(Icons.Outlined.Search),
+                                onClick = { println("Home clicked!") },
+                                contentDescription = null
+                            ),
+                            MenuItems(
+                                textField = "Clear history",
+                                icon = IconType.DrawableResource(R.drawable.broom),
+                                onClick = {
+
+                                },
+                                contentDescription = null
+                            ),
+                            MenuItems(
+                                textField = "Delete chat",
+                                icon = IconType.VectorIcon(Icons.Outlined.Delete),
+                                onClick = {
+
+                                },
+                                contentDescription = null
+                            )
+                        )
+                    )
+                },
+            )
+        },
+        bottomBar = {
+            ChatInputRow(
+                input = input,
+                onInputChanged = { input = it },
+                emptyList(),
+                onSendClick = {},
+                recordVoiceActions = object : RecordVoiceActions {
+                    override fun onRecordStarted() {
+                        isRecording = true
+                    }
+                    override fun onRecordStopped() {
+                        isRecording = false
+                    }
+                    override fun onSendRecordedVoice() {}
+                    override val recordAmplitude: MutableState<Int>
+                        get() = amplitude
+                    override val recordProgress: MutableState<Float>
+                        get() = progress
+                    override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
+                        get() = amplitudevalues
+                    override fun onRecordDiscarded() {}
+                    override fun onPausePlayRecordedVoice() {
+                        isPlaying = !isPlaying
+                    }
+                    override fun onSkipToVoicePart(second: Float) {}
+                },
+                onAttachFileClick = fun() {},
+                onClearReply = {},
+                onReplyMessage = null
+            )
+        },
+    ) { paddingValues ->
+    }
+}
+
+@Preview
+@Composable
+fun VoicePlaybackBarWithPlayButton() {
+    val simulatedAmplitudes = listOf(
+        1032, 2548, 3998, 8523, 7048, 6123, 3923, 1823, 943, 2801,
+        4598, 7852, 13201, 17230, 15232, 11983, 9321, 7011, 5200, 4310,
+        1981, 904, 300, 702, 1301, 1983, 3210, 5198, 7301, 9323,
+        11983, 14011, 15830, 17324, 16211, 13890, 11230, 8432, 6211, 4223,
+        3050, 2154, 1800, 1411, 1010, 840, 1200, 2084, 3993, 6134,
+        8100, 10023, 11890, 13560, 15002, 16345, 17201, 16110, 14032, 12001,
+        9423, 7040, 4901, 3601, 2400, 1602, 1004, 600, 900, 1400,
+        2301, 3800, 5400, 7230, 9002, 10984, 13001, 14800, 16000, 17222,
+        16430, 14782, 13009, 10890, 8323, 6011, 4320, 3001, 2001, 1300,
+        800, 500, 950, 1400, 1900, 2500, 3323, 4500, 5832, 7020
+    )
+
+    val amplitudes = remember { normalizeAmplitudes(simulatedAmplitudes.shuffled().take(100)) }
+
+    var isPlaying by remember { mutableStateOf(false) }
+    var progress by remember { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(isPlaying) {
+        if (isPlaying) {
+            while (progress < 1f) {
+                delay(40L)
+                progress += 0.01f
+            }
+            isPlaying = false
+        }
+    }
+
+    Column(
+        Modifier.fillMaxWidth().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            IconButton(onClick = {
+                if (progress >= 1f) progress = 0f
+                isPlaying = !isPlaying
+            }) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    modifier = Modifier.size(36.dp)
+                )
+            }
+            VoicePlaybackBar(
+                amplitudes = amplitudes,
+                progress = progress.coerceIn(0f, 1f),
+                onSeek = { newProgress ->
+                    progress = newProgress
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+            )
+        }
+        LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
+    }
+}
 
 
 

@@ -201,6 +201,11 @@ fun formatDateToTimeWithAMPM(date: Date): String {
     return dateFormat.format(date)
 }
 
+fun normalizeAmplitudes(input: List<Int>): List<Int> {
+    val max = input.maxOrNull()?.takeIf { it > 0 } ?: 1
+    return input.map { (it * 100) / max }
+}
+
 fun formatDateWithAt(date: Date): String {
     // Define the pattern for formatting the date
     val dateFormat = SimpleDateFormat("MMM dd 'at' h:mm a", Locale.getDefault())
