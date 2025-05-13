@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.main
 
+import android.util.Log
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -275,7 +276,8 @@ fun ContactItemModel(
 ) {
 
     Row(modifier = Modifier.safeClickable() {
-        onItemClicked("")
+        Log.d("Navigation", "Navigating to chat with ID: ${uiUserModel.user.userUuid}")
+        onItemClicked(uiUserModel.user.userUuid)
     }) {
         Row(
             modifier = Modifier

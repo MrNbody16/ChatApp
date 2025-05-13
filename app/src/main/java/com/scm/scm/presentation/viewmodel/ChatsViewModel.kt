@@ -1,7 +1,7 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
-import androidx.compose.runtime.mutableStateOf
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -254,6 +254,57 @@ class ChatsViewModel(
             chatsRepo.updateLastMessage(message)
         }
     }
+
+
+
+    suspend fun getChatIdForUser(userUuid: String): String? {
+        Log.i("getChatForUser", "getChatIdForUser: "+chatsRepo.getChatIdByUser(userUuid))
+        return chatsRepo.getChatIdByUser(userUuid)
+    }
+
+
+
+    suspend fun createNewChat(userUuid: String , nameOfUser: String): String {
+        return chatsRepo.createNewChatWithUser(userUuid , nameOfUser)
+    }
+//
+//    fun getChatIdForUser(userUuid: String): String? {
+//        // Fetch existing chats and find the chat with this user
+//        val existingChats = _chat.value// Make sure this method exists in ChatsRepo
+//        return existingChats.firstOrNull { chat ->
+//            chat.chat.participantUUIDs.contains(userUuid) &&
+//                    chat.chat.participantUUIDs.contains(data.mainUser.userUuid) // Ensure both users are in chat
+//        }?.chat?.chatId
+//    }
+//
+//    fun createNewChat(userUuid: String): String {
+//        val newChatId = UUID.randomUUID().toString() // Generate a new chat ID
+//        val newChat = ProfiledChat(
+//            chat = ProfiledChat.Chat(
+//                chatId = newChatId,
+//                participantUUIDs = listOf(data.mainUser.userUuid, userUuid)
+//            ),
+//            participants = listOf()
+//        )
+//
+//        viewModelScope.launch(Dispatchers.IO) {
+//            chatsRepo.createChat(newChat) // Ensure createChat is defined in ChatsRepo
+//        }
+//
+//        return newChatId
+//    }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 }
