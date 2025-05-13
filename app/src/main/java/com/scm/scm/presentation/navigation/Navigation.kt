@@ -107,13 +107,36 @@ fun NavGraphBuilder.composableWithCompositionLocal(
     @JvmSuppressWildcards
     AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?
     )? = {
-        fadeIn(nonSpatialExpressiveSpring())
+//        fadeIn(nonSpatialExpressiveSpring())
+        slideInHorizontally(
+            initialOffsetX = { it }, // Start from the right
+            animationSpec = nonSpatialExpressiveSpring()
+        ) + fadeIn(
+            initialAlpha = 0.1f,
+            animationSpec = nonSpatialExpressiveSpring()
+        )
     },
     exitTransition: (
     @JvmSuppressWildcards
     AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?
     )? = {
-        fadeOut(nonSpatialExpressiveSpring())
+//        fadeOut(nonSpatialExpressiveSpring())
+      /*  slideOutHorizontally(
+            targetOffsetX = { it }, // Exit to the right
+            animationSpec = tween(durationMillis = 350, easing = FastOutLinearInEasing)
+        ) + fadeOut(
+            targetAlpha = 0.1f,
+            animationSpec = tween(durationMillis = 600, easing = LinearOutSlowInEasing)
+        )*/
+
+        slideOutHorizontally(
+            targetOffsetX = { it }, // Exit to the right
+            animationSpec = nonSpatialExpressiveSpring()
+        ) + fadeOut(
+            targetAlpha = 0.1f,
+            animationSpec = nonSpatialExpressiveSpring()
+        )
+
     },
     popEnterTransition: (
     @JvmSuppressWildcards
@@ -192,24 +215,6 @@ fun Navigation() {
             composableWithCompositionLocal(
                 NavigationItem.CHAT.route + "/{chatId}",
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType }),
-                enterTransition = {
-                    slideInHorizontally(
-                        initialOffsetX = { it }, // Start from the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeIn(
-                        initialAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
-                popExitTransition = {
-                    slideOutHorizontally(
-                        targetOffsetX = { it }, // Exit to the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeOut(
-                        targetAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
                 ) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
                     factory = ChatsVmFactory(
@@ -220,27 +225,7 @@ fun Navigation() {
                 )
                 ChatScreen(viewModel = chatScreenViewModel)
             }
-            composableWithCompositionLocal(
-                NavigationItem.Contacts.route,
-                enterTransition = {
-                    slideInHorizontally(
-                        initialOffsetX = { it }, // Start from the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeIn(
-                        initialAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
-                popExitTransition = {
-                    slideOutHorizontally(
-                        targetOffsetX = { it }, // Exit to the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeOut(
-                        targetAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                }
-            ) { backStackEntry ->
+            composableWithCompositionLocal(NavigationItem.Contacts.route,) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
                     factory = ChatsVmFactory(
                         backStackEntry.arguments?.getString("chatId") ?: "",
@@ -257,24 +242,6 @@ fun Navigation() {
             }
             composableWithCompositionLocal(
                 NavigationItem.VLan.route,
-                enterTransition = {
-                    slideInHorizontally(
-                        initialOffsetX = { it }, // Start from the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeIn(
-                        initialAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
-                popExitTransition = {
-                    slideOutHorizontally(
-                        targetOffsetX = { it }, // Exit to the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeOut(
-                        targetAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                }
             ) {
                 val vlanVm = viewModel<VLanViewModel>(factory = VLanVmFactory(LocalContext.current))
                 VLanScreen(vlanVm)
@@ -288,13 +255,11 @@ fun Navigation() {
                 ChatProfileScreen(viewModel = viewModel<ChatProfileViewModel>(factory = ChatProfileVmFactory(backStackEntry.arguments?.getString("chatId") ?: ""  , LocalContext.current ,
                     ChatsRepo(LocalContext.current))))
             }
-
             composableWithCompositionLocal(
                 route = NavigationItem.SETTINGS.route
             ) {
                 SettingsScreen(viewModel = viewModel<SettingsViewModel>(factory = SettingsVmFactory(LocalContext.current)))
             }
-
             composableWithCompositionLocal(
                 NavigationItem.CHAT.route + "/{chatId}",
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType })
@@ -308,9 +273,6 @@ fun Navigation() {
                 )
                 ChatScreen(viewModel = chatScreenViewModel)
             }
-
-
-
         }
     }
 }
