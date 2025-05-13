@@ -15,37 +15,37 @@ import kotlinx.coroutines.flow.Flow
 interface ChatDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(chat : ChatEntity)
+    suspend fun insert(chat: ChatEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg chats : ChatEntity)
+    suspend fun insert(vararg chats: ChatEntity)
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun update(chat : ChatEntity)
+    suspend fun update(chat: ChatEntity)
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun update(vararg chats : ChatEntity)
+    suspend fun update(vararg chats: ChatEntity)
 
     @Delete
-    suspend fun delete(chat : ChatEntity)
+    suspend fun delete(chat: ChatEntity)
 
     @Delete
-    suspend fun delete(vararg chat : ChatEntity)
+    suspend fun delete(vararg chat: ChatEntity)
 
     @Query("SELECT * FROM chats")
-    fun getAllChats() : Flow<List<ChatEntity>>
+    fun getAllChats(): Flow<List<ChatEntity>>
 
     @Query("SELECT * FROM chats WHERE chatName LIKE :searchQuery")
-    fun searchChatNamesByFlow(searchQuery : String) : Flow<List<ChatEntity>>
+    fun searchChatNamesByFlow(searchQuery: String): Flow<List<ChatEntity>>
 
     @Query("SELECT * FROM chats WHERE chatId = :chatId LIMIT 1")
-    fun getChatById(chatId : String) : Flow<List<ChatEntity>>
+    fun getChatById(chatId: String): Flow<List<ChatEntity>>
 
     @Query("SELECT * FROM ProfiledChat WHERE chatId =:chatId ")
-    fun getProfiledChatModel(chatId:String) : Flow<ProfiledChat>
+    fun getProfiledChatModel(chatId: String): Flow<ProfiledChat>
 
     @Query(" SELECT * FROM ProfiledChat ")
-    fun getProfiledChatModel() : Flow<List<ProfiledChat>>
+    fun getProfiledChatModel(): Flow<List<ProfiledChat>>
 
 
     @Query("DELETE FROM messages WHERE chatId = :chatId")
@@ -55,10 +55,36 @@ interface ChatDao {
     suspend fun deleteChat(chatId: String)
 
     @Query("DELETE FROM files WHERE fRelatedId = :chatId AND fPurpose != :profilePurpose")
-    suspend fun deleteChatFiles(chatId: String, profilePurpose: Int = FileItemEntity.Purpose.CHAT.value)
+    suspend fun deleteChatFiles(
+        chatId: String,
+        profilePurpose: Int = FileItemEntity.Purpose.CHAT.value
+    )
 
     @Query("UPDATE chats SET isCleared = :isCleared WHERE chatId = :chatId")
     suspend fun updateChatById(chatId: String, isCleared: Boolean)
+
+
+   /* @Query(
+        """
+        SELECT chatId FROM chats
+        WHERE participantUUIDs LIKE '%' || :currentUserUuid || '%'
+        AND participantUUIDs LIKE '%' || :targetUserUuid || '%'
+        LIMIT 1
+    """
+    )*/ // this is the real query that should be execute
+
+    @Query(
+        """
+        SELECT chatId FROM chats
+        WHERE participantUUIDs LIKE '%' || :targetUserUuid || '%'
+        AND type = 0
+        LIMIT 1
+    """
+    )
+    suspend fun getChatIdByParticipants(
+//        currentUserUuid: String,
+        targetUserUuid: String
+    ): String?
 
 
 }

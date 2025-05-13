@@ -1,12 +1,15 @@
 package com.scm.scm.data.repository
 
 import android.content.Context
+import android.util.Log
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
+import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.utils.data
+import java.util.UUID
 
 class ChatsRepo(override val context: Context) : Repository {
 
@@ -45,6 +48,28 @@ class ChatsRepo(override val context: Context) : Repository {
     suspend fun updateLastMessage(message: LastMessageEntity) = database.lastMessageDao().update(message)
 
     suspend fun insertLastMessage(message: LastMessageEntity) = database.lastMessageDao().insert(message)
+
+    suspend fun getChatIdByUser(userUuid: String): String? {
+        Log.i("get chat for user in repo", "getChatIdByUser: " +database.chatDao().getChatIdByParticipants( userUuid))
+        return database.chatDao().getChatIdByParticipants(userUuid)
+    }
+
+    suspend fun createNewChatWithUser(userUuid: String , nameOfUser: String): String {
+        val chatId = UUID.randomUUID().toString()
+        val chatEntity = ChatEntity(
+            chatId = chatId,
+            chatName = nameOfUser ,
+            type = ChatEntity.Type.PEER,
+//            participantUUIDs = listOf(data.mainUser.userUuid, userUuid),
+            participantUUIDs = listOf( userUuid),
+            state = ChatEntity.State.APPROVED
+        )
+        database.chatDao().insert(chatEntity)
+        return chatId
+    }
+
+
+
 
 
 }

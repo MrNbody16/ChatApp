@@ -30,12 +30,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.R
+import com.scm.scm.broadcasts.BootReceiver
+import com.scm.scm.broadcasts.connectivityObserver.ConnectivityObserver
+import com.scm.scm.broadcasts.connectivityObserver.NetworkConnectivityObserver
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.encryption.AES256CBC
@@ -52,58 +56,28 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 class MainActivity : ComponentActivity() {
 
+
     @OptIn(ExperimentalEncodingApi::class)
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        // just to test the cryptographic algorithm
-        lifecycleScope.launch(Dispatchers.IO) {
-            var encrypted = AES256CBC.encrypt("salam", "hihi")
-            Log.i("encrypt", encrypted)
-            Log.i("decrypt", AES256CBC.decrypt(encrypted, "hihi"))
-            println("encrypt" + encrypted)
-            println("decrypt" + AES256CBC.decrypt(encrypted, "hihi"))
-            var myPublic = ECDSAUtils.generateECDSAKeyPair().public
-            Log.i("public", myPublic.toString())
-//            Log.i("public", java.util.Base64.getEncoder().encodeToString(myPublic.encoded))
-
-
-            var myPrivate = ECDSAUtils.generateECDSAKeyPair().private
-            Log.i("private", myPrivate.toString())
-
-            var encodedPublic = AES256CBC.ECDHUtils.encodePublicKeyToBase64(myPublic)
-            var encodedPrivate = AES256CBC.ECDHUtils.encodePrivateKeyToBase64(myPrivate)
-
-            val decodedPublicKey: PublicKey =
-                AES256CBC.ECDHUtils.decodePublicKeyFromBase64(encodedPublic)
-            val decodedPrivateKey: PrivateKey =
-                AES256CBC.ECDHUtils.decodePrivateKeyFromBase64(encodedPrivate)
-
-
-            Log.i("encodedpublic", encodedPublic)
-            Log.i("encodedprivate", encodedPrivate)
-            Log.i("decodedpublic", decodedPublicKey.toString())
-            Log.i("decodedpublic", decodedPrivateKey.toString())
-//            Log.i("decodedprivate", java.util.Base64.getEncoder().encodeToString(AES256CBC.ECDHUtils.decodePrivateKeyFromBase64(encodedPrivate).encoded))
-
-            Log.i(
-                "shared",
-                AES256CBC.ECDHUtils.generateSharedSecret(myPrivate, myPublic).toString()
-            )
-
-        }
-
-
-
-
-
-        setTheme(if (getSharedPreferences(packageName, Context.MODE_PRIVATE).getBoolean("lightMode", true)) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark)
+        BootReceiver.sendNotificationSample("hi" , this)
+        setTheme(
+            if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
+                    .getBoolean("lightMode", true)
+            ) R.style.Theme_Scm_Splash else R.style.Theme_Scm_Splash_Dark
+        )
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setTheme(R.style.Theme_Scm)
+
         setContent {
+            val status by NetworkConnectivityObserver(applicationContext).observe().collectAsStateWithLifecycle(
+                initialValue = ConnectivityObserver.Status.Unavailable
+            )
             StartViews()
+
         }
     }
 }

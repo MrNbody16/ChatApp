@@ -240,11 +240,20 @@ fun Navigation() {
                         animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
                     )
                 }
-            ) {
+            ) { backStackEntry ->
+                val chatScreenViewModel = viewModel<ChatsViewModel>(
+                    factory = ChatsVmFactory(
+                        backStackEntry.arguments?.getString("chatId") ?: "",
+                        LocalContext.current,
+                        ChatsRepo(LocalContext.current)
+                    )
+                )
                 val contactsVm = viewModel<ContactsViewModel>(
                     factory = ContactsVmFactory(LocalContext.current)
                 )
-                ContactsScreen(viewModel = contactsVm)
+
+
+                ContactsScreen(viewModel = contactsVm , chatsViewModel = chatScreenViewModel)
             }
             composableWithCompositionLocal(
                 NavigationItem.VLan.route,
@@ -285,6 +294,22 @@ fun Navigation() {
             ) {
                 SettingsScreen(viewModel = viewModel<SettingsViewModel>(factory = SettingsVmFactory(LocalContext.current)))
             }
+
+            composableWithCompositionLocal(
+                NavigationItem.CHAT.route + "/{chatId}",
+                arguments = listOf(navArgument("chatId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val chatScreenViewModel = viewModel<ChatsViewModel>(
+                    factory = ChatsVmFactory(
+                        backStackEntry.arguments?.getString("chatId") ?: "",
+                        LocalContext.current,
+                        ChatsRepo(LocalContext.current)
+                    )
+                )
+                ChatScreen(viewModel = chatScreenViewModel)
+            }
+
+
 
         }
     }
