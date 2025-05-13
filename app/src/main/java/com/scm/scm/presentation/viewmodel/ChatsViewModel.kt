@@ -14,9 +14,13 @@ import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.domain.model.media.MediaFile
+import com.scm.scm.domain.model.media.MediaReader
+import com.scm.scm.domain.model.media.MediaTypes
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
+import com.scm.scm.utils.extractFrameFromVideo
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +43,7 @@ class ChatsViewModel(
 ) : ViewModel() {
 
     private val TAG = Consts.TAG + "-ChatsVm"
+    private val mediaReader = MediaReader(context)
 
     private val _chat = MutableStateFlow(ProfiledChat())
     val chat = _chat.asStateFlow()
@@ -49,17 +54,25 @@ class ChatsViewModel(
 
     val uiMessageItems = combine(_messages, _chatParticipants) { m, cp ->
         counter++
-        val gson = Gson()
         val cpMap = cp.associateBy { it.user.userUuid }
+        val messagesMap = m.associateBy { it.message.messageId }
+
         var matchingCp: ProfiledUser? = null
+        var matchingReplayCp: ProfiledUser? = null
+        var matchingReplayMessage: MessageModel? = null
         val finalList = mutableListOf<UiMessageModel>()
+
         var files: MutableList<FileItemEntity> = mutableListOf()
         val filesDir = context.filesDir
+
         m.groupBy { it.message.messageId }
             .map { (messageId, groupedRows) ->
                 files = mutableListOf()
                 matchingCp = null
-                matchingCp = cpMap[messageId]
+                matchingReplayCp = null
+                matchingReplayMessage = null
+
+                matchingCp = cpMap[groupedRows.first().message.sender]
                 if (matchingCp == null) {
                     Logger.w(
                         TAG,
@@ -72,27 +85,47 @@ class ChatsViewModel(
                             "matchingCp is null second time $messageId : ${groupedRows.first().message.sender}"
                         )
                 }
-                groupedRows.forEach {gmFiles ->
+
+                if (groupedRows.first().message.repliedToMessageId != null) {
+                    matchingReplayMessage =
+                        groupedRows.first().message.repliedToMessageId?.let { replyId ->
+                            messagesMap[replyId]
+                        }
+                    if (matchingReplayMessage != null) {
+                        matchingReplayCp = cpMap[matchingReplayMessage.message.sender]
+                        if (matchingReplayCp == null) {
+                            matchingReplayCp =
+                                chatsRepo.userInfo(matchingReplayMessage.message.sender)
+                        }
+                    }
+                }
+
+                groupedRows.forEach { gmFiles ->
                     gmFiles.fileData?.let {
                         it.fullPath = filesDir.path + it.fullPath
                         files.add(it)
                     }
                 }
-                val item = UiMessageModel(
-                    messageModel = groupedRows.first() ,
-                    senderInfo = matchingCp ?: ProfiledUser(data.nullUserFiller),
-                    file = files
-                )
+                
                 finalList.add(
-                    item
+                    UiMessageModel(
+                        messageModel = groupedRows.first(),
+                        senderInfo = matchingCp ?: ProfiledUser(data.nullUserFiller),
+                        file = files,
+                        replayMessage = matchingReplayMessage,
+                        replaySenderInfo = matchingReplayCp
+                    )
                 )
             }
-        Logger.i("viewModel" , "${finalList}")
+        Logger.i("viewModel", "${finalList}")
         finalList
     }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiMessageModel>())
 
+
+    private val _mediaFiles = MutableStateFlow(emptyList<MediaFile>())
+    val mediaFiles = _mediaFiles.asStateFlow()
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -102,7 +135,7 @@ class ChatsViewModel(
                 }
             }
             launch {
-                _chat.collect{ chat ->
+                _chat.collect { chat ->
                     chatsRepo.chatParticipants(
                         chat.chat.participantUUIDs.toMutableList()
                             .also { it.add(data.mainUser.userUuid) }
@@ -123,6 +156,18 @@ class ChatsViewModel(
         }
     }
 
+    fun fetchMediaFiles() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _mediaFiles.value = mediaReader.getShareMediaFiles().also {
+                it.forEach { file ->
+                    if(file.type == MediaTypes.VIDEO) {
+                        file.thumbNail = extractFrameFromVideo(context , file.uri , 1500)
+                    }
+                }
+            }
+        }
+    }
+
     fun updateMessage(message: MessageEntity) {
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.updateMessage(message)
@@ -130,47 +175,43 @@ class ChatsViewModel(
     }
 
 
-
-
-
-    fun sendNewMessages(content: String , files : List<FileItemEntity> ? = null) {
+    fun sendNewMessages(content: String, files: List<FileItemEntity>? = null , replyTo : MessageEntity? = null) {
         val sendTime = Calendar.getInstance().time
         val newMessage = MessageEntity(
             messageId = UUID.randomUUID().toString(),
-            messageType = if(!files.isNullOrEmpty()) MessageEntity.Type.PHOTO else MessageEntity.Type.TEXT,
+            messageType = if (!files.isNullOrEmpty()) MessageEntity.Type.PHOTO else MessageEntity.Type.TEXT,
             content = content,
             state = MessageEntity.State.SENDING,
             mode = Random.nextInt(0, 2),
             sendTime = sendTime,
             sendTimeInMillis = sendTime.time,
             chatId = chatId,
-            sender = data.mainUser.userUuid
+            sender = data.mainUser.userUuid ,
+            repliedToMessageId = replyTo?.messageId
         )
-
-        if(!files.isNullOrEmpty()) {
+        if (!files.isNullOrEmpty()) {
             files.forEach {
                 it.fRelatedId = chatId
                 it.misc = newMessage.messageId
                 it.fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES
             }
-            Logger.i("Tag" , "inserted $files")
+            Logger.i("Tag", "inserted $files")
         }
-
         viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.sendNewMessage(newMessage)
 //            if (chatsRepo.messages(chatId = chatId))
             chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
             println("the message is sending")
-            if(!files.isNullOrEmpty())
+            if (!files.isNullOrEmpty())
                 chatsRepo.sendMessageFiles(*files.toTypedArray())
         }
     }
 
-    fun attachFiles(content : String?=null) {
+    fun attachFiles(content: String? = null) {
         val filesDir = context.filesDir
-        val images = File(filesDir , "files")
+        val images = File(filesDir, "files")
         val files = images.listFiles()
-        if(!files.isNullOrEmpty()) {
+        if (!files.isNullOrEmpty()) {
             val file = files.random()
             val nameParts = file.name.split('.')
             val fileItem = FileItemEntity(
@@ -186,7 +227,7 @@ class ChatsViewModel(
             )
             sendNewMessages(
                 content = if (content == null) "" else content, listOf(
-                   fileItem.copy(
+                    fileItem.copy(
                         fileUuid = UUID.randomUUID().toString(),
                     )
                 )
@@ -208,7 +249,7 @@ class ChatsViewModel(
         }
     }
 
-    fun updateLastMessageViewModel(message: LastMessageEntity){
+    fun updateLastMessageViewModel(message: LastMessageEntity) {
         viewModelScope.launch {
             chatsRepo.updateLastMessage(message)
         }

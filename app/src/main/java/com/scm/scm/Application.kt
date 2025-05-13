@@ -10,7 +10,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.navigation.NavHostController
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.scm.scm.domain.model.Emoji
 import com.scm.scm.utils.data
+import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
 
@@ -23,7 +27,36 @@ val LocalNavController = compositionLocalOf<NavHostController> {
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 class Application : Application() {
+
+    val emojiMap: Map<String, List<Emoji>> by lazy {
+        loadEmojis()
+    }
+
     override fun onCreate() {
         super.onCreate()
+    }
+
+    private fun loadEmojis(): Map<String, List<Emoji>> {
+        val jsonString = assets.open("utils/emoji.json").bufferedReader().use { it.readText() }
+        val emojis = Gson().fromJson<List<Emoji>>(jsonString , object : TypeToken<List<Emoji>> (){}.type)
+        val orderedCategories = listOf(
+            "Smileys & Emotion",
+            "People & Body",
+            "Animals & Nature",
+            "Food & Drink",
+            "Activities",
+            "Travel & Places",
+            "Objects",
+            "Symbols",
+            "Flags"
+        )
+        val groupedEmojis = emojis
+            .filter { it.emoji != null }
+            .groupBy { it.category ?: "Other" }
+        return mutableMapOf<String , List<Emoji>>().also {
+            for ( category in orderedCategories) {
+                it[category] = groupedEmojis[category]?:emptyList()
+            }
+        }
     }
 }

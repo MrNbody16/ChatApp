@@ -102,10 +102,36 @@ dependencies {
 
     // coil
     implementation(libs.coil3.coil.compose)
+    implementation(libs.coil.video)
 
     // kotlin serialization
     implementation(libs.kotlinx.serialization.json.v150)
 
     //Bouncy Castle
-    implementation (libs.bcprov.jdk18on)
+    implementation(libs.bcprov.jdk18on)
+
+    //emoji
+    implementation(libs.androidx.emoji2)
+    implementation(libs.androidx.emoji2.bundled)
+
+    //camera view
+//    implementation (libs.androidx.camera.core)
+//    implementation (libs.androidx.camera.camera2)
+//    implementation (libs.androidx.camera.view)
+//    implementation (libs.androidx.camera.lifecycle)
+    val cameraxVersion = "1.4.2"
+    implementation("androidx.camera:camera-core:${cameraxVersion}")
+    implementation("androidx.camera:camera-camera2:${cameraxVersion}")
+    implementation("androidx.camera:camera-view:${cameraxVersion}")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+
+    // If you want to additionally use the CameraX VideoCapture library
+    implementation("androidx.camera:camera-video:${cameraxVersion}")
+    // If you want to additionally use the CameraX View class
+    // If you want to additionally add CameraX ML Kit Vision Integration
+    implementation("androidx.camera:camera-mlkit-vision:${cameraxVersion}")
+    // If you want to additionally use the CameraX Extensions library
+    implementation("androidx.camera:camera-extensions:${cameraxVersion}")
+
+
 }

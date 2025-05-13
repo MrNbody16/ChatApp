@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -107,7 +108,7 @@ fun Profile(
         Animatable(0f)
     }
     var isAbleToResize = remember {
-        mutableStateOf(false)
+        mutableStateOf(profileItem.file != null)
     }
     LaunchedEffect(animatedValueProgress.value) {
         motionProgress = animatedValueProgress.value
@@ -315,7 +316,7 @@ fun Profile(
                 .zIndex(1f)
                 .layoutId("profile_name"),
             color = Color.White,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleLarge
         )
         val roundState = customProperties("profile_pic")
         MotionLayoutProfileImage(

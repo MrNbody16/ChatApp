@@ -2,8 +2,10 @@ package com.scm.scm.presentation.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.scm.scm.utils.ext.lesserAlpha
+import com.scm.scm.utils.lighten
 
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
@@ -42,4 +44,12 @@ fun iconsTint()
     = MaterialTheme.colorScheme.onSurface.lesserAlpha(
         0.6f
     )
+
+
+fun replayGradientBrush() = Brush.horizontalGradient(
+    colors = listOf(
+        NameColor.lesserAlpha(0.6f), // start (lighter)
+        NameColor.lesserAlpha(0.6f) // end (base color)
+    )
+)
 

@@ -1,6 +1,14 @@
 package com.scm.scm.presentation.components
 
+import android.view.View
+import androidx.camera.core.CameraSelector
+import androidx.camera.view.CameraController
+import androidx.camera.view.LifecycleCameraController
+import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,12 +24,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.FileCopy
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,6 +59,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,13 +72,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
+import com.scm.scm.presentation.screens.setting.SetItem
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.utils.Consts
@@ -147,9 +170,8 @@ private fun RowWithIconPrev() {
 }
 
 
-
 @Composable
-fun DropdownMenuWithDetails(modifier  : Modifier = Modifier , items: List<MenuItems>) {
+fun DropdownMenuWithDetails(modifier: Modifier = Modifier, items: List<MenuItems>) {
     var expanded by remember { mutableStateOf(false) }
     val light = LocalLightMode.current
     Box(
@@ -168,21 +190,26 @@ fun DropdownMenuWithDetails(modifier  : Modifier = Modifier , items: List<MenuIt
                 .width(172.dp),
 //            offset = DpOffset(x = 0.dp, y = (-4).dp)
         ) {
-            items.forEach{
+            items.forEach {
                 DropdownMenuItem(
-                    text = { Text(text = it.textField, color = contentColor , fontSize = 16.sp )  },
+                    text = { Text(text = it.textField, color = contentColor, fontSize = 16.sp) },
                     leadingIcon = {
-                        when(it.icon){
+                        when (it.icon) {
                             is IconType.DrawableResource -> Icon(
                                 painter = painterResource((it.icon as IconType.DrawableResource).resId),
                                 contentDescription = it.contentDescription,
-                                tint = if(LocalLightMode.current.value) Color.Black.lesserAlpha(0.6f) else Color.White,
+                                tint = if (LocalLightMode.current.value) Color.Black.lesserAlpha(
+                                    0.6f
+                                ) else Color.White,
                                 modifier = Modifier.size(30.dp)
                             )
+
                             is IconType.VectorIcon -> Icon(
                                 imageVector = (it.icon as IconType.VectorIcon).imageVector,
                                 contentDescription = null,
-                                tint = if(LocalLightMode.current.value) Color.Black.lesserAlpha(0.6f) else Color.White,
+                                tint = if (LocalLightMode.current.value) Color.Black.lesserAlpha(
+                                    0.6f
+                                ) else Color.White,
                                 modifier = Modifier.size(30.dp)
                             )
                         }
@@ -206,45 +233,64 @@ fun DropdownMenuWithDetails(modifier  : Modifier = Modifier , items: List<MenuIt
  * */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PreviewImage(media : List<MessageModel> , participants : List<ProfiledUser> , currentIndex : Int , itemsSize : Int , onChangeCurrentItem : (Int) -> Unit , onClose : () -> Unit) {
+fun PreviewImage(
+    media: List<MessageModel>,
+    participants: List<ProfiledUser>,
+    currentIndex: Int,
+    itemsSize: Int,
+    onChangeCurrentItem: (Int) -> Unit,
+    onClose: () -> Unit
+) {
 
-    Scaffold(containerColor = Color.Black ,
+    Scaffold(containerColor = Color.Black,
         modifier = Modifier
             .fillMaxSize()
-            .statusBarsPadding() ,
+            .statusBarsPadding(),
         topBar = {
-            TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black) ,
+            TopAppBar(colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black),
                 title = {
-                    val x = participants.find{ it.user.userUuid == media[currentIndex].message.sender}
-                    Column(verticalArrangement = Arrangement.Center , horizontalAlignment = Alignment.Start) {
-                        Text(text = if(x == null) "Unknown" else x.user.name ,
-                            color = Color.White ,
-                            style = MaterialTheme.typography.bodyMedium)
-                        Text(text = formatDateWithAt(media[currentIndex].message.sendTime) ,
-                            color = Color.White ,
-                            style= MaterialTheme.typography.bodySmall)
+                    val x =
+                        participants.find { it.user.userUuid == media[currentIndex].message.sender }
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            text = if (x == null) "Unknown" else x.user.name,
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            text = formatDateWithAt(media[currentIndex].message.sendTime),
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
-                } ,
+                },
                 navigationIcon = {
                     IcBack(onClick = onClose)
-                } ,
-                actions =  {
+                },
+                actions = {
 
                 })
-        } ) { paddingValues ->
-        Column(modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues) , horizontalAlignment = Alignment.CenterHorizontally) {
+        }) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             val context = LocalContext.current
             val imagesSrc by remember {
                 derivedStateOf {
                     "${context.filesDir.absoluteFile}/$FILES_DIR/${media[currentIndex].fileData!!.fileName}.${media[currentIndex].fileData!!.mimeType}"
                 }
             }
-            Box(contentAlignment = Alignment.Center , modifier = Modifier.fillMaxHeight(0.2f)) {
-                Text(text = "${currentIndex + 1} of $itemsSize" ,
-                    color = Color.White ,
-                    style = MaterialTheme.typography.bodySmall)
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxHeight(0.2f)) {
+                Text(
+                    text = "${currentIndex + 1} of $itemsSize",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
             AsyncImage(
                 model = imagesSrc,
@@ -262,12 +308,155 @@ fun PreviewImage(media : List<MessageModel> , participants : List<ProfiledUser> 
 }
 
 @Composable
-fun IcBack(modifier: Modifier = Modifier , onClick: () -> Unit) {
-    IconButton(onClick =  onClick) {
-        Icon(Icons.AutoMirrored.Outlined.ArrowBack ,
-            contentDescription = stringResource(R.string.icBack) ,
-            modifier = Modifier.then(modifier) ,
+fun IcBack(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = stringResource(R.string.icBack),
+            modifier = Modifier.then(modifier),
             tint = Color.White
         )
     }
 }
+
+@Composable
+fun BottomSelectableNav(
+    modifier: Modifier = Modifier,
+    items: List<SetItem>,
+    selectedIndex: Int,
+    onItemSelectChange: (Int) -> Unit
+) {
+    LazyRow(
+        modifier = Modifier.then(modifier),
+        verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(32.dp, alignment = Alignment.Start)
+    ) {
+        itemsIndexed(items) { index, item ->
+            Column(
+                verticalArrangement = Arrangement.Bottom,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.clickable(indication = null ,
+                    interactionSource = remember { MutableInteractionSource() }) {
+                    onItemSelectChange(index)
+                }
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .border(
+                                width = 3.dp,
+                                color = if (index == selectedIndex) IconsColor else Color.Transparent,
+                                shape = CircleShape
+                            )
+                            .clip(CircleShape)
+                    )
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(38.dp)
+                            .background(color = IconsColor, shape = CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = (item.icon as IconType.VectorIcon).imageVector,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = item.textField,
+                    color = if (selectedIndex == index) IconsColor else MaterialTheme.colorScheme.onSurface.lesserAlpha(),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun BottomSelectableNavPrev() {
+    var settingItem1 = listOf(
+        SetItem("Chat Setting", null, IconType.VectorIcon(Icons.Rounded.FileCopy), {}),
+        SetItem("Privacy and Security", null, IconType.VectorIcon(Icons.Outlined.Lock), {}),
+        SetItem(
+            "Notifications and Sounds",
+            null,
+            IconType.VectorIcon(Icons.Outlined.Notifications),
+            {}),
+        SetItem("Data and Storage", null, IconType.VectorIcon(Icons.Outlined.AccessTime), {}),
+        SetItem("Language", null, IconType.VectorIcon(Icons.Outlined.Language), {})
+    )
+
+    var selectedIndex by remember {
+        mutableStateOf(0)
+    }
+
+    BottomSelectableNav(
+        items = settingItem1, selectedIndex = selectedIndex, modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .zIndex(1f)
+    ) {
+        selectedIndex = it
+    }
+}
+
+
+@Composable
+fun CameraPreview(
+    modifier: Modifier = Modifier ,
+    controller : LifecycleCameraController ,
+    onClick : (View?) -> Unit
+    ){
+    val lifecycleOwner = LocalLifecycleOwner.current
+    AndroidView(
+        factory = {
+            PreviewView(it).apply {
+                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                this.controller = controller
+                controller.bindToLifecycle(lifecycleOwner)
+                setOnClickListener(object : View.OnClickListener {
+                    override fun onClick(v: View?) {
+                        onClick.invoke(v)
+                    }
+                })
+            }
+        },
+        modifier = Modifier.then(modifier)
+            .clipToBounds(),
+    )
+}
+
+
+@Preview
+@Composable
+private fun CameraPreviewPrev() {
+    val context = LocalContext.current
+    val controller = remember {
+        LifecycleCameraController(context.applicationContext).apply {
+            setEnabledUseCases(
+                CameraController.IMAGE_CAPTURE or CameraController.VIDEO_CAPTURE
+            )
+            cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
+        }
+    }
+    Box(
+    ) {
+        CameraPreview(
+            controller = controller,
+            modifier = Modifier.fillMaxSize() ,
+            onClick = {
+
+            }
+        )
+    }
+}
+
+
+

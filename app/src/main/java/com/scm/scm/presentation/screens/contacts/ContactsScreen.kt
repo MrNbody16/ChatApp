@@ -300,7 +300,6 @@ fun ContactsScreen(
             }
         }
     ) { paddingValues ->
-
         if (showBottomSheet) {
             ModalBottomSheet(
                 sheetState = sheetState,
