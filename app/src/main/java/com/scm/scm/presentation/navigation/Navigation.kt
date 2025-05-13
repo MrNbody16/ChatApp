@@ -2,6 +2,7 @@ package com.scm.scm.presentation.navigation
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
@@ -31,19 +32,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.google.gson.Gson
 import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
-import com.scm.scm.data.datasource.local.db.AppDatabase
-import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
-import com.scm.scm.domain.model.ProfileModel
-import com.scm.scm.domain.model.shared.SharedProfileKey
 import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.contacts.ContactsScreen
-import com.scm.scm.presentation.screens.login.LogInStates
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
 import com.scm.scm.presentation.screens.profile.ChatProfileScreen
@@ -52,12 +47,14 @@ import com.scm.scm.presentation.screens.vlan.VLanScreen
 import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
+import com.scm.scm.presentation.viewmodel.LoginViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.presentation.viewmodel.SettingsViewModel
 import com.scm.scm.presentation.viewmodel.VLanViewModel
 import com.scm.scm.presentation.viewmodel.factories.ChatProfileVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
+import com.scm.scm.presentation.viewmodel.factories.LoginVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 import com.scm.scm.presentation.viewmodel.factories.SettingsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.VLanVmFactory
@@ -128,7 +125,6 @@ fun NavGraphBuilder.composableWithCompositionLocal(
             targetAlpha = 0.1f,
             animationSpec = tween(durationMillis = 600, easing = LinearOutSlowInEasing)
         )*/
-
         slideOutHorizontally(
             targetOffsetX = { it }, // Exit to the right
             animationSpec = nonSpatialExpressiveSpring()
@@ -184,22 +180,16 @@ fun Navigation() {
             startDestination = if (userLoginState) NavigationItem.HOME.route else NavigationItem.LOGIN.route
         ) {
             composableWithCompositionLocal(route = NavigationItem.LOGIN.route) {
-                var verificationState by remember {
-                    mutableStateOf(LogInStates.NONE)
-                }
                 LoginScreen(
-                    verificationState = verificationState,
-                    onLoginConfirmed = { user, pass ->
-                        if (user == "admin" && pass == "admin")
-                            verificationState = LogInStates.APPROVED
-                        else verificationState = LogInStates.WRONG_CREDENTIALS
-                    })
+                    viewModel = viewModel<LoginViewModel>(
+                        factory = LoginVmFactory(
+                            LocalContext.current))) {
+                    userLoginState = it
+                }
             }
             composableWithCompositionLocal(
                 route = NavigationItem.HOME.route,
-                exitTransition = {
-                    null
-                },
+                exitTransition = null,
                 enterTransition = null,
                 popExitTransition = null,
                 popEnterTransition = null
@@ -236,8 +226,6 @@ fun Navigation() {
                 val contactsVm = viewModel<ContactsViewModel>(
                     factory = ContactsVmFactory(LocalContext.current)
                 )
-
-
                 ContactsScreen(viewModel = contactsVm , chatsViewModel = chatScreenViewModel)
             }
             composableWithCompositionLocal(

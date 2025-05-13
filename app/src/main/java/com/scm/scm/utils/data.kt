@@ -377,11 +377,9 @@ object data {
                 .getBoolean("oneTimeMock", false)
         ) {
             scope.launch(Dispatchers.IO) {
-
                 val db = AppDatabase.getInstance(context.applicationContext)
                 Log.i("Tag", "onCreate: Starting")
                 val files = fileItem
-
                 mainUserProfile.let {
                     val result = storeFilesFromRemote(
                         context,

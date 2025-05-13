@@ -65,6 +65,12 @@
 
     <string name="addCaption">Add a caption</string>
 
+    <string name="loginActivate">Activate</string>
+    <string name="name">Name</string>
+    <string name="newPass">New password</string>
+    <string name="newPassConfirm">Confirm new password</string>
+
+
 
 
 </resources>

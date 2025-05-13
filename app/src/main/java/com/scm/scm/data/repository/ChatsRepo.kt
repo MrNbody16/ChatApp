@@ -55,17 +55,16 @@ class ChatsRepo(override val context: Context) : Repository {
     }
 
     suspend fun createNewChatWithUser(userUuid: String , nameOfUser: String): String {
-        val chatId = UUID.randomUUID().toString()
         val chatEntity = ChatEntity(
-            chatId = chatId,
+            chatId = UUID.randomUUID().toString(),
             chatName = nameOfUser ,
             type = ChatEntity.Type.PEER,
 //            participantUUIDs = listOf(data.mainUser.userUuid, userUuid),
-            participantUUIDs = listOf( userUuid),
+            participantUUIDs = listOf(userUuid),
             state = ChatEntity.State.APPROVED
         )
         database.chatDao().insert(chatEntity)
-        return chatId
+        return chatEntity.chatId
     }
 
 
