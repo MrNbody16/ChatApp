@@ -79,7 +79,7 @@ fun
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        ){
             ProfileImage(
                 profileFileItem = ProfileModel(
                     file = uiChatModel.chatProfile,
@@ -122,14 +122,14 @@ fun
                             modifier = Modifier
                                 .background(IconsColor, shape = RoundedCornerShape(32.dp))
                                 .wrapContentHeight()
-                                .fillMaxWidth(0.7f),
+                                .fillMaxWidth(0.6f),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 formatNewMessages(uiChatModel.newMessageCount ?: 0),
                                 color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(4.dp),

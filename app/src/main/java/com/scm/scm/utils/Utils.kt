@@ -167,31 +167,28 @@ fun generateColoredBitmap(
 
 // has bug
 fun chatDateFormatter(date: Date): String {
-    val calendar = Calendar.getInstance()
-    calendar.time = date
-    val currentCalender = Calendar.getInstance()
-    if (calendar.get(Calendar.YEAR) == currentCalender.get(Calendar.YEAR) &&
-        calendar.get(Calendar.DAY_OF_YEAR) == currentCalender.get(Calendar.DAY_OF_YEAR)
-    ) {
-        val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
-        return timeFormat.format(date)
+    val calendar = Calendar.getInstance().apply { time = date }
+    val now = Calendar.getInstance()
+    return when {
+        // Case 1: Same day
+        calendar.get(Calendar.YEAR) == now.get(Calendar.YEAR) &&
+                calendar.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR) -> {
+            SimpleDateFormat("hh:mm a", Locale.getDefault()).format(date)
+        }
+        // Case 2: Same week (and same year)
+        calendar.get(Calendar.YEAR) == now.get(Calendar.YEAR) &&
+                calendar.get(Calendar.WEEK_OF_YEAR) == now.get(Calendar.WEEK_OF_YEAR) -> {
+            SimpleDateFormat("EEE", Locale.getDefault()).format(date)
+        }
+        // Case 3: Same year, different week
+        calendar.get(Calendar.YEAR) == now.get(Calendar.YEAR) -> {
+            SimpleDateFormat("MMM dd", Locale.getDefault()).format(date)
+        }
+        // Case 4: Different year
+        else -> {
+            SimpleDateFormat("dd:MM:yy", Locale.getDefault()).format(date)
+        }
     }
-
-    val diffInMillis = currentCalender.timeInMillis - calendar.timeInMillis
-    val oneDayInMillis = 1000 * 60 * 60 * 24
-    if (diffInMillis <= (oneDayInMillis * 7)) {
-        val dayOfWeek = SimpleDateFormat("EEE", Locale.getDefault())
-        return dayOfWeek.format(date)
-    }
-
-    if (calendar.get(Calendar.YEAR) == currentCalender.get(Calendar.YEAR)) {
-        val monthDayFormat = SimpleDateFormat("mmm dd", Locale.getDefault())
-        return monthDayFormat.format(date)
-    }
-
-    val yearFormat = SimpleDateFormat("dd:MM:yy", Locale.getDefault())
-    return yearFormat.format(date)
-
 }
 
 fun formatDateToTimeWithAMPM(date: Date): String {

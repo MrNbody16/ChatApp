@@ -370,7 +370,6 @@ fun MainScreen(
                     } else
                     itemsIndexed(chats) { index, chat ->
                         ChatItemModel(uiChatModel = chat) { chatId ->
-                            Logger.i("id111111", chatId)
                             navController.navigate(route = NavigationItem.CHAT.route + "/$chatId")
                         }
                     }
