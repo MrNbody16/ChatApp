@@ -286,14 +286,15 @@ fun ChatScreen(
     }
     LaunchedEffect(isKeyboardOpen) {
         if (isKeyboardOpen == Keyboard.Opened) {
-            if (visibleItems.value.last() == uiMessages.size - 1) {
-                scope.launch(Dispatchers.IO) {
-                    delay(70)
-                    scope.launch {
-                        listState.animateScrollToItem(uiMessages.size - 1)
+            if (uiMessages.isNotEmpty() && visibleItems.value.isNotEmpty())
+                if (visibleItems.value.last() == uiMessages.size - 1) {
+                    scope.launch(Dispatchers.IO) {
+                        delay(70)
+                        scope.launch {
+                            listState.animateScrollToItem(uiMessages.size - 1)
+                        }
                     }
                 }
-            }
         }
     }
 
@@ -461,6 +462,7 @@ fun ChatScreen(
                                 get() = recordedVoiceProgressPlayback
                             override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
                                 get() = recordedVoiceAmplitudes
+
                             override fun onRecordDiscarded() {}
                             override fun onPausePlayRecordedVoice() {}
                             override fun onSkipToVoicePart(second: Float) {}
@@ -486,7 +488,7 @@ fun ChatScreen(
                         onClearReply = {
                             replyMessage = null
                         },
-                        onReplyMessage = replyMessage ,
+                        onReplyMessage = replyMessage,
                     )
                 },
             ) { paddingValues ->
@@ -1446,7 +1448,7 @@ private fun FullScreenMediaPreview(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }) {},
             contentAlignment = Alignment.Center
-        ){
+        ) {
             var barsVisibilityState by remember { mutableStateOf(true) }
 
             // we need to change the file models
@@ -1464,13 +1466,12 @@ private fun FullScreenMediaPreview(
                         model = imageItem,
                         modifier = Modifier
                             .size(width, height)
-                            .graphicsLayer{
+                            .graphicsLayer {
                                 scaleX = this@ZoomableBox.scale
                                 scaleY = this@ZoomableBox.scale
                                 translationX = this@ZoomableBox.offsetX
                                 translationY = this@ZoomableBox.offsetY
-                            }
-                        ,
+                            },
                         contentDescription = null,
                     )
                 }
@@ -1478,8 +1479,9 @@ private fun FullScreenMediaPreview(
 
 
 
-            Box(modifier = Modifier
-                .align(Alignment.TopCenter)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
             ) {
                 AnimatedVisibility(
                     visible = barsVisibilityState,
@@ -1519,26 +1521,30 @@ private fun FullScreenMediaPreview(
             }
 
             Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            AnimatedVisibility(visible = barsVisibilityState , enter = fadeIn() , exit = fadeOut()) {
-                if (uiMessage.messageModel.message.content.isNotEmpty())
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color.Black.textAlpha())
-                            .navigationBarsPadding()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = uiMessage.messageModel.message.content,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-            }
+                AnimatedVisibility(
+                    visible = barsVisibilityState,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    if (uiMessage.messageModel.message.content.isNotEmpty())
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color.Black.textAlpha())
+                                .navigationBarsPadding()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = uiMessage.messageModel.message.content,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.White,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                 }
+            }
         }
     }
 }
