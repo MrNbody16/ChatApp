@@ -264,6 +264,10 @@ fun ChatScreen(
     // for now the type of the mediaModel is UiModel
     var selectedMediaModel by remember { mutableStateOf<UiMessageModel?>(null) }
     var selectedMediaMessagePosition = remember { mutableStateOf<Rect?>(null) }
+    val currentVoiceRecordingAmplitude = remember { mutableStateOf(0) }
+    // Voice Recording
+    var recordedVoiceProgressPlayback = remember { mutableStateOf(0f) }
+    val recordedVoiceAmplitudes = remember { mutableStateOf(mutableListOf<Int>()) }
 
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo }
@@ -452,17 +456,13 @@ fun ChatScreen(
                             override fun onRecordStopped() {}
                             override fun onSendRecordedVoice() {}
                             override val recordAmplitude: MutableState<Int>
-                                get() = recordAmplitude
+                                get() = currentVoiceRecordingAmplitude
                             override val recordProgress: MutableState<Float>
-                                get() = TODO("Not yet implemented")
+                                get() = recordedVoiceProgressPlayback
                             override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
-                                get() = TODO("Not yet implemented")
-
+                                get() = recordedVoiceAmplitudes
                             override fun onRecordDiscarded() {}
-                            override fun onPausePlayRecordedVoice() {
-                                TODO("Not yet implemented")
-                            }
-
+                            override fun onPausePlayRecordedVoice() {}
                             override fun onSkipToVoicePart(second: Float) {}
                         },
                         onAttachFileClick = fun() {
