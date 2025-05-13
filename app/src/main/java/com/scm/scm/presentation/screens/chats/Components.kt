@@ -1,25 +1,51 @@
 package com.scm.scm.presentation.screens.chats
 
+import android.util.Log
+import android.view.ViewTreeObserver
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -35,46 +61,76 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.KeyboardVoice
 import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.Backspace
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.SubdirectoryArrowLeft
-import androidx.compose.material.icons.twotone.SubdirectoryArrowLeft
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import coil.compose.AsyncImage
+import com.scm.scm.Application
 import com.scm.scm.LocalLightMode
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
@@ -91,22 +147,29 @@ import com.scm.scm.presentation.components.MessageStateImage
 import com.scm.scm.presentation.components.MessageText
 import com.scm.scm.presentation.components.MessageTextPosition
 import com.scm.scm.presentation.components.ProfileImage
+import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
+import com.scm.scm.presentation.theme.DarkModeColorTopBarsLighter
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.LightMessageStatusColor
 import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.presentation.theme.iconsTint
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
-import com.scm.scm.utils.Logger
+import com.scm.scm.utils.categoryToIcon
 import com.scm.scm.utils.ext.MessageBoxGradientColor
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import com.scm.scm.utils.ext.textAlpha
 import com.scm.scm.utils.formatDateToTimeWithAMPM
 import com.scm.scm.utils.generateRandomScm
 import com.scm.scm.utils.generateRandomString
-import java.io.File
+import com.scm.scm.utils.handleBackspace
+import com.scm.scm.utils.insertEmojiAtCursor
+import kotlinx.coroutines.launch
+import java.text.BreakIterator
 import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 
@@ -118,95 +181,332 @@ fun ChatInputRow(
     onSendClick: () -> Unit,
     onRecordClick: () -> Unit,
     onAttachFileClick: () -> Unit,
+    onClearReply: () -> Unit,
+    onReplyMessage: UiMessageModel? = null
 ) {
-    Row(
-        verticalAlignment = Alignment.Bottom,
+    var replayHeight by remember { mutableStateOf(0) }
+    var showEmojis by remember { mutableStateOf(false) }
+    var isKeyboardOpen by remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    val view = LocalView.current
+    val viewTreeObserver = view.viewTreeObserver
+    DisposableEffect(viewTreeObserver) {
+        val listener = ViewTreeObserver.OnGlobalLayoutListener {
+            isKeyboardOpen = ViewCompat.getRootWindowInsets(view)
+                ?.isVisible(WindowInsetsCompat.Type.ime()) ?: true
+            if (isKeyboardOpen) {
+                if (showEmojis) {
+                    showEmojis = false
+                }
+            }
+            // ... do anything you want here with `isKeyboardOpen`
+        }
+        viewTreeObserver.addOnGlobalLayoutListener(listener)
+        onDispose {
+            viewTreeObserver.removeOnGlobalLayoutListener(listener)
+        }
+    }
+
+
+    BackHandler(enabled = showEmojis) {
+        if (showEmojis)
+            showEmojis = false
+    }
+
+    /*LaunchedEffect(isKeyboardOpen) {
+
+    }*/
+
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .imePadding()
-            .padding(top = 16.dp, end = 16.dp, start = 16.dp, bottom = 24.dp)
+            .background(if (LocalLightMode.current.value) Color.White else DarkModeColor)
+//            .animateContentSize()
     ) {
-        Icon(imageVector = Icons.Rounded.Mood,
-            tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                0.5f
-            ),
-            contentDescription = stringResource(R.string.icEmoji),
-            modifier = Modifier
-                .clip(CircleShape)
-                .safeClickable {
 
-                }
-                .size(Consts.IconSize)
-        )
-        ChatInputEditText(
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(max = 180.dp) // Set the maximum height
-                .padding(horizontal = 8.dp),
-            input = input,
-            onInputChanged = onInputChanged
-        )
-        AnimatedVisibility(input.text.isNotEmpty()) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.Send,
-                contentDescription = stringResource(R.string.icSend),
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .size(Consts.IconSize)
-                    .safeClickable {
-                        onSendClick()
-                        onInputChanged(TextFieldValue(""))
-                    }
-                    .clip(CircleShape),
-                tint = IconsColor
+        AnimatedVisibility(
+            visible = onReplyMessage != null,
+            enter = expandVertically(
+                expandFrom = Alignment.Top,
+                animationSpec = tween(300)
+            ),
+            exit = shrinkVertically(
+                shrinkTowards = Alignment.Top,
+                animationSpec = tween(300)
             )
-        }
-        AnimatedVisibility(input.text.isEmpty()) {
-            Row {
-                Icon(
-                    imageVector = Icons.Rounded.AttachFile, // Replace with your pin clip icon
-                    contentDescription = stringResource(R.string.icAttachFile),
+        )
+        {
+            Column {
+                Row(
                     modifier = Modifier
-                        .size(Consts.IconSize)
-                        .rotate(37f)
-                        .clip(CircleShape)
-                        .safeClickable {
-                            onAttachFileClick()
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                        .padding(6.dp)
+                        .onGloballyPositioned { cordinate ->
+                            replayHeight = cordinate.size.height
                         },
-                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                        0.5f
-                    )  // Fixed size for the pin clip icon
+                    verticalAlignment = Alignment.CenterVertically
                 )
-                // Microphone Icon
-                Spacer(modifier = Modifier.width(24.dp))
-                Icon(
-                    imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
-                    contentDescription = stringResource(R.string.icRecord),
-                    modifier = Modifier
-                        .size(Consts.IconSize)
-                        .clip(CircleShape)
-                        .safeClickable {
-                            onRecordClick()
-                        },
-                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
-                        0.5f
-                    )// Fixed size for the microphone icon
+                {
+                    Icon(Icons.Rounded.SubdirectoryArrowLeft,
+                        tint = IconsColor,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .graphicsLayer {
+                                scaleY = -1f
+                            })
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    if (!onReplyMessage?.file.isNullOrEmpty()) {
+                        Icon(
+                            Icons.Rounded.Image,
+                            tint = IconsColor,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            modifier = Modifier.padding(
+                                top = 4.dp,
+                                start = 8.dp, end = 8.dp
+                            ),
+                            text = "Replying to ${onReplyMessage?.senderInfo?.user?.name ?: "N/A"}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = IconsColor,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(modifier = Modifier.height(1.dp))
+                        Text(
+                            modifier = Modifier.padding(
+                                start = 8.dp, end = 8.dp,
+                                bottom = 4.dp
+                            ),
+                            text = onReplyMessage?.messageModel?.message?.content ?: "N/A",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.textAlpha(),
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    IconButton(onClick = onClearReply) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface.textAlpha(),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+                HorizontalDivider(
+                    modifier = Modifier.fillMaxWidth(),
+                    thickness = 2.dp,
+                    color = if (LocalLightMode.current.value) Color.Black.textAlpha() else DarkModeColorTopBars
                 )
             }
         }
+
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            modifier = Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .padding(top = 16.dp, end = 16.dp, start = 16.dp, bottom = 24.dp)
+        )
+        {
+            Icon(imageVector = if (showEmojis) Icons.Rounded.Keyboard else Icons.Rounded.Mood,
+                tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                    0.5f
+                ),
+                contentDescription = stringResource(R.string.icEmoji),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .safeClickable {
+                        if (showEmojis)
+                            keyboardController?.show()
+                        else
+                            keyboardController?.hide()
+                        showEmojis = !showEmojis
+                    }
+                    .size(Consts.IconSize)
+            )
+
+            /*IconButton(onClick = {}) {
+                Icon(imageVector = if(!showEmojis) Icons.Rounded.Mood else Icons.Rounded.Keyboard,
+                    tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                        0.5f
+                    ),
+                    contentDescription = stringResource(R.string.icEmoji),
+                    modifier = Modifier
+                        .size(Consts.IconSize)
+                )
+            }*/
+
+            ChatInputEditText(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(max = 180.dp) // Set the maximum height
+                    .padding(horizontal = 8.dp),
+                input = input,
+                onInputChanged = onInputChanged,
+            )
+
+            AnimatedVisibility(input.text.isNotEmpty()) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.Send,
+                    contentDescription = stringResource(R.string.icSend),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .size(Consts.IconSize)
+                        .safeClickable {
+                            onSendClick()
+                            onInputChanged(TextFieldValue(""))
+                        }
+                        .clip(CircleShape),
+                    tint = IconsColor
+                )
+            }
+            AnimatedVisibility(input.text.isEmpty()) {
+                Row {
+                    Icon(
+                        imageVector = Icons.Rounded.AttachFile, // Replace with your pin clip icon
+                        contentDescription = stringResource(R.string.icAttachFile),
+                        modifier = Modifier
+                            .size(Consts.IconSize)
+                            .rotate(37f)
+                            .clip(CircleShape)
+                            .safeClickable {
+                                onAttachFileClick()
+                            },
+                        tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                            0.5f
+                        )  // Fixed size for the pin clip icon
+                    )
+                    // Microphone Icon
+                    Spacer(modifier = Modifier.width(24.dp))
+                    Icon(
+                        imageVector = Icons.Outlined.KeyboardVoice, // Replace with your microphone icon
+                        contentDescription = stringResource(R.string.icRecord),
+                        modifier = Modifier
+                            .size(Consts.IconSize)
+                            .clip(CircleShape)
+                            .safeClickable {
+                                onRecordClick()
+                            },
+                        tint = (if (LocalLightMode.current.value) Color.Black else Color.White).lesserAlpha(
+                            0.5f
+                        )// Fixed size for the microphone icon
+                    )
+                }
+            }
+        }
+        AnimatedVisibility(
+            visible = showEmojis,
+            enter = expandVertically(expandFrom = Alignment.Bottom, animationSpec = tween(300)),
+            exit = shrinkVertically(shrinkTowards = Alignment.Top, animationSpec = tween(300))
+        ) {
+            EmojiPicker(
+                enabled = showEmojis,
+                onBackspacePress = {
+                    onInputChanged(handleBackspace(input))
+                }
+            ) {
+                onInputChanged(insertEmojiAtCursor(input, it))
+            }
+        }
+
     }
+
 }
+
+
+
+
 
 @Preview(showBackground = true)
 @Composable
 private fun ChatInputRowPrev() {
+
+    val sendTime = 1734723050665L
+    val message = MessageModel(
+        message = MessageEntity(
+            id = 2,
+            messageId = generateRandomString(10),
+            messageType = MessageEntity.Type.TEXT,
+            content = generateRandomString(15),
+            state = MessageEntity.State.SENT,
+            mode = 0,
+            sendTime = Date(sendTime),
+            sendTimeInMillis = sendTime,
+            chatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6",
+            sender = "3f475866-1654-41ea-ac2a-515a50657b2b"
+        ),
+        mChatId = "ed6c08c8-a7ea-494e-b417-314baa0741c6"
+    )
+    val user = ProfiledUser(
+        UserEntity(
+            userId = 0,
+            userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
+            name = "Ahmadreza",
+            username = "AR",
+            publicKey = "",
+            scmNumber = generateRandomScm(8),
+            isContacted = true,
+        ),
+        profileFile = FileItemEntity(
+            fileId = 2,
+            fileName = "qjfGw1735048399699",
+            mimeType = "jpg",
+            originalFileName = "image_2",
+            fileHash = "4270b6d0db6c6992883f595d8b748058",
+            fullPath = "/files/qjfGw1735048399699.jpg",
+            fileUuid = UUID.randomUUID().toString(),
+            fRelatedId = "3f475866-1654-41ea-ac2a-515a50657b2b",
+            fPurpose = FileItemEntity.Purpose.PROFILE,
+        )
+    )
+    val uiMessage = UiMessageModel(
+        message,
+        ProfiledUser(
+            UserEntity(
+                userId = 0,
+                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                name = "Ahmadreza",
+                username = "AR",
+                publicKey = "",
+                scmNumber = generateRandomScm(8),
+                isContacted = true,
+            ),
+            profileFile = FileItemEntity(
+                fileId = 2,
+                fileName = "qjfGw1735048399699",
+                mimeType = "jpg",
+                originalFileName = "image_2",
+                fileHash = "4270b6d0db6c6992883f595d8b748058",
+                fullPath = "/files/qjfGw1735048399699.jpg",
+                fileUuid = UUID.randomUUID().toString(),
+                fRelatedId = "3f475866-1654-41ea-ac2a-515a50657b2b",
+                fPurpose = FileItemEntity.Purpose.PROFILE,
+            )
+        ),
+        replayMessage = message.copy(message.message.copy(content = "this is a replay")),
+        replaySenderInfo = user.copy(user = user.user.copy(name = "Replay User"))
+    )
+
     ChatInputRow(
         input = TextFieldValue(),
         onInputChanged = {},
         emptyList(),
         onSendClick = {},
         onRecordClick = {},
-        onAttachFileClick = {}
+        onAttachFileClick = {},
+        onClearReply = {},
+        onReplyMessage = uiMessage
     )
 }
 
@@ -218,6 +518,7 @@ fun MessageItemModel(
     chatType: ChatEntity.Type = ChatEntity.Type.PEER,
     showProfile: Boolean = false,
     position: MessageTextPosition = MessageTextPosition.RIGHT,
+    onReplayAction: (UiMessageModel) -> Unit
     // we need to show options when they hold the message box
 ) {
     val density = LocalDensity.current
@@ -226,7 +527,6 @@ fun MessageItemModel(
     var menuOffset by remember { mutableStateOf(Offset.Zero) }
     val clipBoard = LocalClipboardManager.current
     val context = LocalContext.current
-
     Box {
         Row(
             modifier = Modifier
@@ -310,7 +610,9 @@ fun MessageItemModel(
                 with(density) { configuration.screenWidthDp.dp / 2 },
                 with(density) { menuOffset.y.toDp() })
         ) {
-            DropdownMenuItem(text = { Text("Reply") }, onClick = { },
+            DropdownMenuItem(text = { Text("Reply") }, onClick = {
+                onReplayAction(message)
+            },
                 leadingIcon = {
                     Icon(Icons.Rounded.SubdirectoryArrowLeft,
                         tint = iconsTint(),
@@ -382,7 +684,8 @@ private fun SendMessageItemModelPrev() {
             ),
             profileFile = null,
             profileBitmapColor = color
-        )
+        ),
+        replayMessage = message
     )
     Scaffold(modifier = Modifier.fillMaxSize()) {
         Box() {
@@ -407,7 +710,8 @@ private fun SendMessageItemModelPrev() {
                         )
                     ),
                     showProfile = true,
-                    position = MessageTextPosition.RIGHT
+                    position = MessageTextPosition.RIGHT,
+                    onReplayAction = {}
                 )
                 MessageItemModel(
                     message = ui.copy(
@@ -418,22 +722,26 @@ private fun SendMessageItemModelPrev() {
                         )
                     ),
                     showProfile = true,
-                    position = MessageTextPosition.LEFT
+                    position = MessageTextPosition.LEFT,
+                    onReplayAction = {}
                 )
                 MessageItemModel(
                     message = ui,
                     showProfile = true,
-                    position = MessageTextPosition.RIGHT
+                    position = MessageTextPosition.RIGHT,
+                    onReplayAction = {}
                 )
                 MessageItemModel(
                     message = ui,
                     showProfile = true,
-                    position = MessageTextPosition.RIGHT
+                    position = MessageTextPosition.RIGHT,
+                    onReplayAction = {}
                 )
                 MessageItemModel(
                     message = ui,
                     showProfile = true,
-                    position = MessageTextPosition.RIGHT
+                    position = MessageTextPosition.RIGHT,
+                    onReplayAction = {}
                 )
             }
         }
@@ -685,6 +993,143 @@ private fun ImageMessageModelPrev() {
         }
     }
 }
+
+/**
+ * Launches the emojiPicker composable that displays emojis and lets user click on them and select them
+ * keep in mind that you have to handle the soft keyboard state
+ * */
+@Composable
+fun EmojiPicker(
+    enabled: Boolean,
+    onBackspacePress: () -> Unit,
+    onEmojiSelected: (String) -> Unit,
+) {
+    val emojis = (LocalContext.current.applicationContext as Application).emojiMap
+    val listState = rememberLazyGridState()
+    val coroutineScope = rememberCoroutineScope()
+    var emojiListHeight by remember { mutableStateOf(250.dp) }
+    var backSpaceRowHeight by remember { mutableStateOf(16.dp) }
+    val density = LocalDensity.current
+    val categories = emojis.keys.toList()
+    val itemsIndexMap = remember {
+        var index = 0
+        buildMap {
+            categories.forEach { category ->
+                put(category, index)
+                index += 1 + (emojis[category]?.size ?: 0)
+            }
+        }
+    }
+
+    AnimatedVisibility(
+        visible = enabled,
+        enter = fadeIn(),
+        exit = fadeOut()
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { coordination ->
+                        emojiListHeight =
+                            with(density) { 250.dp - coordination.size.height.toDp() - backSpaceRowHeight }
+                    }, horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items(categories) { category ->
+                    Icon(
+                        imageVector = categoryToIcon(category),
+                        contentDescription = category,
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .clip(CircleShape)
+                            .clickable(enabled) {
+                                coroutineScope.launch {
+                                    listState.animateScrollToItem(itemsIndexMap[category] ?: 0)
+                                }
+                            },
+                        tint = MaterialTheme.colorScheme.onSurface.textAlpha()
+
+                    )
+                }
+            }
+            LazyVerticalGrid(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(emojiListHeight),
+                state = listState,
+                columns = GridCells.Fixed(8)
+            ) {
+                emojis.forEach { (category, emojiList) ->
+                    item(span = { GridItemSpan(8) }) {
+                        Text(
+                            text = category,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp),
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurface.textAlpha()
+                        )
+                    }
+                    items(emojiList) { emoji ->
+                        Text(
+                            text = emoji.emoji,
+                            fontSize = 24.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .clickable(enabled) {
+                                    onEmojiSelected(emoji.emoji)
+                                }
+                        )
+                    }
+                }
+            }
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { coordination ->
+                    backSpaceRowHeight = with(density) { coordination.size.height.toDp() }
+                }
+                .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = onBackspacePress , enabled = enabled) {
+                    Icon(
+                        imageVector = Icons.Rounded.Backspace,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.textAlpha()
+                    )
+                }
+            }
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Preview
+@Composable
+private fun EmojiPreview() {
+    var x by remember { mutableStateOf("Item") }
+    Column {
+        Text(
+            text = x, modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+        )
+        EmojiPicker(
+            enabled = true,
+            onBackspacePress = {}) {
+            x = it
+        }
+    }
+}
+
+
+
+
+
+
 
 
 

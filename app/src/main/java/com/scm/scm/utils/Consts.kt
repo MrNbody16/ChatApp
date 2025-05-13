@@ -13,6 +13,8 @@ object Consts {
     val SmallProfileImageSize = 52.dp
     val BiggerProfileImageSize = 72.dp
 
+//    val ReplayBoxHeight = 32.dp
+
     val MessageTopStartRadius = 18.dp
     val MessageTopEndRadius = 22.dp
     val MessageRadius = 24.dp
@@ -21,5 +23,7 @@ object Consts {
     val ImageFileMessageMaxHeight = 250.dp
 
     val DefaultBubbleTailSize = 8.dp
+
+    val MediaItemsListSize = 98.dp
 
 }

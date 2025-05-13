@@ -25,6 +25,10 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.InsertDriveFile
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,7 +76,16 @@ data class SetItem(
     var contentDescription: String?,
     var icon: IconType,
     var onClick: (() -> Unit)
-)
+) {
+    companion object {
+        fun chatMediaSelectTabs() = listOf<SetItem>(
+            SetItem(textField = "Gallery" , contentDescription = "Gallery" , icon = IconType.VectorIcon(Icons.Rounded.Image) , onClick = {}),
+            SetItem(textField = "File" , contentDescription = "File" , icon = IconType.VectorIcon(Icons.Rounded.InsertDriveFile) , onClick = {}),
+            SetItem(textField = "Music" , contentDescription = "Music" , icon = IconType.VectorIcon(Icons.Rounded.MusicNote) , onClick = {}),
+            SetItem(textField = "Contacts" , contentDescription = "Contacts" , icon = IconType.VectorIcon(Icons.Rounded.Person) , onClick = {})
+        )
+    }
+}
 
 @Composable
 fun SettingItem(

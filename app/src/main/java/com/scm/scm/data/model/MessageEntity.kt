@@ -3,7 +3,9 @@ package com.scm.scm.data.model
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
+import androidx.room.util.TableInfo
 import java.util.Date
 
 @Entity(
@@ -14,7 +16,17 @@ import java.util.Date
             parentColumns = ["chatId"],
             childColumns = ["chatId"],
             onDelete = ForeignKey.CASCADE
+        )  ,
+        ForeignKey(
+            entity = MessageEntity::class,
+            parentColumns = ["messageId"] ,
+            childColumns = ["repliedToMessageId"] ,
+            onDelete = ForeignKey.SET_NULL
         )
+    ] ,
+    indices = [
+        Index(value = ["messageId"], unique = true),
+        Index(value = ["repliedToMessageId"])
     ]
 )
 data class MessageEntity(
@@ -22,20 +34,25 @@ data class MessageEntity(
     var messageId: String = "",
     val messageType: Type = Type.TEXT,
     var content: String,
-//    @ColumnInfo(name = "messageFiles") var fileId : Array<Int> = arrayOf(),
     var state: State = State.SENDING,
-    var mode: Int = 0, // we have to decide the value we have encrypted and plain mode
-    val sendTime: Date,
+    var mode: Int = 0, // we have to decide the value we have encrypted and plain mode // change name to encrypted
+    val sendTime: Date, // this send time is when the message acc from server
     val sendTimeInMillis: Long,
     @ColumnInfo(index = true) val chatId: String,
-    val sender: String
+    val sender: String , // sender uuid
+    var repliedToMessageId: String? = null // the message that we replay to
 ) {
     enum class Type(val value: Int) {
-        TEXT(0), PHOTO(1), MUSIC(2), FILE(3), VIDEO(4), VOICE(5)
+        TEXT(0), PHOTO(1), MUSIC(2), FILE(3), VIDEO(4), VOICE(5) , CALL(6)
     }
 
     enum class State(val value: Int) {
-        SENDING(0), SENT(1), RECEIVE(2), SEEN(3), EDITED(4)
+
+        SENDING(0) ,
+        SENT(1), // single check
+        RECEIVE(2) , // when message get received
+        SEEN(3), // colored double check
+        EDITED(4) // if edited at is filled the state is edited -> take this state out and make it a separate field/
     }
 
     override fun equals(other: Any?): Boolean {

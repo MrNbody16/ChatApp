@@ -31,7 +31,7 @@ class ChatProfileViewModel(
     private val _chat = MutableStateFlow(ProfiledChat())
     val chat = _chat.asStateFlow()
 
-    private val _status = MutableStateFlow("")
+    private val _status = MutableStateFlow("N/A")
     val status = _status.asStateFlow()
 
     private val _messages = MutableStateFlow(emptyList<MessageModel>())

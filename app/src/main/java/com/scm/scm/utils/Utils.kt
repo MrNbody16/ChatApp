@@ -1,18 +1,46 @@
 package com.scm.scm.utils
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Rect
+import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.view.ViewTreeObserver
+import androidx.camera.core.ImageProxy
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Help
+import androidx.compose.material.icons.filled.Mood
+import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.FrontHand
+import androidx.compose.material.icons.rounded.Help
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import android.graphics.Matrix
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.scm.scm.dataStore
+import com.scm.scm.presentation.screens.chats.ChatInputRow
+import com.scm.scm.presentation.screens.chats.EmojiPicker
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -23,6 +51,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
+import java.text.BreakIterator
 import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -38,6 +67,7 @@ fun generateRandomString(length: Int): String {
         .map { chars.random() }
         .joinToString("")
 }
+
 
 // Helper function to generate random IP addresses
 fun generateRandomIp(): String {
@@ -96,6 +126,15 @@ fun randomColor(): Color {
     return randomColor
 }
 
+
+fun lighten(color: Color, factor: Float = 0.7f, alpha: Float): Color {
+    return Color(
+        red = color.red + (1 - color.red) * factor,
+        green = color.green + (1 - color.green) * factor,
+        blue = color.blue + (1 - color.blue) * factor,
+        alpha = alpha
+    )
+}
 
 fun generateColoredBitmap(
     color: Color = randomColor(),
@@ -166,13 +205,14 @@ fun formatDateWithAt(date: Date): String {
 }
 
 const val FILES_DIR = "/files"
+
 /**
  * Stores the given file into app dirs
  * this fun can be modified later into something that shows progress and download a file from remote
  * **/
 fun storeFilesFromRemote(
     context: Context,
-    originalFileName : String ,
+    originalFileName: String,
     fileName: String,
     mimeType: String,
     subDirs: String
@@ -190,7 +230,7 @@ fun storeFilesFromRemote(
             inputStream.skip(if (outputFile.exists()) outputFile.length() else 0L)
         else
             outputFile.createNewFile()
-        outputStream = FileOutputStream(outputFile , true)
+        outputStream = FileOutputStream(outputFile, true)
         inputStream.copyTo(outputStream)
         outputStream.flush()
         getMD5HashForFile(outputFile)
@@ -224,7 +264,6 @@ fun getMD5HashForFile(file: File): String? {
 }
 
 
-
 enum class Keyboard {
     Opened, Closed
 }
@@ -252,6 +291,135 @@ fun keyboardAsState(): State<Keyboard> {
         }
     }
     return keyboardState
+}
+
+
+@Composable
+fun categoryToIcon(category: String): ImageVector {
+    return when (category) {
+        "Smileys & Emotion" -> Icons.Rounded.Mood
+        "Animals & Nature" -> Icons.Rounded.Pets
+        "People & Body" -> Icons.Rounded.FrontHand
+        "Food & Drink" -> Icons.Rounded.Restaurant
+        "Activities" -> Icons.Rounded.SportsSoccer
+        "Travel & Places" -> Icons.Rounded.DirectionsCar
+        "Objects" -> Icons.Rounded.Lightbulb
+        "Symbols" -> Icons.Rounded.Star
+        "Flags" -> Icons.Rounded.Flag
+        else -> Icons.AutoMirrored.Rounded.Help
+    }
+}
+
+
+@Composable
+fun rememberKeyboardHeight(): State<Int> {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val keyboardHeight = remember { mutableStateOf(0) }
+
+    DisposableEffect(view) {
+        val rootView = view.rootView
+        val rect = android.graphics.Rect()
+
+        val listener = ViewTreeObserver.OnGlobalLayoutListener {
+            rootView.getWindowVisibleDisplayFrame(rect)
+            val screenHeight = rootView.height
+            val visibleHeight = rect.height()
+            val heightDiff = screenHeight - visibleHeight
+
+            // Threshold to filter out status/nav bars
+            if (heightDiff > screenHeight * 0.15) {
+                keyboardHeight.value = heightDiff
+            } else {
+                keyboardHeight.value = 0
+            }
+        }
+
+        rootView.viewTreeObserver.addOnGlobalLayoutListener(listener)
+        onDispose {
+            rootView.viewTreeObserver.removeOnGlobalLayoutListener(listener)
+        }
+    }
+
+    return keyboardHeight
+}
+
+fun extractFrameFromVideo(context: Context, videoUri: Uri, timeMs: Long): Bitmap? {
+    val retriever = MediaMetadataRetriever()
+    return try {
+        retriever.setDataSource(context, videoUri) // Use URI as the data source
+        retriever.getFrameAtTime(timeMs * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    } finally {
+        retriever.release()
+    }
+}
+
+fun imageProxyToBitmap(image: ImageProxy, mirrorHorizontally: Boolean = false): Bitmap {
+    val buffer = image.planes[0].buffer
+    val bytes = ByteArray(buffer.remaining())
+    buffer.get(bytes)
+
+    val originalBitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+
+    val rotationDegrees = image.imageInfo.rotationDegrees
+    val matrix = Matrix().apply {
+        postRotate(rotationDegrees.toFloat())
+        if (mirrorHorizontally) {
+            postScale(-1f, 1f) // Flip horizontally
+        }
+    }
+
+    val rotatedBitmap = Bitmap.createBitmap(
+        originalBitmap,
+        0, 0,
+        originalBitmap.width,
+        originalBitmap.height,
+        matrix,
+        true
+    )
+
+    originalBitmap.recycle() // Recycle old bitmap to free memory
+    return rotatedBitmap
+}
+
+
+/**
+ * handles each backSpace press in the [EmojiPicker] and removes the corresponding character (its either a character or emoji)
+ * */
+fun handleBackspace(input: TextFieldValue): TextFieldValue {
+    val text = input.text
+    val cursor = input.selection.start
+    if (cursor <= 0) return input
+    val iterator = BreakIterator.getCharacterInstance(Locale.getDefault())
+    iterator.setText(text)
+    val prevBoundary = iterator.preceding(cursor)
+    if (prevBoundary == BreakIterator.DONE) return input
+    val newText = text.removeRange(prevBoundary, cursor)
+    return TextFieldValue(
+        text = newText,
+        selection = TextRange(prevBoundary)
+    )
+}
+
+/**
+ * enters a new emoji into the [ChatInputRow]
+ * */
+fun insertEmojiAtCursor(input: TextFieldValue, emoji: String): TextFieldValue {
+    val text = input.text
+    val cursor = input.selection.start
+    val newText = buildString {
+        append(text.substring(0, cursor))
+        append(emoji)
+        append(text.substring(cursor))
+    }
+    val newCursor = cursor + emoji.length
+    return TextFieldValue(
+        text = newText,
+        selection = TextRange(newCursor)
+    )
 }
 
 

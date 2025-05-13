@@ -1,5 +1,10 @@
 package com.scm.scm.presentation.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
@@ -8,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
@@ -15,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -33,6 +41,8 @@ import com.scm.scm.presentation.theme.LightMessageStatusColor
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.generateColoredBitmap
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.padding
 
 @Composable
 fun ProfileImage(
@@ -74,8 +84,9 @@ fun ProfileImage(
         if (profileFileItem.file == null) {
             Text(
                 if (name.isNotEmpty()) name.slice(0..1)
-                    .uppercase() else "CH"
-            )
+                    .uppercase() else "N/A" ,
+                color = Color.White ,
+                style = MaterialTheme.typography.titleLarge)
         }
     }
 }
@@ -109,7 +120,11 @@ fun MotionLayoutProfileImage(
         contentAlignment = Alignment.Center
     ) {
         AsyncImage(
-            modifier = Modifier.matchParentSize(),
+            modifier = Modifier
+//                .size(Consts.SmallProfileImageSize)
+                .matchParentSize()
+//                .clip(CircleShape)
+            ,
             model = imageSrc,
             contentDescription = stringResource(R.string.chatProfileImage),
             contentScale = ContentScale.FillBounds
@@ -117,7 +132,9 @@ fun MotionLayoutProfileImage(
         if (profileFileItem.file == null) {
             Text(
                 if (name.isNotEmpty()) name.slice(0..1)
-                    .uppercase() else "CH"
+                    .uppercase() else "N/A",
+                color = Color.White,
+                style = MaterialTheme.typography.titleLarge
             )
         }
     }
@@ -145,5 +162,32 @@ fun MessageStateImage(message: MessageEntity) {
                 tint = if(LocalLightMode.current.value) LightMessageStatusColor else Color.White ,
                 modifier = Modifier.size(16.dp),
             )
+    }
+}
+
+@Composable
+fun AnimatedIconButton(
+    modifier: Modifier = Modifier,
+    icon: State<ImageVector>,
+    onClick: () -> Unit
+) {
+    IconButton(onClick = { onClick() }, modifier = Modifier.then(modifier)
+        .padding(4.dp)) {
+        AnimatedContent(
+            targetState = icon.value,
+            transitionSpec = {
+                val exit = (slideOutVertically { height -> height } + fadeOut())
+                val enter = (slideInVertically { height -> -height } + fadeIn())
+                enter togetherWith exit
+            },
+            label = "IconChangeAnimation"
+        ) { targetIcon ->
+            Icon(
+                modifier = modifier,
+                imageVector = targetIcon,
+                contentDescription = null,
+                tint = Color.White
+            )
+        }
     }
 }

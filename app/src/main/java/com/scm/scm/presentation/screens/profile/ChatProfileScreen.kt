@@ -58,6 +58,7 @@ import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.MessageModel
+import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
@@ -147,28 +148,31 @@ fun ChatProfileScreen(
                                     style = MaterialTheme.typography.titleSmall,
                                     modifier = Modifier.padding(top = 16.dp, start = 24.dp)
                                 )
-                                Box(modifier = Modifier.fillMaxWidth().safeClickable {
+                                if (chat.chat.type == ChatEntity.Type.PEER)
+                                    Box(modifier = Modifier
+                                        .fillMaxWidth()
+                                        .safeClickable {
 
-                                }) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(24.dp)
-                                    ) {
-                                        Text(
-                                            text = "+42777",
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            style = MaterialTheme.typography.bodyLarge
-                                        )
-                                        Text(
-                                            text = "Mobile",
-                                            color = MaterialTheme.colorScheme.onSurface.lesserAlpha(
-                                                0.6f
-                                            ),
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
+                                        }) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(24.dp)
+                                        ) {
+                                            Text(
+                                                text = if(!participants.isNullOrEmpty())participants[0].user.scmNumber else "N/A",
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                style = MaterialTheme.typography.bodyLarge
+                                            )
+                                            Text(
+                                                text = "Mobile",
+                                                color = MaterialTheme.colorScheme.onSurface.lesserAlpha(
+                                                    0.6f
+                                                ),
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
                                     }
-                                }
 
                                 Box(modifier = Modifier
                                     .fillMaxWidth()
@@ -220,12 +224,15 @@ fun ChatProfileScreen(
                                 }
                             }
                         }
-
                     }
 
                     item {
-                        HorizontalDivider(modifier = Modifier
-                            .fillMaxWidth(), 16.dp , if (LocalLightMode.current.value) DarkerWhite else Color.Transparent )
+                        HorizontalDivider(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            16.dp,
+                            if (LocalLightMode.current.value) DarkerWhite else Color.Transparent
+                        )
                         if (images.isNotEmpty()) {
                             Row(
                                 modifier = Modifier
@@ -294,15 +301,13 @@ fun ChatProfileScreen(
                             }
                         }
                     }
-
-
                 },
                 profileItem = profile,
                 status = status,
                 name = chat.chat.chatName,
                 onBackPress = {
                     navigation.popBackStack()
-                } ,
+                },
                 actions = listOf(
                     MenuItems(
                         textField = "Clear history",
@@ -319,9 +324,14 @@ fun ChatProfileScreen(
                             showDeleteChatDialog = true
                         },
                         contentDescription = null
-                    )) ,
-                profileFab = ProfileFab(Icons.AutoMirrored.Outlined.Message , { Toast.makeText(context , "To be implemented" ,
-                    Toast.LENGTH_LONG).show() } )
+                    )
+                ),
+                profileFab = ProfileFab(Icons.AutoMirrored.Outlined.Message, {
+                    Toast.makeText(
+                        context, "To be implemented",
+                        Toast.LENGTH_LONG
+                    ).show()
+                })
             )
         }
 
@@ -352,14 +362,19 @@ fun ChatProfileScreen(
 
         AnimatedVisibility(isFullScreenPreview) {
             if (currentSelectedImage != -1)
-                PreviewImage(images , participants , currentSelectedImage, images.size, onChangeCurrentItem = {
-                    currentSelectedImage = it
-                }, onClose = {
-                    isFullScreenPreview = false
-                    currentSelectedImage = -1
-                })
+                PreviewImage(
+                    images,
+                    participants,
+                    currentSelectedImage,
+                    images.size,
+                    onChangeCurrentItem = {
+                        currentSelectedImage = it
+                    },
+                    onClose = {
+                        isFullScreenPreview = false
+                        currentSelectedImage = -1
+                    })
         }
-
 
 
     }
