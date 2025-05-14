@@ -71,12 +71,14 @@ import com.scm.scm.R
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.DrawerNavItem
+import com.scm.scm.network.ScmRepository
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
+import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
@@ -102,6 +104,7 @@ fun MainScreen(
     val lazyState = rememberLazyListState()
     val chats by viewModel.uiState.collectAsStateWithLifecycle(emptyList())
     val mainUserProfile by viewModel.mainUserProfile.collectAsStateWithLifecycle()
+    val me by viewModel.me.collectAsStateWithLifecycle()
 
     // -------- search mode ----------
     val allUsers by viewModel.searchUsersState.collectAsStateWithLifecycle()
@@ -150,6 +153,15 @@ fun MainScreen(
 
     var selectedItemIndex by rememberSaveable {
         mutableIntStateOf(-1)
+    }
+
+
+    LaunchedEffect(Unit) {
+        viewModel.fetchMe()
+    }
+
+    LaunchedEffect(me) {
+        Logger.i("/me" , "${me}")
     }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -443,7 +455,7 @@ private fun MainScreenPrev() {
         MainScreenVwFactory(
             LocalContext.current,
             MainVmRepo(LocalContext.current),
-            RemoteRepo(LocalContext.current)
+            ScmRepository(Initialize.apiService)
         )
     )
     MainScreen(viewModel = viewModel) {

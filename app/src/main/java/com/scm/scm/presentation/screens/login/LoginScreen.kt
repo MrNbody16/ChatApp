@@ -65,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
+import com.scm.scm.network.ScmRepository
 import com.scm.scm.presentation.components.ErrorText
 import com.scm.scm.presentation.components.FadeInFadeoutAnimatedVisibility
 import com.scm.scm.presentation.navigation.NavigationItem
@@ -75,20 +76,19 @@ import com.scm.scm.presentation.viewmodel.LoginViewModel.LogInStates
 import com.scm.scm.presentation.viewmodel.factories.LoginVmFactory
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.DataStoreActions
+import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlpha
 import kotlinx.coroutines.launch
-
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    viewModel : LoginViewModel,
+    viewModel: LoginViewModel,
 //    onLoginConfirmed: (LogInStates, String, String, String?) -> Unit
-    onLoginConfirmed : (Boolean) -> Unit,
+    onLoginConfirmed: (Boolean) -> Unit,
 ) {
     val lightMode = LocalLightMode.current
     val navController = LocalNavController.current
@@ -167,6 +167,7 @@ fun LoginScreen(
         }
     )
 
+
     val context = LocalContext.current
 
     val currentPainter =
@@ -179,14 +180,14 @@ fun LoginScreen(
                 usernameError = true
                 passwordError = true
                 enabledStateOf = true
+
+
                 if (!wrongCreOneTimeSnack) {
-                    with(SnackBarLauncher) {
-                        snackbarRunScop.launch {
-                            snackbarHostState.showSnackbar(
-                                message = "Wrong username or password",
-                                duration = SnackbarDuration.Long
-                            )
-                        }
+                    snackbarRunScop.launch {
+                        snackbarHostState.showSnackbar(
+                            message = "Wrong username or password",
+                            duration = SnackbarDuration.Long
+                        )
                     }
                     wrongCreOneTimeSnack = true
                 }
@@ -196,39 +197,52 @@ fun LoginScreen(
                 usernameError = false
                 passwordError = false
                 enabledStateOf = false
-                with(SnackBarLauncher) {
-                    snackbarRunScop.launch {
-                        snackbarHostState.showSnackbar(
-                            message = "Success , you are about to login",
-                            duration = SnackbarDuration.Long
-                        )
-                    }
+
+                snackbarRunScop.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Success , you are about to login",
+                        duration = SnackbarDuration.Long
+                    )
                 }
+
                 context.getSharedPreferences(
                     context.packageName,
                     Context.MODE_PRIVATE
                 ).edit().apply {
-                        putBoolean("loginState", true)
-                        apply()
-                        commit()
-                    }
-                Log.i("spamTest", "MainScreen:")
+                    putBoolean("loginState", true)
+                    apply()
+                    commit()
+                }
                 onLoginConfirmed(true)
                 //move to new page.
                 navController.navigate(NavigationItem.HOME.route) {
                     popUpTo(NavigationItem.LOGIN.route) { inclusive = true }
                 }
             }
+
             LogInStates.ACTIVATE -> {
                 navController.navigate(NavigationItem.Activate.route + "/$usernameValue")
                 viewModel.onMoveToActivate()
             }
+
+            LogInStates.ERROR -> {
+                if (!wrongCreOneTimeSnack) {
+                    snackbarRunScop.launch {
+                        snackbarHostState.showSnackbar(
+                            message = "Internal Error,try later",
+                            duration = SnackbarDuration.Long
+                        )
+                    }
+                    wrongCreOneTimeSnack = true
+                }
+            }
+
             else -> {}
         }
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(hostState = SnackBarLauncher.snackbarHostState) },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) {
         LazyColumn(
             modifier = modifier
@@ -377,7 +391,7 @@ fun LoginScreen(
                             passwordError = false
                         }
                         wrongCreOneTimeSnack = false
-                        viewModel.onConfirmLogin(usernameValue,passwordValue)
+                        viewModel.onConfirmLogin(usernameValue, passwordValue)
                         enabledStateOf = false
                     },
                     modifier = Modifier
@@ -385,8 +399,13 @@ fun LoginScreen(
                         .padding(horizontal = 24.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
                 ) {
-                    Text(text = "Login", color = Color.White, modifier = if(verificationState != LogInStates.LOADING) Modifier.align(
-                        Alignment.CenterVertically) else Modifier.weight(1f))
+                    Text(
+                        text = "Login",
+                        color = Color.White,
+                        modifier = if (verificationState != LogInStates.LOADING) Modifier.align(
+                            Alignment.CenterVertically
+                        ) else Modifier.weight(1f)
+                    )
                     FadeInFadeoutAnimatedVisibility(verificationState == LogInStates.LOADING) {
                         Spacer(Modifier.width(8.dp))
                         CircularProgressIndicator(
@@ -400,222 +419,222 @@ fun LoginScreen(
 
         }
 
-       /* if (verificationState == LogInStates.ACTIVATE) {
-            var dialogItemsEnabled by remember { mutableStateOf(true) }
-            var dialogPasswordVisible by remember { mutableStateOf(false) }
-            var dialogPasswordConfirmVisible by remember { mutableStateOf(false) }
-            var outLineBoxesWidth by remember { mutableStateOf(0.dp) }
-            val density = LocalDensity.current
+        /* if (verificationState == LogInStates.ACTIVATE) {
+             var dialogItemsEnabled by remember { mutableStateOf(true) }
+             var dialogPasswordVisible by remember { mutableStateOf(false) }
+             var dialogPasswordConfirmVisible by remember { mutableStateOf(false) }
+             var outLineBoxesWidth by remember { mutableStateOf(0.dp) }
+             val density = LocalDensity.current
 
-            BasicAlertDialog(
-                onDismissRequest = {},
-                properties = DialogProperties(
-                    dismissOnBackPress = false,
-                    dismissOnClickOutside = false
-                )
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.Start,
-                    modifier = Modifier
-                        .background(
-                            if (LocalLightMode.current.value) Color.White else DarkModeColor,
-                            RoundedCornerShape(Consts.MessageTopEndRadius)
-                        )
-                        .clip(RoundedCornerShape(Consts.MessageTopEndRadius))
-                        .padding(horizontal = 4.dp, vertical = 16.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.loginActivate),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .align(Alignment.Start)
-                            .padding(start = 12.dp)
-                    )
+             BasicAlertDialog(
+                 onDismissRequest = {},
+                 properties = DialogProperties(
+                     dismissOnBackPress = false,
+                     dismissOnClickOutside = false
+                 )
+             ) {
+                 Column(
+                     verticalArrangement = Arrangement.Center,
+                     horizontalAlignment = Alignment.Start,
+                     modifier = Modifier
+                         .background(
+                             if (LocalLightMode.current.value) Color.White else DarkModeColor,
+                             RoundedCornerShape(Consts.MessageTopEndRadius)
+                         )
+                         .clip(RoundedCornerShape(Consts.MessageTopEndRadius))
+                         .padding(horizontal = 4.dp, vertical = 16.dp)
+                 ) {
+                     Text(
+                         text = stringResource(R.string.loginActivate),
+                         style = MaterialTheme.typography.titleMedium,
+                         color = MaterialTheme.colorScheme.onSurface,
+                         modifier = Modifier
+                             .align(Alignment.Start)
+                             .padding(start = 12.dp)
+                     )
 
-                    Spacer(Modifier.height(24.dp))
+                     Spacer(Modifier.height(24.dp))
 
-                    OutlinedTextField(
-                        modifier = Modifier
-//                            .fillMaxWidth(0.7f)
-                            .padding(horizontal = 24.dp)
-                            .onGloballyPositioned {
-                                outLineBoxesWidth = with(density) { it.size.width.toDp() }
-                            },
-                        value = nameValue,
-                        label = { Text(stringResource(R.string.name)) },
-                        enabled = dialogItemsEnabled,
-                        onValueChange = onNameChange,
-                        trailingIcon = {
-                            Icon(
-                                Icons.Outlined.DriveFileRenameOutline,
-                                tint = IconsColor,
-                                contentDescription = stringResource(R.string.name)
-                            )
-                        },
-                        isError = nameError,
-                        singleLine = true,
-                    )
-                    AnimatedVisibility(nameError) {
-                        ErrorText(text = nameErrorMessage)
-                    }
+                     OutlinedTextField(
+                         modifier = Modifier
+ //                            .fillMaxWidth(0.7f)
+                             .padding(horizontal = 24.dp)
+                             .onGloballyPositioned {
+                                 outLineBoxesWidth = with(density) { it.size.width.toDp() }
+                             },
+                         value = nameValue,
+                         label = { Text(stringResource(R.string.name)) },
+                         enabled = dialogItemsEnabled,
+                         onValueChange = onNameChange,
+                         trailingIcon = {
+                             Icon(
+                                 Icons.Outlined.DriveFileRenameOutline,
+                                 tint = IconsColor,
+                                 contentDescription = stringResource(R.string.name)
+                             )
+                         },
+                         isError = nameError,
+                         singleLine = true,
+                     )
+                     AnimatedVisibility(nameError) {
+                         ErrorText(text = nameErrorMessage)
+                     }
 
-                    Spacer(Modifier.height(16.dp))
+                     Spacer(Modifier.height(16.dp))
 
-                    OutlinedTextField(
-                        modifier = Modifier
-//                            .fillMaxWidth(0.7f)
-                            .padding(horizontal = 24.dp),
-                        value = newPassValue,
-                        enabled = dialogItemsEnabled,
-                        label = { Text(stringResource(R.string.newPass)) },
-                        onValueChange = onNewPassChange,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        visualTransformation = if (dialogPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(
-                                enabled = dialogItemsEnabled,
-                                onClick = {
-                                    dialogPasswordVisible = !dialogPasswordVisible
-                                }) {
-                                Icon(
-                                    painter = painterResource(if (dialogPasswordVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
-                                    tint = IconsColor,
-                                    contentDescription = stringResource(if (dialogPasswordVisible) R.string.hidePassword else R.string.showPassword),
-                                )
-                            }
-                        },
-                        isError = newPassError,
-                        singleLine = true
-                    )
-                    AnimatedVisibility(newPassError) {
-                        ErrorText(text = newPassErrorMessage)
-                    }
+                     OutlinedTextField(
+                         modifier = Modifier
+ //                            .fillMaxWidth(0.7f)
+                             .padding(horizontal = 24.dp),
+                         value = newPassValue,
+                         enabled = dialogItemsEnabled,
+                         label = { Text(stringResource(R.string.newPass)) },
+                         onValueChange = onNewPassChange,
+                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                         visualTransformation = if (dialogPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                         trailingIcon = {
+                             IconButton(
+                                 enabled = dialogItemsEnabled,
+                                 onClick = {
+                                     dialogPasswordVisible = !dialogPasswordVisible
+                                 }) {
+                                 Icon(
+                                     painter = painterResource(if (dialogPasswordVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
+                                     tint = IconsColor,
+                                     contentDescription = stringResource(if (dialogPasswordVisible) R.string.hidePassword else R.string.showPassword),
+                                 )
+                             }
+                         },
+                         isError = newPassError,
+                         singleLine = true
+                     )
+                     AnimatedVisibility(newPassError) {
+                         ErrorText(text = newPassErrorMessage)
+                     }
 
-                    Spacer(Modifier.height(16.dp))
+                     Spacer(Modifier.height(16.dp))
 
-                    OutlinedTextField(
-                        modifier = Modifier
-//                            .fillMaxWidth(0.7f)
-                            .padding(horizontal = 24.dp),
-                        value = newPassConfirmValue,
-                        enabled = dialogItemsEnabled,
-                        label = { Text(stringResource(R.string.newPassConfirm)) },
-                        onValueChange = onNewPassConfirmChange,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        visualTransformation = if (dialogPasswordConfirmVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(
-                                enabled = dialogItemsEnabled,
-                                onClick = {
-                                    dialogPasswordConfirmVisible = !dialogPasswordConfirmVisible
-                                }) {
-                                Icon(
-                                    painter = painterResource(if (dialogPasswordConfirmVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
-                                    tint = IconsColor,
-                                    contentDescription = stringResource(if (dialogPasswordConfirmVisible) R.string.hidePassword else R.string.showPassword),
-                                )
-                            }
-                        },
-                        isError = newPassConfirmError,
-                        singleLine = true
-                    )
-                    AnimatedVisibility(newPassConfirmError) {
-                        ErrorText(text = newPassConfirmErrorMessage)
-                    }
+                     OutlinedTextField(
+                         modifier = Modifier
+ //                            .fillMaxWidth(0.7f)
+                             .padding(horizontal = 24.dp),
+                         value = newPassConfirmValue,
+                         enabled = dialogItemsEnabled,
+                         label = { Text(stringResource(R.string.newPassConfirm)) },
+                         onValueChange = onNewPassConfirmChange,
+                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                         visualTransformation = if (dialogPasswordConfirmVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                         trailingIcon = {
+                             IconButton(
+                                 enabled = dialogItemsEnabled,
+                                 onClick = {
+                                     dialogPasswordConfirmVisible = !dialogPasswordConfirmVisible
+                                 }) {
+                                 Icon(
+                                     painter = painterResource(if (dialogPasswordConfirmVisible) R.drawable.ic_visibility else R.drawable.ic_visibility_off),
+                                     tint = IconsColor,
+                                     contentDescription = stringResource(if (dialogPasswordConfirmVisible) R.string.hidePassword else R.string.showPassword),
+                                 )
+                             }
+                         },
+                         isError = newPassConfirmError,
+                         singleLine = true
+                     )
+                     AnimatedVisibility(newPassConfirmError) {
+                         ErrorText(text = newPassConfirmErrorMessage)
+                     }
 
-                    Spacer(Modifier.height(24.dp))
+                     Spacer(Modifier.height(24.dp))
 
-                    Button(
-                        enabled = dialogItemsEnabled,
-                        onClick = {
-                            if (nameValue.isEmpty()) {
-                                nameErrorMessage = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = Color.Red)) {
-                                        append("Please enter your name")
-                                    }
-                                }
-                                nameError = true
-                                return@Button
-                            } else {
-                                nameError = false
-                                nameErrorMessage = buildAnnotatedString { }
-                            }
+                     Button(
+                         enabled = dialogItemsEnabled,
+                         onClick = {
+                             if (nameValue.isEmpty()) {
+                                 nameErrorMessage = buildAnnotatedString {
+                                     withStyle(SpanStyle(color = Color.Red)) {
+                                         append("Please enter your name")
+                                     }
+                                 }
+                                 nameError = true
+                                 return@Button
+                             } else {
+                                 nameError = false
+                                 nameErrorMessage = buildAnnotatedString { }
+                             }
 
-                            if (newPassValue.isEmpty()) {
-                                newPassErrorMessage = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = Color.Red)) {
-                                        append("Please enter your new password")
-                                    }
-                                }
-                                newPassError = true
-                                return@Button
-                            } else {
-                                newPassErrorMessage = buildAnnotatedString { }
-                                newPassError = false
-                            }
+                             if (newPassValue.isEmpty()) {
+                                 newPassErrorMessage = buildAnnotatedString {
+                                     withStyle(SpanStyle(color = Color.Red)) {
+                                         append("Please enter your new password")
+                                     }
+                                 }
+                                 newPassError = true
+                                 return@Button
+                             } else {
+                                 newPassErrorMessage = buildAnnotatedString { }
+                                 newPassError = false
+                             }
 
-                            if (newPassConfirmValue.isEmpty()) {
-                                newPassConfirmErrorMessage = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = Color.Red)) {
-                                        append("Please enter your new password")
-                                    }
-                                }
-                                newPassConfirmError = true
-                                return@Button
-                            } else {
-                                newPassConfirmErrorMessage = buildAnnotatedString { }
-                                newPassConfirmError = false
-                            }
+                             if (newPassConfirmValue.isEmpty()) {
+                                 newPassConfirmErrorMessage = buildAnnotatedString {
+                                     withStyle(SpanStyle(color = Color.Red)) {
+                                         append("Please enter your new password")
+                                     }
+                                 }
+                                 newPassConfirmError = true
+                                 return@Button
+                             } else {
+                                 newPassConfirmErrorMessage = buildAnnotatedString { }
+                                 newPassConfirmError = false
+                             }
 
 
-                            if(!newPassValue.equals(newPassConfirmValue)) {
-                                newPassErrorMessage = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = Color.Red)) {
-                                        append("Password and confirm password confirm are not the same")
-                                    }
-                                }
-                                newPassError = true
+                             if(!newPassValue.equals(newPassConfirmValue)) {
+                                 newPassErrorMessage = buildAnnotatedString {
+                                     withStyle(SpanStyle(color = Color.Red)) {
+                                         append("Password and confirm password confirm are not the same")
+                                     }
+                                 }
+                                 newPassError = true
 
-                                newPassConfirmErrorMessage = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = Color.Red)) {
-                                        append("Password and confirm password confirm are not the same")
-                                    }
-                                }
-                                newPassConfirmError = true
-                                return@Button
-                            } else {
-                                newPassErrorMessage = buildAnnotatedString { }
-                                newPassError = false
-                                newPassConfirmErrorMessage = buildAnnotatedString { }
-                                newPassConfirmError = false
-                            }
+                                 newPassConfirmErrorMessage = buildAnnotatedString {
+                                     withStyle(SpanStyle(color = Color.Red)) {
+                                         append("Password and confirm password confirm are not the same")
+                                     }
+                                 }
+                                 newPassConfirmError = true
+                                 return@Button
+                             } else {
+                                 newPassErrorMessage = buildAnnotatedString { }
+                                 newPassError = false
+                                 newPassConfirmErrorMessage = buildAnnotatedString { }
+                                 newPassConfirmError = false
+                             }
 
-                            dialogItemsEnabled = false
-                            viewModel.onConfirmActivateStageLogin(usernameValue, newPassValue, nameValue)
-                        },
-                        modifier = Modifier
-//                            .fillMaxWidth(0.7f)
-                            .width(outLineBoxesWidth)
-                            .padding(horizontal = 8.dp)
-                            .align(Alignment.CenterHorizontally),
-                        colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
-                    ) {
-                        Text(text = "Activate", color = Color.White, modifier = if (verificationState != LogInStates.LOADING) Modifier.align(
-                            Alignment.CenterVertically) else Modifier.weight(1f))
-                        FadeInFadeoutAnimatedVisibility(verificationState == LogInStates.LOADING) {
-                            Spacer(Modifier.width(8.dp))
-                            CircularProgressIndicator(
-                                color = IconsColor,
-                                modifier = Modifier.size(Consts.IconSize)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                        }
-                    }
-                }
-            }
-        }*/
+                             dialogItemsEnabled = false
+                             viewModel.onConfirmActivateStageLogin(usernameValue, newPassValue, nameValue)
+                         },
+                         modifier = Modifier
+ //                            .fillMaxWidth(0.7f)
+                             .width(outLineBoxesWidth)
+                             .padding(horizontal = 8.dp)
+                             .align(Alignment.CenterHorizontally),
+                         colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
+                     ) {
+                         Text(text = "Activate", color = Color.White, modifier = if (verificationState != LogInStates.LOADING) Modifier.align(
+                             Alignment.CenterVertically) else Modifier.weight(1f))
+                         FadeInFadeoutAnimatedVisibility(verificationState == LogInStates.LOADING) {
+                             Spacer(Modifier.width(8.dp))
+                             CircularProgressIndicator(
+                                 color = IconsColor,
+                                 modifier = Modifier.size(Consts.IconSize)
+                             )
+                             Spacer(Modifier.width(8.dp))
+                         }
+                     }
+                 }
+             }
+         }*/
     }
 }
 
@@ -638,7 +657,10 @@ private fun updateIntroductionState(context: Context, state: Boolean) {
 private fun LoginScreenPrev() {
     val viewModel = viewModel<LoginViewModel>(
         factory = LoginVmFactory(
-            LocalContext.current))
+            LocalContext.current,
+            ScmRepository(Initialize.apiService)
+        )
+    )
     LoginScreen(viewModel = viewModel) {
 
     }

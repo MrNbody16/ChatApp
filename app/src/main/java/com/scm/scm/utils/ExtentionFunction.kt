@@ -8,7 +8,6 @@ import okhttp3.ResponseBody
 fun ResponseBody?.exceptionResponse(): ExceptionResponse {
     try {
         val errorBodyMassage = this?.string()
-        Log.i("errorUtil", errorBodyMassage!!)
         return if (errorBodyMassage.isNullOrEmpty()) {
             ExceptionResponse(error = "No Response body", ok = false, status = -1)
         } else {
@@ -20,6 +19,6 @@ fun ResponseBody?.exceptionResponse(): ExceptionResponse {
 //        Log.i("exeptio" , toString().0)
 //        Log.e(MainViewModel.TAG, e.toString())
 //        Log.e(MainViewModel.TAG, this?.string() ?: "")
-        return ExceptionResponse("dfgjgl", false, 499)
+        return ExceptionResponse("N/A", false, 499)
     }
 }

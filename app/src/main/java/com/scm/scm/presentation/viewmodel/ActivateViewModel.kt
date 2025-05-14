@@ -1,8 +1,14 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
+import android.provider.Settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.scm.scm.authDataStore
+import com.scm.scm.network.ScmRepository
+import com.scm.scm.network.model.ActivateRequest
+import com.scm.scm.utils.DataStoreActions
+import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.storeCredentials
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -13,6 +19,7 @@ import kotlin.random.Random
 
 class ActivateViewModel(
     private val context : Context ,
+    private val netRepo : ScmRepository,
     private val username : String
 ) : ViewModel() {
 
@@ -27,15 +34,27 @@ class ActivateViewModel(
     fun onActivateRequest(name : String , newPass : String) {
         _verificationStates.value = -1
         viewModelScope.launch(Dispatchers.IO) {
-            delay(3000)
-            // store the
-            val random = Random.nextBoolean()
-            if(random) {
-                // login success
-                // store credentials
-                context.storeCredentials(username , newPass)
+            try {
+                val reqRes = netRepo.activate(
+                    ActivateRequest(
+                        deviceId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID),
+                        name = name,
+                        password = newPass,
+                        platform = "android",
+                        private = "private",
+                        public = "public"
+                    )
+                )
+                if (reqRes == null) {
+                    _verificationStates.value = 2
+                    return@launch
+                }
+                DataStoreActions.saveScmNumber(context , reqRes.number)
+                DataStoreActions.saveUserId(context , reqRes.uuid)
+                DataStoreActions.saveSessionId(context , reqRes.sessionId)
                 _verificationStates.value = 1
-            } else {
+            } catch (e : Exception) {
+                Logger.e("ActivateScreen" , "Error while activating" , e)
                 _verificationStates.value = 2
             }
         }

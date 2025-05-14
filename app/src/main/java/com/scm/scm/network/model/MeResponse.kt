@@ -1,29 +1,38 @@
 package com.scm.scm.network.model
 
 
+import com.google.gson.Gson
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-@Serializable
-data class MeResponse(
-    @SerialName("access")
-    val access: Int = 0,
-    @SerialName("message")
-    val message: String = "",
+
+ open class MeModel (
+
     @SerialName("name")
-    val name: String = "",
+    var name: String = "",
     @SerialName("number")
-    val number: String = "",
-    @SerialName("ok")
-    val ok: Boolean = false,
+    var number: String = "",
     @SerialName("private")
-    val `private`: String = "",
+    var `private`: String = "",
     @SerialName("public")
-    val `public`: String = "",
-    @SerialName("status")
-    val status: Int = 0,
+    var `public`: String = "",
     @SerialName("username")
-    val username: String = "",
+    var username: String = "",
     @SerialName("uuid")
-    val uuid: String = ""
-)
+    var uuid: String = ""
+) {
+    override fun toString(): String {
+       return Gson().toJson(this)
+    }
+ }
+
+ class MeResponse(
+    @SerialName("access")
+    var access: Int = 0,
+    @SerialName("ok")
+    var ok: Boolean = false,
+    @SerialName("status")
+    var status: Int = 0,
+    @SerialName("message")
+    var message: String = "",
+) : MeModel()

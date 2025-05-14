@@ -37,6 +37,7 @@ import com.scm.scm.LocalNavController
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
+import com.scm.scm.network.ScmRepository
 import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.contacts.ContactsScreen
 import com.scm.scm.presentation.screens.login.ActivateScreen
@@ -61,6 +62,7 @@ import com.scm.scm.presentation.viewmodel.factories.LoginVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 import com.scm.scm.presentation.viewmodel.factories.SettingsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.VLanVmFactory
+import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.nonSpatialExpressiveSpring
 import kotlinx.serialization.Serializable
 
@@ -186,7 +188,7 @@ fun Navigation() {
                 LoginScreen(
                     viewModel = viewModel<LoginViewModel>(
                         factory = LoginVmFactory(
-                            LocalContext.current))) {
+                            LocalContext.current , ScmRepository(Initialize.apiService)))) {
                     userLoginState = it
                 }
             }
@@ -197,8 +199,9 @@ fun Navigation() {
                 // handle the null safety
                 ActivateScreen(viewModel = viewModel<ActivateViewModel>(
                     factory = ActivateVmFactory(
-                        LocalContext.current ,
-                        entry.arguments?.getString("username")?:""
+                        context = LocalContext.current ,
+                        netRepo =  ScmRepository(Initialize.apiService),
+                        username = entry.arguments?.getString("username")?:""
                     )
                 )) {
                     userLoginState = it
@@ -212,7 +215,7 @@ fun Navigation() {
                     factory = MainScreenVwFactory(
                         LocalContext.current,
                         MainVmRepo(LocalContext.current),
-                        RemoteRepo(LocalContext.current)
+                        ScmRepository(Initialize.apiService)
                     )
                 ), updateTitle = {})
             }

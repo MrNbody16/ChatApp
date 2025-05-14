@@ -44,8 +44,10 @@ import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDSAUtils
+import com.scm.scm.network.ScmRepository
 import com.scm.scm.presentation.navigation.Navigation
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
+import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.Permissions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -85,7 +87,6 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun StartViews() {
-
     SnackBarLauncher.apply {
         snackbarHostState = remember {
             SnackbarHostState()
@@ -105,6 +106,7 @@ fun StartViews() {
 @Composable
 fun CompositionRequirement(content: @Composable () -> Unit) {
     val context = LocalContext.current
+    Initialize.provide(context)
     var lightMode = remember {
         mutableStateOf(
             context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
@@ -133,7 +135,7 @@ fun CompositionRequirement(content: @Composable () -> Unit) {
 private fun TopAppBarStatePrev() {
     val context = LocalContext.current
     val viewModel = remember {
-        MainScreenViewModel(context, MainVmRepo(context), RemoteRepo(context))
+        MainScreenViewModel(context, MainVmRepo(context), ScmRepository(Initialize.apiService))
     }
     StartViews()
 }

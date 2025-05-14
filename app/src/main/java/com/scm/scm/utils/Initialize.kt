@@ -51,12 +51,12 @@ object Initialize {
     fun provide(context: Context){
         Log.d("Initialize", "Initializing dependencies") // for testing
         okHttpClient = OkHttpClient.Builder()
-//            .connectTimeout(TIMEOUT, TimeUnit.SECONDS)
-//            .readTimeout(TIMEOUT, TimeUnit.SECONDS)
-//            .writeTimeout(TIMEOUT, TimeUnit.SECONDS)
+            .connectTimeout(TIMEOUT, TimeUnit.SECONDS)
+            .readTimeout(TIMEOUT, TimeUnit.SECONDS)
+            .writeTimeout(TIMEOUT, TimeUnit.SECONDS)
             .sslSocketFactory(getUnsafeSslSocketFactory(), getUnsafeTrustManager()) // SSL configuration
             .hostnameVerifier { _, _ -> true } // Accept any hostname
-            .addInterceptor(AuthInterceptor())
+            .addInterceptor(AuthInterceptor(context))
             .build()
         apiService = RetrofitClient.apiService
         stvpRepository = ScmRepository(apiService)

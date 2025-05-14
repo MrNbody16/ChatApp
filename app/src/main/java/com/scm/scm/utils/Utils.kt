@@ -42,9 +42,11 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.scm.scm.authDataStore
 import com.scm.scm.dataStore
+import com.scm.scm.network.model.MeResponse
 import com.scm.scm.presentation.screens.chats.ChatInputRow
 import com.scm.scm.presentation.screens.chats.EmojiPicker
 import kotlinx.coroutines.*
@@ -95,28 +97,142 @@ object DataStoreActions {
 
     fun saveUsername(context: Context, username: String) {
         scope.launch {
-            context.dataStore.edit {
+            context.authDataStore.edit {
                 it[stringPreferencesKey("username")] = username
             }
         }
     }
 
+    fun saveCredentials(context: Context , username : String , pass : String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("username")] = username
+                it[stringPreferencesKey("password")] = pass
+            }
+
+        }
+    }
+
     fun savePassword(context: Context, password: String) {
         scope.launch {
-            context.dataStore.edit {
+            context.authDataStore.edit {
                 it[stringPreferencesKey("password")] = password
             }
         }
     }
 
+    fun saveScmNumber(context : Context , scmNumber :String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("scmNumber")] = scmNumber
+            }
+        }
+    }
+
+    fun saveUserId(context : Context , id :String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("id")] = id
+            }
+        }
+    }
+
+    fun saveName(context : Context , name :String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("name")] = name
+            }
+        }
+    }
+
+    fun saveAccess(context : Context , access :Int) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[intPreferencesKey("access")] = access
+            }
+        }
+    }
+
+    fun savePublic(context : Context , public : String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("public")] = public
+            }
+        }
+    }
+
+    fun savePrivate(context : Context , private : String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("private")] = private
+            }
+        }
+    }
+
+    fun saveMe(context : Context , me : MeResponse) {
+        scope.launch {
+            saveUsername(context , me.username)
+            saveUserId(context , me.uuid)
+            saveScmNumber(context , me.number)
+            saveName(context , me.name)
+            saveAccess(context , me.access)
+            savePublic(context , me.public)
+            savePrivate(context , me.private)
+        }
+    }
+
+    fun userPublic(context: Context): Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("public")]
+        }
+    }
+
+    fun userPrivate(context: Context): Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("private")]
+        }
+    }
+
+
+    fun name(context: Context): Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("name")]
+        }
+    }
+
+    fun access(context: Context): Flow<Int?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[intPreferencesKey("access")]
+        }
+    }
+
+
+
+
+    fun userId(context: Context): Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("id")]
+        }
+    }
+
     fun username(context: Context): Flow<String?> {
-        return context.dataStore.data.map { preferences ->
+        return context.authDataStore.data.map { preferences ->
             preferences[stringPreferencesKey("username")]
         }
     }
 
+    fun scmNumber(context : Context) : Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("scmNumber")]
+        }
+    }
+
+
+
+
+
     fun password(context: Context): Flow<String?> {
-        return context.dataStore.data.map { preferences ->
+        return context.authDataStore.data.map { preferences ->
             preferences[stringPreferencesKey("password")]
         }
     }

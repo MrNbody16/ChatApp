@@ -16,7 +16,10 @@ import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.network.ApiService
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.ActivateRequest
+import com.scm.scm.network.model.ExceptionResponse
 import com.scm.scm.network.model.LoginRequest
+import com.scm.scm.network.model.MeModel
+import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
@@ -32,22 +35,8 @@ import kotlinx.coroutines.launch
 class MainScreenViewModel(
     private val context: Context,
     private val dbRepo: MainVmRepo,
-    private val remoteRepo: RemoteRepo
+    private val remoteRepo: ScmRepository
 ) : ViewModel() {
-
-    init {
-        Initialize.provide(context)
-        val repository = ScmRepository(Initialize.apiService)
-        viewModelScope.launch(Dispatchers.IO) {
-//            repository.login(LoginRequest(username = "hi",password ="SdhMq"))
-//            repository.activate(ActivateRequest(public = "hi" , private = "hi" , password = "hi" , name = "hiname" , platform = "android" , deviceId = "hidevice"))
-            repository.getMe()
-        }
-    }
-
-
-
-
 
 
     private val _chats = MutableStateFlow(emptyList<ChatEntity>())
@@ -55,6 +44,26 @@ class MainScreenViewModel(
     private val _lastMessages = MutableStateFlow(emptyList<LastMessageEntity>())
     private val _chatsNewMessagesCounter = MutableStateFlow(emptyList<MessageCountModel>())
     private val _profileBitmapColors = MutableStateFlow(emptyList<BitMapSpecsEntity>())
+
+    val me = combine(
+        listOf(
+            DataStoreActions.name(context),
+            DataStoreActions.scmNumber(context),
+            DataStoreActions.userId(context),
+            DataStoreActions.userPrivate(context),
+            DataStoreActions.userPublic(context),
+            DataStoreActions.username(context),
+        )
+    ) { flows ->
+        MeModel(
+            name = flows[0] ?: "",
+            number = flows[1] ?: "",
+            uuid = flows[2] ?: "",
+            private = flows[3] ?: "",
+            public = flows[4] ?: "",
+            username = flows[5] ?: ""
+        )
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiChatModel>())
 
     //    private val _uiState = MutableStateFlow(emptyList<UiChatModel>())
     val uiState =
@@ -224,6 +233,21 @@ class MainScreenViewModel(
     fun closeSearchJob() {
         searchJob?.cancel()
         _searchUsersState.value = null
+    }
+
+    fun fetchMe() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val reqRes = remoteRepo.getMe()
+                if (reqRes == null) {
+                    // maybe the response is null
+                    return@launch
+                }
+                DataStoreActions.saveMe(context, reqRes)
+            } catch (e: ExceptionResponse) {
+                Logger.e("MainScreen", "While fetching /me", e)
+            }
+        }
     }
 
 }

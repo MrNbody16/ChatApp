@@ -7,7 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scm.scm.Application
 import com.scm.scm.Application.NetworkController
+import com.scm.scm.authDataStore
+import com.scm.scm.network.ScmRepository
+import com.scm.scm.network.model.ExceptionResponse
+import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.utils.DataStoreActions
+import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.storeCredentials
 import com.scm.scm.utils.ext.storeJwt
 import com.scm.scm.utils.ext.storeSessionId
@@ -21,10 +26,13 @@ import java.util.UUID
 import kotlin.random.Random
 import kotlin.random.nextInt
 
-class LoginViewModel(private val context : Context) : ViewModel() {
+class LoginViewModel(
+    private val context : Context ,
+    private val netRepo: ScmRepository
+) : ViewModel() {
 
     enum class LogInStates {
-        NONE, WRONG_CREDENTIALS, APPROVED, ACTIVATE, LOADING
+        NONE, WRONG_CREDENTIALS, APPROVED, ACTIVATE, LOADING , ERROR
     }
 
     private val _verificationState = MutableStateFlow(LogInStates.NONE)
@@ -38,30 +46,28 @@ class LoginViewModel(private val context : Context) : ViewModel() {
     fun onConfirmLogin(username : String, pass : String) {
         _verificationState.value = LogInStates.LOADING
         viewModelScope.launch(Dispatchers.IO) {
-            delay(3000)
-            var result = Random.nextInt(0 , 2) // if we need activate
-            val resultResponse = generateRandomString(145)
-            result = 0
-            if(result == 0) {
-                // wee needed to activate
-                this@LoginViewModel.username = username
-                this@LoginViewModel.pass = pass
-                (context.applicationContext as Application).networkController.token = resultResponse
-                context.storeJwt(resultResponse)
-                _verificationState.value  = LogInStates.ACTIVATE
-            } else if (result == 1) { // login approved
-                context.storeCredentials(username , pass)
-                val resultResponseJwt = generateRandomString(145)
-                val sessionId = UUID.randomUUID().toString()
-                with((context.applicationContext as Application).networkController) {
-                    token = resultResponseJwt
-                    session = sessionId
-                    context.storeJwt(token)
-                    context.storeSessionId(sessionId)
+            try {
+                val reqRes = netRepo.login(LoginRequest(password = pass, username = username))
+                if(reqRes == null) {
+                    _verificationState.value = LogInStates.ERROR
+                    return@launch
                 }
-                _verificationState.value = LogInStates.APPROVED
-            } else { // credential failed
-                _verificationState.value = LogInStates.WRONG_CREDENTIALS
+                DataStoreActions.saveJwt(context , reqRes.token)
+                if (reqRes.action.equals("/api/auth/activate")) {
+                    // wee needed to activate
+                    this@LoginViewModel.username = username
+                    this@LoginViewModel.pass = pass
+                    _verificationState.value = LogInStates.ACTIVATE
+                } else if (reqRes.action.equals("/api/me")) { // login approved
+                    DataStoreActions.saveCredentials(context , username , pass)
+                    _verificationState.value = LogInStates.APPROVED
+                }
+            } catch (e : ExceptionResponse) {
+                if(e.status != 401) {
+                  _verificationState.value = LogInStates.ERROR
+                    Logger.e("LoginScreen" , "Error while requesting" , e)
+                } else
+                    _verificationState.value = LogInStates.WRONG_CREDENTIALS
             }
         }
     }

@@ -82,8 +82,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun ActivateScreen(
     modifier: Modifier = Modifier,
-    viewModel : ActivateViewModel ,
-    onLoginComplete : (Boolean) -> Unit
+    viewModel: ActivateViewModel,
+    onLoginComplete: (Boolean) -> Unit
 ) {
 
     val lightMode = LocalLightMode.current
@@ -128,7 +128,7 @@ fun ActivateScreen(
         mutableStateOf<AnnotatedString>(buildAnnotatedString { })
     }
     var passwordVisible by remember { mutableStateOf(false) }
-    
+
     val rotation by animateFloatAsState(
         targetValue = if (isRotating) 0f else 360f,
         animationSpec = tween(durationMillis = 400, easing = LinearEasing),
@@ -146,18 +146,16 @@ fun ActivateScreen(
 
 
     LaunchedEffect(verificationState) {
-        when(verificationState) {
+        when (verificationState) {
             1 -> { // success
                 nameError = false
                 newPassError = false
                 newPassConfirmError = false
-                with(SnackBarLauncher) {
-                    snackbarRunScop.launch {
-                        snackbarHostState.showSnackbar(
-                            message = "Success , you are about to login",
-                            duration = SnackbarDuration.Long
-                        )
-                    }
+                snackbarRunScop.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Success , you are about to login",
+                        duration = SnackbarDuration.Long
+                    )
                 }
                 context.getSharedPreferences(
                     context.packageName,
@@ -174,17 +172,17 @@ fun ActivateScreen(
                     popUpTo(NavigationItem.LOGIN.route) { inclusive = true }
                 }
             }
+
             -1 -> { // loading
-                 }
+            }
+
             2 -> { // network issues
                 if (!wrongCreOneTimeSnack) {
-                    with(SnackBarLauncher) {
-                        snackbarRunScop.launch {
-                            snackbarHostState.showSnackbar(
-                                message = "Network Error try later",
-                                duration = SnackbarDuration.Long
-                            )
-                        }
+                    snackbarRunScop.launch {
+                        snackbarHostState.showSnackbar(
+                            message = "Network Error,try later",
+                            duration = SnackbarDuration.Long
+                        )
                     }
                     wrongCreOneTimeSnack = true
                 }
@@ -349,7 +347,7 @@ fun ActivateScreen(
                 AnimatedVisibility(newPassConfirmError) {
                     ErrorText(text = newPassConfirmErrorMessage)
                 }
-                
+
             }
 
             item {
@@ -383,7 +381,7 @@ fun ActivateScreen(
                             newPassError = false
                         }
 
-                        if(!newPassValue.equals(newPassConfirmValue)) {
+                        if (!newPassValue.equals(newPassConfirmValue)) {
                             newPassErrorMessage = buildAnnotatedString {
                                 withStyle(SpanStyle(color = Color.Red)) {
                                     append("Password and confirm password confirm are not the same")
@@ -405,7 +403,7 @@ fun ActivateScreen(
                             newPassConfirmError = false
                         }
                         wrongCreOneTimeSnack = false
-                        viewModel.onActivateRequest(nameValue , newPassValue)
+                        viewModel.onActivateRequest(nameValue, newPassValue)
                         enabledStateOf = false
                     },
                     modifier = Modifier
@@ -413,9 +411,14 @@ fun ActivateScreen(
                         .padding(horizontal = 24.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
                 ) {
-                    Text(text = "Activate", color = Color.White, modifier = if(verificationState != -1 ) Modifier.align(
-                        Alignment.CenterVertically) else Modifier.weight(1f))
-                    FadeInFadeoutAnimatedVisibility(verificationState == -1 ) {
+                    Text(
+                        text = "Activate",
+                        color = Color.White,
+                        modifier = if (verificationState != -1) Modifier.align(
+                            Alignment.CenterVertically
+                        ) else Modifier.weight(1f)
+                    )
+                    FadeInFadeoutAnimatedVisibility(verificationState == -1) {
                         Spacer(Modifier.width(8.dp))
                         CircularProgressIndicator(
                             color = IconsColor,
