@@ -2,43 +2,39 @@ package com.scm.scm.network
 
 import android.util.Log
 import com.scm.scm.network.model.ActivateRequest
+import com.scm.scm.network.model.ActivateResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
+import com.scm.scm.network.model.MeResponse
 import com.scm.scm.utils.exceptionResponse
 import retrofit2.Response
 
 class ScmRepository(
     private val apiService: ApiService
 ) {
-
-    suspend fun login(loginRequest: LoginRequest){
+    suspend fun login(loginRequest: LoginRequest) : LoginResponse?{
         val response = apiService.login(loginRequest)
-        if(response.isSuccessful){
-            Log.i("login" , response.body().toString())
+        return if(response.isSuccessful){
+            response.body()
         }else{
-
-            Log.i("login" , response.errorBody()?.exceptionResponse().toString())
+            throw response.errorBody().exceptionResponse()
         }
     }
-
-    suspend fun activate(activateRequest: ActivateRequest){
+    suspend fun activate(activateRequest: ActivateRequest) : ActivateResponse?{
         val response = apiService.activate(activateRequest)
-        if(response.isSuccessful){
-            Log.i("login" , response.body().toString())
+        return if(response.isSuccessful){
+            response.body()
         }else{
-
-            Log.i("login" , response.errorBody()?.exceptionResponse().toString())
+            throw response.errorBody().exceptionResponse()
         }
     }
-    suspend fun getMe(){
+    suspend fun getMe() : MeResponse?{
         val response = apiService.getUserData()
-        if(response.isSuccessful){
-            Log.i("login" , response.body().toString())
+        return if(response.isSuccessful){
+            response.body()
         }else{
-
-            Log.i("login" , response.errorBody()?.exceptionResponse().toString())
+            throw response.errorBody().exceptionResponse()
         }
     }
-
 
 }
