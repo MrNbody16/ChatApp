@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -206,8 +207,7 @@ fun LoginScreen(
                 context.getSharedPreferences(
                     context.packageName,
                     Context.MODE_PRIVATE
-                )
-                    .edit().apply {
+                ).edit().apply {
                         putBoolean("loginState", true)
                         apply()
                         commit()
@@ -218,6 +218,10 @@ fun LoginScreen(
                 navController.navigate(NavigationItem.HOME.route) {
                     popUpTo(NavigationItem.LOGIN.route) { inclusive = true }
                 }
+            }
+            LogInStates.ACTIVATE -> {
+                navController.navigate(NavigationItem.Activate.route + "/$usernameValue")
+                viewModel.onMoveToActivate()
             }
             else -> {}
         }
@@ -230,6 +234,7 @@ fun LoginScreen(
             modifier = modifier
                 .padding(24.dp)
                 .padding(it)
+                .imePadding()
         ) {
             item {
                 Spacer(Modifier.height(48.dp))
@@ -372,7 +377,7 @@ fun LoginScreen(
                             passwordError = false
                         }
                         wrongCreOneTimeSnack = false
-                        viewModel.onConfirmFistStageLogin(usernameValue,passwordValue)
+                        viewModel.onConfirmLogin(usernameValue,passwordValue)
                         enabledStateOf = false
                     },
                     modifier = Modifier
@@ -395,7 +400,7 @@ fun LoginScreen(
 
         }
 
-        if (verificationState == LogInStates.ACTIVATE) {
+       /* if (verificationState == LogInStates.ACTIVATE) {
             var dialogItemsEnabled by remember { mutableStateOf(true) }
             var dialogPasswordVisible by remember { mutableStateOf(false) }
             var dialogPasswordConfirmVisible by remember { mutableStateOf(false) }
@@ -610,7 +615,7 @@ fun LoginScreen(
                     }
                 }
             }
-        }
+        }*/
     }
 }
 

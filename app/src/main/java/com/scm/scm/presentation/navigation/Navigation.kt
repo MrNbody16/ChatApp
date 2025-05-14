@@ -39,11 +39,13 @@ import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.contacts.ContactsScreen
+import com.scm.scm.presentation.screens.login.ActivateScreen
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
 import com.scm.scm.presentation.screens.profile.ChatProfileScreen
 import com.scm.scm.presentation.screens.setting.SettingsScreen
 import com.scm.scm.presentation.screens.vlan.VLanScreen
+import com.scm.scm.presentation.viewmodel.ActivateViewModel
 import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
@@ -51,6 +53,7 @@ import com.scm.scm.presentation.viewmodel.LoginViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.presentation.viewmodel.SettingsViewModel
 import com.scm.scm.presentation.viewmodel.VLanViewModel
+import com.scm.scm.presentation.viewmodel.factories.ActivateVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ChatProfileVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
@@ -187,12 +190,23 @@ fun Navigation() {
                     userLoginState = it
                 }
             }
+
+            composableWithCompositionLocal(
+                route = NavigationItem.Activate.route + "/{username}" , 
+                arguments = listOf(navArgument("username") { type = NavType.StringType })) { entry ->
+                // handle the null safety
+                ActivateScreen(viewModel = viewModel<ActivateViewModel>(
+                    factory = ActivateVmFactory(
+                        LocalContext.current ,
+                        entry.arguments?.getString("username")?:""
+                    )
+                )) {
+                    userLoginState = it
+                }
+            }
+
             composableWithCompositionLocal(
                 route = NavigationItem.HOME.route,
-                exitTransition = null,
-                enterTransition = null,
-                popExitTransition = null,
-                popEnterTransition = null
             ) {
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
                     factory = MainScreenVwFactory(
