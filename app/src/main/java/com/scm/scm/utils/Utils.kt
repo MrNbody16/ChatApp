@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.scm.scm.authDataStore
 import com.scm.scm.dataStore
 import com.scm.scm.presentation.screens.chats.ChatInputRow
 import com.scm.scm.presentation.screens.chats.EmojiPicker
@@ -119,6 +120,35 @@ object DataStoreActions {
             preferences[stringPreferencesKey("password")]
         }
     }
+
+    fun sessionId(context : Context) : Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("sessionId")]
+        }
+    }
+
+    fun saveSessionId(context: Context, session: String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("sessionId")] = session
+            }
+        }
+    }
+
+    fun jwt(context : Context) : Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("jwt")]
+        }
+    }
+
+    fun saveJwt(context: Context, jwt: String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("jwt")] = jwt
+            }
+        }
+    }
+
 }
 
 fun randomColor(): Color {

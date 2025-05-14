@@ -19,6 +19,7 @@ import kotlin.random.Random
 
 
 val Context.dataStore by preferencesDataStore(name = "settings")
+val Context.authDataStore by preferencesDataStore(name = "auth")
 val LocalLightMode = compositionLocalOf { mutableStateOf(true)}
 val LocalNavController = compositionLocalOf<NavHostController> {
     error("No NavController provided")
@@ -26,6 +27,7 @@ val LocalNavController = compositionLocalOf<NavHostController> {
 @OptIn(ExperimentalSharedTransitionApi::class)
 val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { null }
 val LocalNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
+
 class Application : Application() {
 
     val emojiMap: Map<String, List<Emoji>> by lazy {
