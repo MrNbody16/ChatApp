@@ -2,6 +2,7 @@ package com.scm.scm.presentation.navigation
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
@@ -31,33 +32,32 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.google.gson.Gson
 import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
-import com.scm.scm.data.datasource.local.db.AppDatabase
-import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
-import com.scm.scm.domain.model.ProfileModel
-import com.scm.scm.domain.model.shared.SharedProfileKey
 import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.contacts.ContactsScreen
-import com.scm.scm.presentation.screens.login.LogInStates
+import com.scm.scm.presentation.screens.login.ActivateScreen
 import com.scm.scm.presentation.screens.login.LoginScreen
 import com.scm.scm.presentation.screens.main.MainScreen
 import com.scm.scm.presentation.screens.profile.ChatProfileScreen
 import com.scm.scm.presentation.screens.setting.SettingsScreen
 import com.scm.scm.presentation.screens.vlan.VLanScreen
+import com.scm.scm.presentation.viewmodel.ActivateViewModel
 import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
+import com.scm.scm.presentation.viewmodel.LoginViewModel
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.presentation.viewmodel.SettingsViewModel
 import com.scm.scm.presentation.viewmodel.VLanViewModel
+import com.scm.scm.presentation.viewmodel.factories.ActivateVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ChatProfileVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ChatsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
+import com.scm.scm.presentation.viewmodel.factories.LoginVmFactory
 import com.scm.scm.presentation.viewmodel.factories.MainScreenVwFactory
 import com.scm.scm.presentation.viewmodel.factories.SettingsVmFactory
 import com.scm.scm.presentation.viewmodel.factories.VLanVmFactory
@@ -107,13 +107,35 @@ fun NavGraphBuilder.composableWithCompositionLocal(
     @JvmSuppressWildcards
     AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition?
     )? = {
-        fadeIn(nonSpatialExpressiveSpring())
+//        fadeIn(nonSpatialExpressiveSpring())
+        slideInHorizontally(
+            initialOffsetX = { it }, // Start from the right
+            animationSpec = nonSpatialExpressiveSpring()
+        ) + fadeIn(
+            initialAlpha = 0.1f,
+            animationSpec = nonSpatialExpressiveSpring()
+        )
     },
     exitTransition: (
     @JvmSuppressWildcards
     AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition?
     )? = {
-        fadeOut(nonSpatialExpressiveSpring())
+//        fadeOut(nonSpatialExpressiveSpring())
+      /*  slideOutHorizontally(
+            targetOffsetX = { it }, // Exit to the right
+            animationSpec = tween(durationMillis = 350, easing = FastOutLinearInEasing)
+        ) + fadeOut(
+            targetAlpha = 0.1f,
+            animationSpec = tween(durationMillis = 600, easing = LinearOutSlowInEasing)
+        )*/
+        slideOutHorizontally(
+            targetOffsetX = { it }, // Exit to the right
+            animationSpec = nonSpatialExpressiveSpring()
+        ) + fadeOut(
+            targetAlpha = 0.1f,
+            animationSpec = nonSpatialExpressiveSpring()
+        )
+
     },
     popEnterTransition: (
     @JvmSuppressWildcards
@@ -161,25 +183,30 @@ fun Navigation() {
             startDestination = if (userLoginState) NavigationItem.HOME.route else NavigationItem.LOGIN.route
         ) {
             composableWithCompositionLocal(route = NavigationItem.LOGIN.route) {
-                var verificationState by remember {
-                    mutableStateOf(LogInStates.NONE)
-                }
                 LoginScreen(
-                    verificationState = verificationState,
-                    onLoginConfirmed = { user, pass ->
-                        if (user == "admin" && pass == "admin")
-                            verificationState = LogInStates.APPROVED
-                        else verificationState = LogInStates.WRONG_CREDENTIALS
-                    })
+                    viewModel = viewModel<LoginViewModel>(
+                        factory = LoginVmFactory(
+                            LocalContext.current))) {
+                    userLoginState = it
+                }
             }
+
+            composableWithCompositionLocal(
+                route = NavigationItem.Activate.route + "/{username}" , 
+                arguments = listOf(navArgument("username") { type = NavType.StringType })) { entry ->
+                // handle the null safety
+                ActivateScreen(viewModel = viewModel<ActivateViewModel>(
+                    factory = ActivateVmFactory(
+                        LocalContext.current ,
+                        entry.arguments?.getString("username")?:""
+                    )
+                )) {
+                    userLoginState = it
+                }
+            }
+
             composableWithCompositionLocal(
                 route = NavigationItem.HOME.route,
-                exitTransition = {
-                    null
-                },
-                enterTransition = null,
-                popExitTransition = null,
-                popEnterTransition = null
             ) {
                 MainScreen(viewModel = viewModel<MainScreenViewModel>(
                     factory = MainScreenVwFactory(
@@ -192,24 +219,6 @@ fun Navigation() {
             composableWithCompositionLocal(
                 NavigationItem.CHAT.route + "/{chatId}",
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType }),
-                enterTransition = {
-                    slideInHorizontally(
-                        initialOffsetX = { it }, // Start from the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeIn(
-                        initialAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
-                popExitTransition = {
-                    slideOutHorizontally(
-                        targetOffsetX = { it }, // Exit to the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeOut(
-                        targetAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
                 ) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
                     factory = ChatsVmFactory(
@@ -220,27 +229,7 @@ fun Navigation() {
                 )
                 ChatScreen(viewModel = chatScreenViewModel)
             }
-            composableWithCompositionLocal(
-                NavigationItem.Contacts.route,
-                enterTransition = {
-                    slideInHorizontally(
-                        initialOffsetX = { it }, // Start from the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeIn(
-                        initialAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
-                popExitTransition = {
-                    slideOutHorizontally(
-                        targetOffsetX = { it }, // Exit to the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeOut(
-                        targetAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                }
-            ) { backStackEntry ->
+            composableWithCompositionLocal(NavigationItem.Contacts.route,) { backStackEntry ->
                 val chatScreenViewModel = viewModel<ChatsViewModel>(
                     factory = ChatsVmFactory(
                         backStackEntry.arguments?.getString("chatId") ?: "",
@@ -251,30 +240,10 @@ fun Navigation() {
                 val contactsVm = viewModel<ContactsViewModel>(
                     factory = ContactsVmFactory(LocalContext.current)
                 )
-
-
                 ContactsScreen(viewModel = contactsVm , chatsViewModel = chatScreenViewModel)
             }
             composableWithCompositionLocal(
                 NavigationItem.VLan.route,
-                enterTransition = {
-                    slideInHorizontally(
-                        initialOffsetX = { it }, // Start from the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeIn(
-                        initialAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                },
-                popExitTransition = {
-                    slideOutHorizontally(
-                        targetOffsetX = { it }, // Exit to the right
-                        animationSpec = tween(durationMillis = 500, easing = FastOutLinearInEasing)
-                    ) + fadeOut(
-                        targetAlpha = 0.1f,
-                        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing)
-                    )
-                }
             ) {
                 val vlanVm = viewModel<VLanViewModel>(factory = VLanVmFactory(LocalContext.current))
                 VLanScreen(vlanVm)
@@ -288,13 +257,11 @@ fun Navigation() {
                 ChatProfileScreen(viewModel = viewModel<ChatProfileViewModel>(factory = ChatProfileVmFactory(backStackEntry.arguments?.getString("chatId") ?: ""  , LocalContext.current ,
                     ChatsRepo(LocalContext.current))))
             }
-
             composableWithCompositionLocal(
                 route = NavigationItem.SETTINGS.route
             ) {
                 SettingsScreen(viewModel = viewModel<SettingsViewModel>(factory = SettingsVmFactory(LocalContext.current)))
             }
-
             composableWithCompositionLocal(
                 NavigationItem.CHAT.route + "/{chatId}",
                 arguments = listOf(navArgument("chatId") { type = NavType.StringType })
@@ -308,9 +275,6 @@ fun Navigation() {
                 )
                 ChatScreen(viewModel = chatScreenViewModel)
             }
-
-
-
         }
     }
 }

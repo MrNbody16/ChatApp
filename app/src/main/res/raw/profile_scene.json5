@@ -1,6 +1,6 @@
 {
   ConstraintSets : {
-    end : {
+    end:{
       ic_search : {
         width : 'wrap',
         height : 'wrap',
@@ -130,7 +130,7 @@
       },
       app_bar: {
         width: 'parent',
-        height: 60,
+        height: 65,
         end: ['parent', 'end', 0],
         start: ['parent', 'start', 0],
         top: ['parent', 'top', 0],
@@ -138,7 +138,7 @@
       profile_name: {
         width: 'spread',
         height: 'wrap',
-        start: ['profile_pic', 'end', 8],
+        start: ['profile_pic', 'end', 10],
         top: ['profile_pic', 'top', 4],
         custom : {
           state : 0
@@ -153,7 +153,7 @@
       profile_pic: {
         width: 54,
         height: 54,
-        bottom: ['app_bar', 'bottom', 0],
+        bottom: ['app_bar', 'bottom', 2],
         start: ['ic_back', 'end', 16],
         top: ['app_bar', 'top', 0],
         custom : {

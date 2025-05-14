@@ -1,5 +1,6 @@
 package com.scm.scm.presentation.screens.main
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -90,6 +91,8 @@ fun MainScreen(
     viewModel: MainScreenViewModel,
     updateTitle: (String) -> Unit,
 ) {
+
+
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         data.addMockData(context = context)
@@ -370,7 +373,6 @@ fun MainScreen(
                     } else
                     itemsIndexed(chats) { index, chat ->
                         ChatItemModel(uiChatModel = chat) { chatId ->
-                            Logger.i("id111111", chatId)
                             navController.navigate(route = NavigationItem.CHAT.route + "/$chatId")
                         }
                     }

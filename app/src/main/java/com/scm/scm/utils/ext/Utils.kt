@@ -26,6 +26,7 @@ import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColorTopBars
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.NileBlue
+import com.scm.scm.utils.DataStoreActions
 import kotlinx.coroutines.CoroutineScope
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
@@ -143,6 +144,28 @@ suspend fun Context.getCameraProvider() : ProcessCameraProvider =
             } , ContextCompat.getMainExecutor(this))
         }
     }
+
+ fun Context.storeCredentials(username : String , pass : String) {
+    // save credentials of the user in encrypted mode
+    DataStoreActions.saveUsername(this , username)
+    DataStoreActions.savePassword(this, pass)
+}
+
+ fun Context.storeJwt(jwt : String) {
+    val sp = getSharedPreferences("auth_prefs" , Context.MODE_PRIVATE)
+    sp.edit().also {
+        it.putString("token" , jwt)
+        it.commit()
+    }
+}
+
+ fun Context.storeSessionId(session : String) {
+    val sp = getSharedPreferences("auth_prefs" , Context.MODE_PRIVATE)
+    sp.edit().also {
+        it.putString("session_id" , session)
+        it.commit()
+    }
+}
 
 
 

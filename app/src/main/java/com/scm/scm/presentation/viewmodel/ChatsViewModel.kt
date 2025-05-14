@@ -176,7 +176,6 @@ class ChatsViewModel(
         }
     }
 
-
     fun sendNewMessages(content: String, files: List<FileItemEntity>? = null , replyTo : MessageEntity? = null) {
         val sendTime = Calendar.getInstance().time
         val newMessage = MessageEntity(
@@ -237,7 +236,6 @@ class ChatsViewModel(
         }
     }
 
-
     fun sendCapturedImage( capturedImage : Bitmap , caption : String? = null  ) {
         // image take a process to be send because we need  to store it first then send
 
@@ -250,7 +248,6 @@ class ChatsViewModel(
         }
         return file
     }
-
 
     fun clearChat(chatId: String) {
         viewModelScope.launch {
@@ -271,18 +268,21 @@ class ChatsViewModel(
         }
     }
 
-
-
     suspend fun getChatIdForUser(userUuid: String): String? {
         Log.i("getChatForUser", "getChatIdForUser: "+chatsRepo.getChatIdByUser(userUuid))
         return chatsRepo.getChatIdByUser(userUuid)
     }
 
-
-
     suspend fun createNewChat(userUuid: String , nameOfUser: String): String {
         return chatsRepo.createNewChatWithUser(userUuid , nameOfUser)
     }
+
+    fun updateChatApproveState(state : Boolean) {
+        viewModelScope.launch(Dispatchers.IO) {
+            chatsRepo.updateChatApproveState(state , _chat.value.chat)
+        }
+    }
+
 //
 //    fun getChatIdForUser(userUuid: String): String? {
 //        // Fetch existing chats and find the chat with this user

@@ -65,6 +65,13 @@
 
     <string name="addCaption">Add a caption</string>
 
+    <string name="loginActivate">Activate your account</string>
+    <string name="loginActivateDesc">To use the feature s and services you need to complete the activation process</string>
+    <string name="name">Name</string>
+    <string name="newPass">New password</string>
+    <string name="newPassConfirm">Confirm new password</string>
+
+
 
 
 </resources>

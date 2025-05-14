@@ -28,12 +28,39 @@ val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { nu
 val LocalNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 class Application : Application() {
 
+    interface NetworkController {
+        var token : String
+        var sessionId : String
+//        fun Context.onNewToken(newToken : String)
+//        fun Context.onNewSessionId(newSessionId : String)
+    }
+
     val emojiMap: Map<String, List<Emoji>> by lazy {
         loadEmojis()
     }
 
+    val networkController : NetworkController by lazy {
+        initializeNtC()
+    }
+
     override fun onCreate() {
         super.onCreate()
+    }
+
+    private fun initializeNtC(): NetworkController {
+        val sp = getSharedPreferences("auth_prefs", Context.MODE_PRIVATE)
+        return object : NetworkController {
+            override var token: String
+                get() = sp.getString("token", "") ?: ""
+                set(value) {
+                    sp.edit().putString("token", value).apply()
+                }
+            override var sessionId: String
+                get() = sp.getString("session_id", "") ?: ""
+                set(value) {
+                    sp.edit().putString("session_id", value).apply()
+                }
+        }
     }
 
     private fun loadEmojis(): Map<String, List<Emoji>> {

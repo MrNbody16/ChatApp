@@ -93,11 +93,7 @@ class MainScreenViewModel(
                     )
                 )
             }
-            Logger.i("MainV", "updated : new values size newMessages : ${cn.size}")
-            Logger.i("MainV", "updated : new values size lastMessages : ${lm.size}")
-            Logger.i("MainV", "updated : new values size profiledChats : ${pc.size}")
-            Logger.i("MainV", "updated : new values size final ${finalList.size}")
-            finalList
+            finalList.sortedByDescending { it.lastMessage.sendTimeMillis }
         }
             .distinctUntilChanged()
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiChatModel>())

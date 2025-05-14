@@ -19,7 +19,8 @@ class ChatsRepo(override val context: Context) : Repository {
     fun messages(chatId: String) = database.messageDao().getMessageModelsAsFlow(chatId)
     fun chatParticipants(participants: List<String>) =
         database.bitMapsDao().getProfileUsersAsFlow(participants)
-    fun userInfoFlow(userId : String ) = database.bitMapsDao().getProfiledUserAsFlow(userId)
+
+    fun userInfoFlow(userId: String) = database.bitMapsDao().getProfiledUserAsFlow(userId)
 
     suspend fun userInfo(userId: String) = database.bitMapsDao().getProfiledUser(userId)
     suspend fun updateMessage(message: MessageEntity) = database.messageDao().update(message)
@@ -30,13 +31,16 @@ class ChatsRepo(override val context: Context) : Repository {
     suspend fun messageFiles(messageId: String, chatId: String) = database.fileListDao()
         .getFilesByMisc(purpose = FileItemEntity.Purpose.CHAT_MESSAGES, chatId, messageId)
 
-
+    suspend fun updateChatApproveState(state: Boolean, chat: ChatEntity) {
+        chat.state = if (state) ChatEntity.State.APPROVED else ChatEntity.State.REQUESTED
+        database.chatDao().update(chat)
+    }
 
     suspend fun clearChat(chatId: String) {
         database.chatDao().clearChat(chatId)
         database.chatDao().deleteChatFiles(chatId)
 //        database.messageDao().deleteLastMassageByChatId(chatId)
-        database.chatDao().updateChatById( chatId = chatId , isCleared = true)
+        database.chatDao().updateChatById(chatId = chatId, isCleared = true)
     }
 
     suspend fun deleteChat(chatId: String) {
@@ -45,31 +49,32 @@ class ChatsRepo(override val context: Context) : Repository {
         database.chatDao().deleteChat(chatId)
     }
 
-    suspend fun updateLastMessage(message: LastMessageEntity) = database.lastMessageDao().update(message)
+    suspend fun updateLastMessage(message: LastMessageEntity) =
+        database.lastMessageDao().update(message)
 
-    suspend fun insertLastMessage(message: LastMessageEntity) = database.lastMessageDao().insert(message)
+    suspend fun insertLastMessage(message: LastMessageEntity) =
+        database.lastMessageDao().insert(message)
 
     suspend fun getChatIdByUser(userUuid: String): String? {
-        Log.i("get chat for user in repo", "getChatIdByUser: " +database.chatDao().getChatIdByParticipants( userUuid))
+        Log.i(
+            "get chat for user in repo",
+            "getChatIdByUser: " + database.chatDao().getChatIdByParticipants(userUuid)
+        )
         return database.chatDao().getChatIdByParticipants(userUuid)
     }
 
-    suspend fun createNewChatWithUser(userUuid: String , nameOfUser: String): String {
-        val chatId = UUID.randomUUID().toString()
+    suspend fun createNewChatWithUser(userUuid: String, nameOfUser: String): String {
         val chatEntity = ChatEntity(
-            chatId = chatId,
-            chatName = nameOfUser ,
+            chatId = UUID.randomUUID().toString(),
+            chatName = nameOfUser,
             type = ChatEntity.Type.PEER,
 //            participantUUIDs = listOf(data.mainUser.userUuid, userUuid),
-            participantUUIDs = listOf( userUuid),
-            state = ChatEntity.State.APPROVED
+            participantUUIDs = listOf(userUuid),
+            state = ChatEntity.State.REQUESTED
         )
         database.chatDao().insert(chatEntity)
-        return chatId
+        return chatEntity.chatId
     }
-
-
-
 
 
 }
