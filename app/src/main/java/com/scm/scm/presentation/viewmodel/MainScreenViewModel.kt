@@ -13,6 +13,11 @@ import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiChatModel
+import com.scm.scm.network.ApiService
+import com.scm.scm.network.ScmRepository
+import com.scm.scm.network.model.ActivateRequest
+import com.scm.scm.network.model.LoginRequest
+import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +34,21 @@ class MainScreenViewModel(
     private val dbRepo: MainVmRepo,
     private val remoteRepo: RemoteRepo
 ) : ViewModel() {
+
+    init {
+        Initialize.provide(context)
+        val repository = ScmRepository(Initialize.apiService)
+        viewModelScope.launch(Dispatchers.IO) {
+//            repository.login(LoginRequest(username = "hi",password ="SdhMq"))
+//            repository.activate(ActivateRequest(public = "hi" , private = "hi" , password = "hi" , name = "hiname" , platform = "android" , deviceId = "hidevice"))
+            repository.getMe()
+        }
+    }
+
+
+
+
+
 
     private val _chats = MutableStateFlow(emptyList<ChatEntity>())
     private val _chatProfiles = MutableStateFlow(emptyList<FileItemEntity>())

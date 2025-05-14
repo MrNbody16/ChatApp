@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.ksp)
     kotlin("plugin.serialization") version "1.8.0"
+    id("kotlin-kapt")
 }
 
 android {
@@ -41,6 +42,7 @@ android {
 }
 
 dependencies {
+
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -133,5 +135,22 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation("androidx.media3:media3-ui:1.6.1")
 
+
+    //network
+    //serialize out json data to kotlin data object
+    // it provides classes and libraries to make api request
+//    implementation (libs.retrofit)
+//    implementation (libs.retrofit2.converter.gson)
+//    kapt(libs.retrofit2.converter.gson)
+
+
+    // Retrofit
+    implementation ("com.squareup.retrofit2:retrofit:2.9.0")
+
+    // Gson Converter for Retrofit
+    implementation ("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // Gson (used by the converter)
+    implementation ("com.google.code.gson:gson:2.8.8")
 
 }
