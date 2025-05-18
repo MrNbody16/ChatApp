@@ -2,7 +2,6 @@ package com.scm.scm.data.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.Ignore
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "chats")
@@ -11,17 +10,13 @@ data class ChatEntity(
     @PrimaryKey(autoGenerate = false) @ColumnInfo(index = true) var chatId: String = "",
     var type: Type = Type.PEER,
     var chatName: String = "",
-//    var imageFileId : Int? = null,
-    // the list of user uuids
-    var participantUUIDs: List<String> = emptyList<String>(), // we add the main user to participants
-    //remove this and update state to cleared_history
+    var participants: List<String> = emptyList<String>(), // main user and the other users scm numbers
     // remove
-    var isCleared: Boolean = false  ,
+    var isCleared: Boolean = false,
     var state : State = State.REQUESTED,
-    // add this creator : String (uuid)
-    // description
-    // ignore
-    @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
+    var creator : String = "", // scm number of the creator
+    var description : String = ""
+//    @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
 ) {
     enum class Type(val value : Int) {
         PEER(0), GP(1), CHAN(2), BOT(3)

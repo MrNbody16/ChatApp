@@ -9,15 +9,13 @@ import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
-import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class ChatProfileViewModel(
@@ -56,7 +54,7 @@ class ChatProfileViewModel(
                         _chat.value = it
                         _status.value = when (it.chat.type) {
                             ChatEntity.Type.BOT -> "Bot"
-                            ChatEntity.Type.GP, ChatEntity.Type.CHAN -> "${it.chat.participantUUIDs.size + 1}"
+                            ChatEntity.Type.GP, ChatEntity.Type.CHAN -> "${it.chat.participants.size + 1}"
                             else -> {
                                 ""
                             }
@@ -69,10 +67,10 @@ class ChatProfileViewModel(
             launch {
                 _chat.collect { chat ->
                     chatsRepo.chatParticipants(
-                        chat.chat.participantUUIDs.toMutableList()
-                            .also { it.add(data.mainUser.userUuid) }
+                        chat.chat.participants.toMutableList()
+                            .also { it.add((context as MainActivity).me.value.number) }
                     ).collect {
-                        chat.chat.participantUUIDs.forEach {
+                        chat.chat.participants.forEach {
                             Logger.i("ChatsViewModel", "$it")
                         }
                         it.forEach {
@@ -86,8 +84,8 @@ class ChatProfileViewModel(
             launch {
                 _chatParticipants.collect {
                     if (_chat.value.chat.type == ChatEntity.Type.PEER) {
-                        if (_chat.value.chat.participantUUIDs.size == 1)
-                            chatsRepo.userInfoFlow(_chat.value.chat.participantUUIDs[0]).collect {
+                        if (_chat.value.chat.participants.size == 1)
+                            chatsRepo.userInfoFlow(_chat.value.chat.participants[0]).collect {
                                 _status.value = it?.user?.status?:"Error"
                             }
                     }

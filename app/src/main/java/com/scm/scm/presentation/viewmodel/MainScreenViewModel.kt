@@ -19,6 +19,7 @@ import com.scm.scm.network.model.ActivateRequest
 import com.scm.scm.network.model.ExceptionResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.MeModel
+import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.Logger
@@ -38,32 +39,11 @@ class MainScreenViewModel(
     private val remoteRepo: ScmRepository
 ) : ViewModel() {
 
-
     private val _chats = MutableStateFlow(emptyList<ChatEntity>())
     private val _chatProfiles = MutableStateFlow(emptyList<FileItemEntity>())
     private val _lastMessages = MutableStateFlow(emptyList<LastMessageEntity>())
     private val _chatsNewMessagesCounter = MutableStateFlow(emptyList<MessageCountModel>())
     private val _profileBitmapColors = MutableStateFlow(emptyList<BitMapSpecsEntity>())
-
-    val me = combine(
-        listOf(
-            DataStoreActions.name(context),
-            DataStoreActions.scmNumber(context),
-            DataStoreActions.userId(context),
-            DataStoreActions.userPrivate(context),
-            DataStoreActions.userPublic(context),
-            DataStoreActions.username(context),
-        )
-    ) { flows ->
-        MeModel(
-            name = flows[0] ?: "",
-            number = flows[1] ?: "",
-            uuid = flows[2] ?: "",
-            private = flows[3] ?: "",
-            public = flows[4] ?: "",
-            username = flows[5] ?: ""
-        )
-    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiChatModel>())
 
     //    private val _uiState = MutableStateFlow(emptyList<UiChatModel>())
     val uiState =
@@ -108,17 +88,17 @@ class MainScreenViewModel(
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiChatModel>())
 
 
-    val mainUser = data.mainUser
+    val mainUser = (context as MainActivity).me
     val _mainUserProfile = MutableStateFlow<FileItemEntity?>(null)
     val mainUserProfile = combine(_mainUserProfile, _profileBitmapColors) { mup, pbc ->
-        ProfileModel(file = mup, bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.userUuid })
+        ProfileModel(file = mup, bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.number })
     }.distinctUntilChanged()
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
             ProfileModel(
                 bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(
-                    relatedId = mainUser.userUuid,
+                    relatedId = mainUser.value.number,
                     purpose = BitMapSpecsEntity.Purpose.PROFILE
                 )
             )
@@ -131,11 +111,11 @@ class MainScreenViewModel(
         var matchingBc: BitMapSpecsEntity? = null
         sr?.forEach { user ->
             matchingBc = null
-            matchingBc = bitmapColors[user.user.userUuid]
+            matchingBc = bitmapColors[user.user.scmNumber]
             user.profileBitmapColor = matchingBc
             if (user.profileFile == null && user.profileBitmapColor == null) {
                 user.profileBitmapColor = BitMapSpecsEntity.extractBitmapSpecs(
-                    relatedId = user.user.userUuid,
+                    relatedId = user.user.scmNumber,
                     purpose = BitMapSpecsEntity.Purpose.PROFILE
                 )
                 // don't know its good or not bu i would add the missing element into db
@@ -169,7 +149,7 @@ class MainScreenViewModel(
                 }
             }
             launch {
-                dbRepo.getFileAsFlow(mainUser.userUuid, FileItemEntity.Purpose.PROFILE).collect {
+                dbRepo.getFileAsFlow(mainUser.value.number, FileItemEntity.Purpose.PROFILE).collect {
                     _mainUserProfile.value = it
                 }
             }
@@ -184,42 +164,6 @@ class MainScreenViewModel(
                 }
             }
         }
-
-
-        /*_chat.combine(_filesList) { chats, files ->
-            val fileMap = files.associateBy { it.fileId }
-            with(mutableListOf<UiChatModel>()) {
-                chats.forEach { chatModel ->
-                    add(UiChatModel(chat = chatModel, chatProfile = fileMap[chatModel.imageFileId]))
-                }
-                this
-            }
-        }.combine(_lastMessages) { uiChats, lastMessages ->
-            with(uiChats) {
-                val lastM = lastMessages.associateBy { it.chatId }
-                forEach { uiChatModel ->
-                    uiChatModel.lastMessage =
-                        lastM[uiChatModel.chat.chatId] ?: LastMessageEntity("")
-                }
-                this
-            }
-        }.combine(messages) { uiChats, mList ->
-            val grouptedList = mList
-                .filter { it.state == MessageEntity.State.RECEIVE && it.sender != data.mainUser.userUuid }
-                .groupBy { it.chatId }
-            val uiStateList = mutableListOf<UiChatModel>()
-            uiChats.forEach {
-                uiStateList.add(it.copy().also {
-                    val value = grouptedList[it.chat.chatId]
-                    if (value != null) {
-                        it.newMessageCount = value.size
-                    } else {
-                        it.newMessageCount = 0
-                    }
-                })
-            }
-            _uiState.value = uiStateList
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList<List<UiChatModel>>())*/
     }
 
     fun startUserSearchMode() {
@@ -243,6 +187,7 @@ class MainScreenViewModel(
                     // maybe the response is null
                     return@launch
                 }
+                Logger.i("/me" , reqRes.toString())
                 DataStoreActions.saveMe(context, reqRes)
             } catch (e: ExceptionResponse) {
                 Logger.e("MainScreen", "While fetching /me", e)

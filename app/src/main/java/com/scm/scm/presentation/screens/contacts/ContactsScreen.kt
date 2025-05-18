@@ -3,12 +3,14 @@ package com.scm.scm.presentation.screens.contacts
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
@@ -35,6 +38,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -44,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.*
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -54,9 +61,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,13 +78,17 @@ import com.scm.scm.LocalNavController
 import com.scm.scm.R
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.presentation.components.Components
+import com.scm.scm.presentation.components.ErrorText
+import com.scm.scm.presentation.components.FadeInFadeoutAnimatedVisibility
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.screens.main.ContactItemModel
 import com.scm.scm.presentation.theme.DarkModeColor
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.viewmodel.ChatsViewModel
 import com.scm.scm.presentation.viewmodel.ContactsViewModel
+import com.scm.scm.presentation.viewmodel.LoginViewModel.LogInStates
 import com.scm.scm.presentation.viewmodel.factories.ContactsVmFactory
+import com.scm.scm.utils.Consts
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.scmTopAppBarColor
@@ -92,7 +107,6 @@ fun ContactsScreen(
     var searchModeState by remember {
         mutableStateOf(false)
     }
-
     //add new contact
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showBottomSheet by remember {
@@ -116,6 +130,9 @@ fun ContactsScreen(
     var ncScmErr by remember {
         mutableStateOf(false)
     }
+    var ncScmErrMessage by remember {
+        mutableStateOf<AnnotatedString>(buildAnnotatedString { })
+    }
 
     val onNcNameChange: (String) -> Unit = {
         ncName = it
@@ -127,13 +144,15 @@ fun ContactsScreen(
         ncScmNumber = it
     }
 
+    val addNewContactStates by viewModel.addNewContactStage.collectAsStateWithLifecycle()
+
+    // add new contact
+
 
     val navController = LocalNavController.current
     val contacts by viewModel.contacts.collectAsStateWithLifecycle()
 
     // -------- search mode ----------
-//    val allUsers by viewModel..collectAsStateWithLifecycle()
-
     var isSearchState by remember { mutableStateOf(false) }
     var querySearch by remember { mutableStateOf("") }
     // FocusRequester to focus on the text field
@@ -157,21 +176,40 @@ fun ContactsScreen(
         emptyList()
     }
 
+    val hostState = remember {
+        SnackbarHostState()
+    }
     val coroutineScope = rememberCoroutineScope()
 
-
-     /*LaunchedEffect(isSearchState) {
-         if (isSearchState) {
-             // Delay focus request to ensure that the TextField is composed and ready
-             focusRequester.requestFocus()
-             keyboardController?.show()  // Show the keyboard after requesting focus
-         }
-     }*/
-
-    // -------- search mode ----------
-
+    LaunchedEffect(addNewContactStates) {
+        when(addNewContactStates) {
+            ContactsViewModel.AddContactStages.FAILED -> {
+                showBottomSheet = false
+                scope.launch {
+                    hostState.showSnackbar("Adding new contact failed", duration = SnackbarDuration.Long)
+                }
+            }
+            ContactsViewModel.AddContactStages.ZSTAGE_FAILED -> {
+                ncScmErrMessage  = buildAnnotatedString {
+                    withStyle(SpanStyle(color = Color.Red)) {
+                        append("Scm number does not exist")
+                    }
+                }
+                ncScmErr = true
+                viewModel.startAddingContact()
+            }
+            ContactsViewModel.AddContactStages.PENDING -> {
+                showBottomSheet = false
+                scope.launch {
+                    hostState.showSnackbar("New Contact Request Sent Successfully", duration = SnackbarDuration.Long)
+                }
+            }
+            else -> {}
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState) },
         containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColor,
         modifier = modifier
             .imePadding(),
@@ -286,6 +324,7 @@ fun ContactsScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
+                    viewModel.startAddingContact()
                     showBottomSheet = true
                 },
                 shape = CircleShape,
@@ -301,6 +340,7 @@ fun ContactsScreen(
         }
     ) { paddingValues ->
         if (showBottomSheet) {
+            var enableState by remember { mutableStateOf(true) }
             ModalBottomSheet(
                 sheetState = sheetState,
                 onDismissRequest = {
@@ -310,6 +350,7 @@ fun ContactsScreen(
                     ncScmNumber = ""
                     ncScmErr = false
                     ncNameErr = false
+                    ncScmErrMessage = buildAnnotatedString { "" }
                 },
                 containerColor = if (LocalLightMode.current.value) Color.White else DarkModeColor,
             ) {
@@ -326,6 +367,7 @@ fun ContactsScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     OutlinedTextField(
+                        enabled = enableState,
                         isError = ncNameErr,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -340,6 +382,7 @@ fun ContactsScreen(
                         )
                     )
                     OutlinedTextField(
+                        enabled = enableState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
@@ -353,6 +396,7 @@ fun ContactsScreen(
                         )
                     )
                     OutlinedTextField(
+                        enabled = enableState,
                         isError = ncScmErr,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -367,7 +411,12 @@ fun ContactsScreen(
                         ),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                     )
+                    FadeInFadeoutAnimatedVisibility(ncScmErr) {
+                        ErrorText(text = ncScmErrMessage)
+                    }
+
                     TextButton(
+                        enabled = enableState,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
@@ -382,16 +431,27 @@ fun ContactsScreen(
                                 ncScmErr = true
                                 return@TextButton
                             } else ncScmErr = false
-
+                            ncScmErrMessage = buildAnnotatedString { "" }
                             viewModel.addNewContact(ncName, ncLastname, ncScmNumber)
                             ncName = ""
                             ncLastname = ""
                             ncScmNumber = ""
-                            showBottomSheet = false
                         },
                         colors = ButtonDefaults.elevatedButtonColors(containerColor = IconsColor)
                     ) {
-                        Text("Confirm", color = Color.White)
+                        Box(contentAlignment = Alignment.Center , modifier = Modifier.fillMaxWidth()) {
+                            FadeInFadeoutAnimatedVisibility((addNewContactStates == ContactsViewModel.AddContactStages.NONE)) {
+                                Text("Confirm", color = Color.White)
+                            }
+                            FadeInFadeoutAnimatedVisibility((addNewContactStates != ContactsViewModel.AddContactStages.NONE)) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(Consts.IconSize)
+                                        .align(Alignment.Center),
+                                    color = Color.White,
+                                    strokeWidth = 2.dp
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -407,6 +467,7 @@ fun ContactsScreen(
                         Icons.Outlined.PersonAdd,
                         stringResource(R.string.newContact)
                     ) {
+                        viewModel.startAddingContact()
                         showBottomSheet = true
                     }
                     Components.RowWithIcon(
@@ -425,18 +486,17 @@ fun ContactsScreen(
                         ContactItemModel(uiUserModel = contact) { userUuid ->
                             coroutineScope.launch {
                                 // Fetch or create a chat ID inside a coroutine
-                                Log.i("user id in contact screen", userUuid)
                                 val chatId = chatsViewModel.getChatIdForUser(userUuid)
 
                                 if (chatId != null) {
                                     // Navigate to the chat screen with the correct chatId
                                     navController.navigate(NavigationItem.CHAT.route + "/$chatId")
                                 } else {
+                                    // bug
                                     // Handle case where chat does not exist (create new chat if needed)
                                     val newChatId = chatsViewModel.createNewChat(userUuid , contact.user.name) //TODO
                                     navController.navigate(NavigationItem.CHAT.route + "/$newChatId")
                                 }
-
                             }
                         }
                     }

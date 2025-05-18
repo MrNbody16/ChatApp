@@ -176,12 +176,11 @@ private fun MessageTextPrev() {
     val user = ProfiledUser(
         UserEntity(
             userId = 0,
-            userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
             name = "Ahmadreza",
             username = "AR",
             publicKey = "",
             scmNumber = generateRandomScm(8),
-            isContacted = true,
+            isContacted = UserEntity.ContactStates.CONTACTED,
         ),
         profileFile = FileItemEntity(
             fileId = 2,
@@ -200,12 +199,11 @@ private fun MessageTextPrev() {
         ProfiledUser(
             UserEntity(
                 userId = 0,
-                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
                 username = "AR",
                 publicKey = "",
                 scmNumber = generateRandomScm(8),
-                isContacted = true,
+                isContacted = UserEntity.ContactStates.CONTACTED,
             ),
             profileFile = FileItemEntity(
                 fileId = 2,
@@ -317,12 +315,11 @@ private fun ReplayBoxPrev() {
     val user = ProfiledUser(
         UserEntity(
             userId = 0,
-            userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
             name = "Ahmadreza",
             username = "AR",
             publicKey = "",
             scmNumber = generateRandomScm(8),
-            isContacted = true,
+            isContacted = UserEntity.ContactStates.CONTACTED,
         ),
         profileFile = FileItemEntity(
             fileId = 2,
@@ -341,12 +338,11 @@ private fun ReplayBoxPrev() {
         ProfiledUser(
             UserEntity(
                 userId = 0,
-                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
                 username = "AR",
                 publicKey = "",
                 scmNumber = generateRandomScm(8),
-                isContacted = true,
+                isContacted = UserEntity.ContactStates.CONTACTED,
             ),
             profileFile = FileItemEntity(
                 fileId = 2,

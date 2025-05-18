@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.Flow
 interface ChatDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(chat: ChatEntity)
+    suspend fun insert(chat: ChatEntity) : Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg chats: ChatEntity)
+    suspend fun insert(vararg chats: ChatEntity) : Array<Long>
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(chat: ChatEntity)
@@ -76,7 +76,7 @@ interface ChatDao {
     @Query(
         """
         SELECT chatId FROM chats
-        WHERE participantUUIDs LIKE '%' || :targetUserUuid || '%'
+        WHERE participants LIKE '%' || :targetUserUuid || '%'
         AND type = 0
         LIMIT 1
     """

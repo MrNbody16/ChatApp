@@ -28,6 +28,7 @@ class AuthInterceptor(context: Context) : Interceptor {
     }
 
     override fun intercept(chain: Interceptor.Chain): Response {
+        Logger.i("/me" , "${jwtFlow.value}")
         val request = chain.request().newBuilder()
             .addHeader("Authorization", "Bearer ${jwtFlow.value?:""}")
             .build()

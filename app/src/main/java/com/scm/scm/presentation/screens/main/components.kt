@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.ModeNight
+import androidx.compose.material.icons.outlined.Start
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,7 +48,9 @@ import com.scm.scm.utils.data
 import com.scm.scm.R
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.BitMapSpecsEntity
+import com.scm.scm.data.model.UserEntity
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.components.FadeInFadeoutAnimatedVisibility
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
@@ -276,8 +279,8 @@ fun ContactItemModel(
 ) {
 
     Row(modifier = Modifier.safeClickable() {
-        Log.d("Navigation", "Navigating to chat with ID: ${uiUserModel.user.userUuid}")
-        onItemClicked(uiUserModel.user.userUuid)
+        Log.d("Navigation", "Navigating to chat with ID: ${uiUserModel.user.scmNumber}")
+        onItemClicked(uiUserModel.user.scmNumber)
     }) {
         Row(
             modifier = Modifier
@@ -317,6 +320,9 @@ fun ContactItemModel(
                     maxLines = 1
                 )
             }
+            FadeInFadeoutAnimatedVisibility(uiUserModel.user.isContacted == UserEntity.ContactStates.PENDING) {
+                Icon(imageVector = Icons.Outlined.Start , tint = MaterialTheme.colorScheme.onSurface , contentDescription = null)
+            }
         }
     }
 }
@@ -329,7 +335,7 @@ private fun DrawerProfilePreviewPrev() {
         username = data.mainUser.username,
         userFullName = data.mainUser.name,
         scmNum = data.mainUser.scmNumber,
-        mainUserProfile = ProfileModel(bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(relatedId = data.mainUser.userUuid)) ,
+        mainUserProfile = ProfileModel(bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(relatedId = data.mainUser.scmNumber)) ,
         onProfileClick = {}
     )
 }

@@ -24,9 +24,9 @@ data class LastMessageEntity (
     var messageId : String = "",
     var messageEntityType : MessageEntity.Type = MessageEntity.Type.TEXT,
     var content : String = "",
-//    @ColumnInfo(name = "lastMessageFiles")var fileId : Array<Int> = arrayOf(),
     var state : MessageEntity.State = MessageEntity.State.SENDING,
     var mode : Int = 0,
+    var sender : String = "",
     var sendTime : Date = Date(),
     var sendTimeMillis : Long = sendTime.time
 ){
@@ -42,7 +42,8 @@ data class LastMessageEntity (
                     state = state ,
                     mode = mode ,
                     sendTime = sendTime,
-                    sendTimeMillis = sendTime.time
+                    sendTimeMillis = sendTime.time ,
+                    sender = sender
                 )
             }
         }

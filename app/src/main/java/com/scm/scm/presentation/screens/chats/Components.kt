@@ -579,12 +579,11 @@ private fun ChatInputRowPrev() {
     val user = ProfiledUser(
         UserEntity(
             userId = 0,
-            userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
             name = "Ahmadreza",
             username = "AR",
             publicKey = "",
             scmNumber = generateRandomScm(8),
-            isContacted = true,
+            isContacted = UserEntity.ContactStates.CONTACTED,
         ),
         profileFile = FileItemEntity(
             fileId = 2,
@@ -603,12 +602,11 @@ private fun ChatInputRowPrev() {
         ProfiledUser(
             UserEntity(
                 userId = 0,
-                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
                 username = "AR",
                 publicKey = "",
                 scmNumber = generateRandomScm(8),
-                isContacted = true,
+                isContacted = UserEntity.ContactStates.CONTACTED,
             ),
             profileFile = FileItemEntity(
                 fileId = 2,
@@ -817,12 +815,11 @@ private fun SendMessageItemModelPrev() {
         ProfiledUser(
             user = UserEntity(
                 userId = 0,
-                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
                 username = "AR",
                 publicKey = "",
                 scmNumber = generateRandomScm(8),
-                isContacted = true,
+                isContacted = UserEntity.ContactStates.CONTACTED,
             ),
             profileFile = null,
             profileBitmapColor = color
@@ -1120,12 +1117,11 @@ private fun ImageMessageModelPrev() {
         ProfiledUser(
             user = UserEntity(
                 userId = 0,
-                userUuid = "3f475866-1654-41ea-ac2a-515a50657b2b",
                 name = "Ahmadreza",
                 username = "AR",
                 publicKey = "",
                 scmNumber = generateRandomScm(8),
-                isContacted = true,
+                isContacted = UserEntity.ContactStates.CONTACTED,
             ),
             profileFile = null,
             profileBitmapColor = color

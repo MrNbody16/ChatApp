@@ -53,6 +53,7 @@ class LoginViewModel(
                     return@launch
                 }
                 DataStoreActions.saveJwt(context , reqRes.token)
+                Logger.i("/me" , reqRes.token)
                 if (reqRes.action.equals("/api/auth/activate")) {
                     // wee needed to activate
                     this@LoginViewModel.username = username

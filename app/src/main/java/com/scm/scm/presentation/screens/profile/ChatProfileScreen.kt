@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -34,6 +35,8 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -75,6 +78,7 @@ import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.ext.lesserAlpha
 import com.scm.scm.utils.ext.safeClickable
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -99,6 +103,9 @@ fun ChatProfileScreen(
     var currentSelectedImage by remember {
         mutableStateOf(-1)
     }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scop = rememberCoroutineScope()
 
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showDeleteChatDialog by remember { mutableStateOf(false) }
@@ -313,7 +320,13 @@ fun ChatProfileScreen(
                         textField = "Clear history",
                         icon = IconType.DrawableResource(R.drawable.broom),
                         onClick = {
-                            showClearHistoryDialog = true
+                            if(chat.chat.state != ChatEntity.State.REQUESTED)
+                                showClearHistoryDialog = true
+                            else {
+                                scop.launch {
+                                    snackbarHostState.showSnackbar("To perform this action first accept the request")
+                                }
+                            }
                         },
                         contentDescription = null
                     ),
@@ -321,22 +334,27 @@ fun ChatProfileScreen(
                         textField = "Delete chat",
                         icon = IconType.VectorIcon(Icons.Outlined.Delete),
                         onClick = {
-                            showDeleteChatDialog = true
+                            if(chat.chat.state != ChatEntity.State.REQUESTED )
+                                showDeleteChatDialog = true
+                            else {
+                                scop.launch {
+                                    snackbarHostState.showSnackbar("To perform this action first accept the request")
+                                }
+                            }
                         },
                         contentDescription = null
                     )
                 ),
-                profileFab = ProfileFab(Icons.AutoMirrored.Outlined.Message, {
-                    Toast.makeText(
-                        context, "To be implemented",
-                        Toast.LENGTH_LONG
-                    ).show()
+                profileFab = ProfileFab(Icons.AutoMirrored.Outlined.Message,{
+                    scop.launch {
+                        snackbarHostState.showSnackbar("To perform this action first accept the request")
+                    }
                 })
             )
         }
 
         // Confirmation Dialogs
-        if (showClearHistoryDialog) {
+        if (showClearHistoryDialog){
             ConfirmationDialog(
                 title = "Clear Chat History",
                 message = "Are you sure you want to clear the chat history?",
@@ -347,7 +365,8 @@ fun ChatProfileScreen(
                 onDismiss = { showClearHistoryDialog = false }
             )
         }
-        if (showDeleteChatDialog) {
+
+        if (showDeleteChatDialog){
             ConfirmationDialog(
                 title = "Delete Chat",
                 message = "Are you sure you want to delete this chat?",
@@ -376,6 +395,14 @@ fun ChatProfileScreen(
                     })
         }
 
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(16.dp)
+        )
 
     }
 

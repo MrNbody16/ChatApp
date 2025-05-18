@@ -2,12 +2,9 @@ package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
 import android.graphics.Bitmap
-import androidx.compose.runtime.mutableStateOf
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
@@ -19,16 +16,15 @@ import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.media.MediaFile
 import com.scm.scm.domain.model.media.MediaReader
 import com.scm.scm.domain.model.media.MediaTypes
+import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.extractFrameFromVideo
-import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.stateIn
@@ -56,7 +52,7 @@ class ChatsViewModel(
 
     val uiMessageItems = combine(_messages, _chatParticipants) { m, cp ->
         counter++
-        val cpMap = cp.associateBy { it.user.userUuid }
+        val cpMap = cp.associateBy { it.user.scmNumber }
         val messagesMap = m.associateBy { it.message.messageId }
 
         var matchingCp: ProfiledUser? = null
@@ -139,8 +135,8 @@ class ChatsViewModel(
             launch {
                 _chat.collect { chat ->
                     chatsRepo.chatParticipants(
-                        chat.chat.participantUUIDs.toMutableList()
-                            .also { it.add(data.mainUser.userUuid) }
+                        chat.chat.participants.toMutableList()
+                            .also { it.add((context as MainActivity).me.value.number) }
                     ).collect {
                         // it has bug
                         it.forEach {
@@ -187,7 +183,7 @@ class ChatsViewModel(
             sendTime = sendTime,
             sendTimeInMillis = sendTime.time,
             chatId = chatId,
-            sender = data.mainUser.userUuid ,
+            sender = (context as MainActivity).me.value.number ,
             repliedToMessageId = replyTo?.messageId
         )
         if (!files.isNullOrEmpty()) {

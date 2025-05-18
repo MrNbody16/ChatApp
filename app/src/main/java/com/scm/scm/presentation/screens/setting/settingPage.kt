@@ -267,7 +267,7 @@ fun SettingsScreen(
                                         .padding(horizontal = 24.dp, vertical = 12.dp)
                                 ) {
                                     Text(
-                                        text = mainUser.scmNumber,
+                                        text = mainUser.number,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         style = MaterialTheme.typography.bodyLarge
                                     )

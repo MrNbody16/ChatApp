@@ -7,12 +7,14 @@ import androidx.room.PrimaryKey
 data class UserEntity(
     @PrimaryKey(autoGenerate = true)
     var userId : Int = 0,
-    val userUuid: String,
+    val scmNumber: String,
     var name: String,
     var username: String,
     val publicKey: String,
-    val scmNumber: String ,
-//    var profilePicFileId : Int ? = null,
-    var isContacted : Boolean = true ,
+    var isContacted : ContactStates = ContactStates.UNKNOWN,
     var status : String = "Last Seen Recently"
-)
+) {
+    enum class ContactStates(val value : Int) {
+        CONTACTED(1) , PENDING(0) , UNKNOWN(-1) , SELF(-2), BLOCKED(2)
+    }
+}

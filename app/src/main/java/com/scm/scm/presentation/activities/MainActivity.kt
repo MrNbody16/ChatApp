@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewModelScope
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.presentation.theme.ScmTheme
@@ -42,11 +43,13 @@ import com.scm.scm.broadcasts.connectivityObserver.ConnectivityObserver
 import com.scm.scm.broadcasts.connectivityObserver.NetworkConnectivityObserver
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
+import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDSAUtils
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.ExceptionResponse
 import com.scm.scm.network.model.LoginRequest
+import com.scm.scm.network.model.MeModel
 import com.scm.scm.network.model.ZstageRequest
 import com.scm.scm.presentation.navigation.Navigation
 import com.scm.scm.presentation.viewmodel.LoginViewModel
@@ -59,6 +62,13 @@ import com.scm.scm.utils.Permissions
 import com.scm.scm.utils.exceptionResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.bouncycastle.util.encoders.Base64
 import java.security.PrivateKey
@@ -66,6 +76,12 @@ import java.security.PublicKey
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 class MainActivity : ComponentActivity() {
+
+
+    // Expose a public StateFlow
+    private val _me = MutableStateFlow(MeModel())
+    val me: StateFlow<MeModel> = _me
+
 
 
     @OptIn(ExperimentalEncodingApi::class)
@@ -83,49 +99,33 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setTheme(R.style.Theme_Scm)
 
+        combine(
+            listOf(
+                DataStoreActions.name(this),
+                DataStoreActions.scmNumber(this),
+                DataStoreActions.userId(this),
+                DataStoreActions.userPrivate(this),
+                DataStoreActions.userPublic(this),
+                DataStoreActions.username(this),
+            )
+        ) { flows ->
+            MeModel(
+                name = flows[0] ?: "",
+                number = flows[1] ?: "",
+                uuid = flows[2] ?: "",
+                private = flows[3] ?: "",
+                public = flows[4] ?: "",
+                username = flows[5] ?: ""
+            )
+        }
+            .onEach {  _me.value = it }
+            .launchIn(lifecycleScope)
+
         setContent {
             val status by NetworkConnectivityObserver(applicationContext).observe().collectAsStateWithLifecycle(
                 initialValue = ConnectivityObserver.Status.Unavailable
             )
             StartViews()
-        }
-
-
-        lifecycleScope.launch(Dispatchers.IO) {
-            DataStoreActions.jwt(this@MainActivity).collect {
-                Log.i("someSome", "newUpdateMain: ${it}")
-            }
-        }
-
-        lifecycleScope.launch(Dispatchers.IO) {
-            delay(1000)
-            Initialize.provide(this@MainActivity)
-            val sr = Initialize.apiService
-            val netRepo = ScmRepository(sr)
-            try {
-                val reqRes = netRepo.login(LoginRequest(password = "hi", username = "hi"))
-                if(reqRes == null) {
-//                    _verificationState.value = LogInStates.ERROR
-                    return@launch
-                }
-                Log.i("someSome", "onCreate: ${reqRes.token}")
-                DataStoreActions.saveJwt(this@MainActivity , reqRes.token)
-                if (reqRes.action.equals("/api/auth/activate")) {
-                    // wee needed to activate
-                } else if (reqRes.action.equals("/api/me")) { // login approved
-                    DataStoreActions.saveCredentials(this@MainActivity , "hi" , "hi")
-                }
-            } catch (e : ExceptionResponse) {
-                if(e.status != 401) {
-                    Logger.e("someSome" , "Error while requesting" , e)
-                }
-            }
-            val res = sr.zstage(ZstageRequest(number = "2028699119"))
-            if (res.isSuccessful) {
-                Log.i("someSome", "onCreate: ${res.body()}")
-            } else {
-                Log.i("someSome", "onCreate: ${res.errorBody()?.string()}")
-            }
         }
     }
 }

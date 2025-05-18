@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CreateRequest(
+data class CreateNewSessionRequest(
     @SerialName("deviceId")
     val deviceId: String = "",
     @SerialName("platform")

@@ -21,7 +21,6 @@ import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.video.AudioConfig
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -35,9 +34,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +41,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,10 +53,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -80,14 +74,11 @@ import androidx.compose.material.icons.outlined.FlashOff
 import androidx.compose.material.icons.outlined.FlashOn
 import androidx.compose.material.icons.outlined.FlipCameraIos
 import androidx.compose.material.icons.outlined.KeyboardAlt
-import androidx.compose.material.icons.outlined.KeyboardVoice
 import androidx.compose.material.icons.outlined.NoFlash
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Send
-import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -99,7 +90,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -110,17 +100,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -129,15 +115,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
@@ -158,7 +141,6 @@ import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.media.MediaFile
-import com.scm.scm.domain.model.media.MediaTypes
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.presentation.components.AnimatedIconButton
 import com.scm.scm.presentation.components.BottomSelectableNav
@@ -187,7 +169,6 @@ import com.scm.scm.utils.Keyboard
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.PermissionDialog
 import com.scm.scm.utils.Permissions
-import com.scm.scm.utils.chatDateFormatter
 import com.scm.scm.utils.createVideoFile
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
@@ -201,7 +182,6 @@ import com.scm.scm.utils.handleBackspace
 import com.scm.scm.utils.imageProxyToBitmap
 import com.scm.scm.utils.insertEmojiAtCursor
 import com.scm.scm.utils.keyboardAsState
-import com.scm.scm.utils.statusBarHeight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -271,6 +251,7 @@ fun ChatScreen(
     // Voice Recording
     var recordedVoiceProgressPlayback = remember { mutableStateOf(0f) }
     val recordedVoiceAmplitudes = remember { mutableStateOf(mutableListOf<Int>()) }
+    val me by (context as MainActivity).me.collectAsStateWithLifecycle()
 
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo }
@@ -323,6 +304,47 @@ fun ChatScreen(
                 contentScale = ContentScale.FillBounds,
                 painter = painterResource(if (LocalLightMode.current.value) R.drawable.light_background else R.drawable.background_dark)
             )
+
+
+            Box(modifier = Modifier
+                .align(Alignment.Center)
+                .background(
+                    MaterialTheme.colorScheme.surface ,
+                    shape = RoundedCornerShape(16.dp))
+                .wrapContentSize()
+                .padding(16.dp)
+            ){
+                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED ){
+                    Column(verticalArrangement = Arrangement.Center , horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stringResource(R.string.chatReqTitle) , color = MaterialTheme.colorScheme.onSurface , style = MaterialTheme.typography.bodyLarge ,
+                            modifier = Modifier.width(266.dp) , textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(8.dp))
+                        Row(modifier = Modifier
+                            .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Button(
+                                onClick = {
+                                    viewModel.updateChatApproveState(false)
+                                } ,
+                                modifier = Modifier.width(130.dp) ,
+                                colors = ButtonDefaults.buttonColors(containerColor = ErrorRedOrange),) {
+                                Text("Deny" , style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Spacer(Modifier.width(16.dp))
+                            Button(
+                                onClick = {
+                                    viewModel.updateChatApproveState(true)
+                                } ,
+                                modifier = Modifier.width(130.dp) ,
+                                colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
+                                ) {
+                                Text("Accept" , style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
+            }
+
             Scaffold(
                 containerColor = Color.Transparent,
                 modifier = modifier
@@ -384,8 +406,8 @@ fun ChatScreen(
                                             if (chat.type != ChatEntity.Type.PEER) {
                                                 Text(
                                                     text = when (chat.type) {
-                                                        ChatEntity.Type.CHAN -> (chat.participantUUIDs.size + 1).toString()
-                                                        ChatEntity.Type.GP -> (chat.participantUUIDs.size + 1).toString()
+                                                        ChatEntity.Type.CHAN -> (chat.participants.size + 1).toString()
+                                                        ChatEntity.Type.GP -> (chat.participants.size + 1).toString()
                                                         ChatEntity.Type.BOT -> "Bot Status"
                                                         else -> {
                                                             generateRandomString(10)
@@ -414,8 +436,9 @@ fun ChatScreen(
                                 }
                             },
                             actions = {
-                                DropdownMenuWithDetails(
-                                    items = listOf(
+                                if(chat.state != ChatEntity.State.REQUESTED)
+                                    DropdownMenuWithDetails(
+                                        items = listOf(
                                         MenuItems(
                                             textField = "Search",
                                             icon = IconType.VectorIcon(Icons.Outlined.Search),
@@ -440,11 +463,12 @@ fun ChatScreen(
                                             contentDescription = null
                                         )
                                     )
-                                )
+                                    )
                             },
                         )
                 },
                 bottomBar = {
+                    if(chat.state != ChatEntity.State.REQUESTED)
                     ChatInputRow(
                         input = input,
                         onInputChanged = { input = it },
@@ -466,7 +490,6 @@ fun ChatScreen(
                                 get() = recordedVoiceProgressPlayback
                             override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
                                 get() = recordedVoiceAmplitudes
-
                             override fun onRecordDiscarded() {}
                             override fun onPausePlayRecordedVoice() {}
                             override fun onSkipToVoicePart(second: Float) {}
@@ -496,9 +519,6 @@ fun ChatScreen(
                     )
                 },
             ) { paddingValues ->
-
-
-
                 if (displayMediaDialogPermissions) {
                     PermissionDialog(
                         permission = Permissions.mediaPermission(context),
@@ -515,7 +535,6 @@ fun ChatScreen(
                         }
                     )
                 }
-
                 if (displayCameraDialogPermission) {
                     PermissionDialog(
                         permission = Permissions.cameraPermission(context),
@@ -532,7 +551,6 @@ fun ChatScreen(
                         }
                     )
                 }
-
                 if (showMediaSelection) {
                     ModalBottomSheet(
                         modifier = Modifier
@@ -654,7 +672,7 @@ fun ChatScreen(
                                 message = message, chatType = chat.type,
                                 showProfile = chat.type != ChatEntity.Type.PEER,
                                 position =
-                                    if (message.senderInfo!!.user.userUuid == data.mainUser.userUuid)
+                                    if (message.senderInfo!!.user.scmNumber== me.number)
                                         MessageTextPosition.RIGHT
                                     else MessageTextPosition.LEFT,
                                 onReplayAction = { replayOnMessage ->
@@ -676,7 +694,7 @@ fun ChatScreen(
                                 }
                             )
                             if (visibleItems.value.contains(uiMessages.indexOf(message)) &&
-                                message.messageModel.message.sender != data.mainUser.userUuid && message.messageModel.message.state == MessageEntity.State.RECEIVE
+                                message.messageModel.message.sender != me.number && message.messageModel.message.state == MessageEntity.State.RECEIVE
                             ) {
                                 LaunchedEffect(message.messageModel.message.messageId) {
                                     val visibleItems = listState.layoutInfo.visibleItemsInfo
@@ -700,47 +718,7 @@ fun ChatScreen(
                             }
                         }
                     }
-
-                    Box(modifier = Modifier.align(Alignment.TopCenter)
-                     /*   .background(
-                        if (LocalLightMode.current.value) Chambray else DarkModeColorTopBars
-                    )*/
-                    ) {
-                        AnimatedVisibility(chat.state == ChatEntity.State.REQUESTED ,
-                            enter = expandVertically(expandFrom = Alignment.Bottom) , exit = shrinkVertically() ) {
-                            Row(modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                                horizontalArrangement = Arrangement.SpaceEvenly ,
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Button(
-                                    onClick = {
-                                        viewModel.updateChatApproveState(false)
-                                    } ,
-                                    modifier = Modifier.weight(1f) ,
-                                    colors = ButtonDefaults.buttonColors(containerColor = ErrorRedOrange)  ,
-
-                                    ) {
-                                    Text("Deny" , style = MaterialTheme.typography.bodyMedium)
-                                }
-                                Spacer(Modifier.width(16.dp))
-                                Button(
-                                    onClick = {
-                                        viewModel.updateChatApproveState(true)
-                                    } ,
-                                    modifier = Modifier.weight(1f) ,
-                                    colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
-
-                                    ) {
-                                    Text("Accept" , style = MaterialTheme.typography.bodyMedium)
-                                }
-                            }
-                        }
-                    }
-
                 }
-
-
             }
 
             if (isCameraFullScreen && cameraController.value != null) {
@@ -767,7 +745,6 @@ fun ChatScreen(
                 }
             }
 
-
             if (expandMediaView && selectedMediaModel != null) {
                 selectedMediaMessagePosition?.let { position ->
                     FullScreenMediaPreview(
@@ -780,7 +757,6 @@ fun ChatScreen(
                         })
                 }
             }
-
 
         }
 

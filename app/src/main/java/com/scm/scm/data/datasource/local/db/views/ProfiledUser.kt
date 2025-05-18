@@ -11,7 +11,7 @@ import com.scm.scm.data.model.UserEntity
         SELECT  u.* , f.* 
         FROM users AS u 
         LEFT JOIN files AS f 
-        ON u.userUuid = f.fRelatedId
+        ON u.scmNumber = f.fRelatedId
     """
 )
 data class ProfiledUser(

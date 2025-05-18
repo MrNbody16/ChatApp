@@ -2,19 +2,19 @@ package com.scm.scm.network
 
 import com.scm.scm.network.model.ActivateRequest
 import com.scm.scm.network.model.ActivateResponse
-import com.scm.scm.network.model.CreateRequest
-import com.scm.scm.network.model.CreateResponse
+import com.scm.scm.network.model.CreateNewSessionRequest
+import com.scm.scm.network.model.CreateNewSessionResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
 import com.scm.scm.network.model.MeResponse
-import com.scm.scm.network.model.RequestRequest
-import com.scm.scm.network.model.RequestResponse
+import com.scm.scm.network.model.RequestNewChatRequest
+import com.scm.scm.network.model.RequestNewChatResponse
 import com.scm.scm.network.model.ZstageRequest
 import com.scm.scm.network.model.ZstageResponse
-import com.scm.scm.network.model.sendRequest
-import com.scm.scm.network.model.sendResponse
-import com.scm.scm.network.model.verifyRequest
-import com.scm.scm.network.model.verifyResponse
+import com.scm.scm.network.model.NewMessageRequest
+import com.scm.scm.network.model.SendNewMessageResponse
+import com.scm.scm.network.model.VerifyNewChatRequest
+import com.scm.scm.network.model.VerifyNewChatResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -29,21 +29,21 @@ interface ApiService {
     suspend fun activate(@Body activateRequest: ActivateRequest): Response<ActivateResponse>
 
     @POST("session/create")
-    suspend fun create(@Body createRequest: CreateRequest): Response<CreateResponse>
+    suspend fun createNewSession(@Body createRequest: CreateNewSessionRequest): Response<CreateNewSessionResponse>
 
-    @POST("session/request")
-    suspend fun request(@Body request: RequestRequest): Response<RequestResponse>
+    @POST("chat/request")
+    suspend fun requestNewChat(@Body request: RequestNewChatRequest): Response<RequestNewChatResponse>
 
     @POST("chat/request/zstage")
     suspend fun zstage(@Body zstageRequest: ZstageRequest): Response<ZstageResponse>
 
 
     @POST("chat/verify")
-    suspend fun request(@Body verifyRequest: verifyRequest): Response<verifyResponse>
+    suspend fun verifyNewChatRequest(@Body verifyRequest: VerifyNewChatRequest): Response<VerifyNewChatResponse>
 
 
     @POST("message/send")
-    suspend fun send(@Body sendRequest: sendRequest): Response<sendResponse>
+    suspend fun sendNewMessage(@Body sendRequest: NewMessageRequest): Response<SendNewMessageResponse>
 
     @GET("me")
     suspend fun getUserData(): Response<MeResponse>

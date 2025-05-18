@@ -16,7 +16,7 @@ interface LastMessageDao {
     suspend fun insert(message : LastMessageEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg messages : LastMessageEntity)
+    suspend fun insert(vararg messages : LastMessageEntity): Array<Long>
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(message: LastMessageEntity)

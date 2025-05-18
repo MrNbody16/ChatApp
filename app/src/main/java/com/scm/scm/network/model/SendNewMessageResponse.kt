@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class sendResponse(
+data class SendNewMessageResponse(
     @SerialName("message")
     val message: String = "",
     @SerialName("message_id")

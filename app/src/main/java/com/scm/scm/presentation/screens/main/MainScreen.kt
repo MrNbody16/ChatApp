@@ -72,6 +72,7 @@ import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.DrawerNavItem
 import com.scm.scm.network.ScmRepository
+import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.presentation.navigation.NavigationItem
 import com.scm.scm.presentation.theme.Chambray
 import com.scm.scm.presentation.theme.DarkModeColor
@@ -96,15 +97,17 @@ fun MainScreen(
 
 
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
+
+
+    /*LaunchedEffect(Unit) {
         data.addMockData(context = context)
-    }
+    }*/
 
     val navController = LocalNavController.current
     val lazyState = rememberLazyListState()
     val chats by viewModel.uiState.collectAsStateWithLifecycle(emptyList())
     val mainUserProfile by viewModel.mainUserProfile.collectAsStateWithLifecycle()
-    val me by viewModel.me.collectAsStateWithLifecycle()
+    val me by (context as MainActivity).me.collectAsStateWithLifecycle()
 
     // -------- search mode ----------
     val allUsers by viewModel.searchUsersState.collectAsStateWithLifecycle()
@@ -155,13 +158,8 @@ fun MainScreen(
         mutableIntStateOf(-1)
     }
 
-
     LaunchedEffect(Unit) {
         viewModel.fetchMe()
-    }
-
-    LaunchedEffect(me) {
-        Logger.i("/me" , "${me}")
     }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -192,9 +190,9 @@ fun MainScreen(
                     ) {
                         DrawerProfilePreview(
                             mainUserProfile = mainUserProfile,
-                            username = data.mainUser.username,
-                            userFullName = data.mainUser.name,
-                            scmNum = data.mainUser.scmNumber,
+                            username = me.username,
+                            userFullName = me.name,
+                            scmNum = me.number,
                             onProfileClick = {
                                 navController.navigate(NavigationItem.SETTINGS.route)
                             }

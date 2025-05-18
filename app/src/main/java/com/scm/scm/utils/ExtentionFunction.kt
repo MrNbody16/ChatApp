@@ -7,7 +7,10 @@ import okhttp3.ResponseBody
 
 fun ResponseBody?.exceptionResponse(): ExceptionResponse {
     try {
+
+        // handle jwt expiration
         val errorBodyMassage = this?.string()
+        Logger.e("ContactsViewModel" , "Conversion" , Exception(errorBodyMassage?:""))
         return if (errorBodyMassage.isNullOrEmpty()) {
             ExceptionResponse(error = "No Response body", ok = false, status = -1)
         } else {

@@ -5,6 +5,7 @@ import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
 import com.scm.scm.utils.Logger
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -146,6 +147,15 @@ class Converters {
     } as ChatEntity.State
 
 
+    @TypeConverter
+    fun fromContactState(value : UserEntity.ContactStates) = value.value
 
+    @TypeConverter
+    fun toContactState(value : Int) = when(value) {
+        0  -> UserEntity.ContactStates.PENDING
+        1 -> UserEntity.ContactStates.CONTACTED
+        2 -> UserEntity.ContactStates.BLOCKED
+        else -> UserEntity.ContactStates.UNKNOWN
+    } as UserEntity.ContactStates
 
 }

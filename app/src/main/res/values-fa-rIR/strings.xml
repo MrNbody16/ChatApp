@@ -25,7 +25,7 @@
 
     <string name="contacts">Contacts</string>
 
-    <string name="newContact">New Contacts</string>
+    <string name="newContact">New Contact</string>
     <string name="newGroups">New Groups</string>
     <string name="newChannel">New Channel</string>
 
@@ -70,6 +70,7 @@
     <string name="name">Name</string>
     <string name="newPass">New password</string>
     <string name="newPassConfirm">Confirm new password</string>
+    <string name="chatReqTitle">New Contact has requested to open a chat with you, if you want to continue accept their request</string>
 
 
 

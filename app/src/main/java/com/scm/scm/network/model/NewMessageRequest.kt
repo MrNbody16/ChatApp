@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class sendRequest(
+data class NewMessageRequest(
     @SerialName("caption")
     val caption: MessageType,
     @SerialName("file_id")

@@ -18,31 +18,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.util.Date
 import java.util.UUID
-import kotlin.arrayOf
 import kotlin.random.Random
-import kotlin.random.nextInt
 
 object data {
 
     val mainUser: UserEntity by lazy {
         UserEntity(
-            userUuid = "dfeba835-8d62-40b3-b142-dedad5e3c925",
+//            userUuid = "dfeba835-8d62-40b3-b142-dedad5e3c925",
             name = "Ahmad",
             username = "SomeBody",
             publicKey = "",
             scmNumber = "11111111",
-            isContacted = true
+            isContacted = UserEntity.ContactStates.SELF
         )
     }
 
     val nullUserFiller: UserEntity by lazy {
         UserEntity(
-            userUuid = "3cda0d06-c003-4f81-928a-1004de68c0f1",
+//            userUuid = "3cda0d06-c003-4f81-928a-1004de68c0f1",
             name = "nullUserFiller",
             username = "nullUserFiller",
             publicKey = "",
             scmNumber = "00000000",
-            isContacted = true
+            isContacted = UserEntity.ContactStates.UNKNOWN
         )
     }
 
@@ -50,7 +48,7 @@ object data {
         fileItem.random().copy(
             fileUuid = UUID.randomUUID().toString(),
             fileName = generateRandomString(6) + System.currentTimeMillis(),
-            fRelatedId = mainUser.userUuid,
+            fRelatedId = mainUser.scmNumber,
             fPurpose = FileItemEntity.Purpose.PROFILE,
         )
     }
@@ -67,7 +65,7 @@ object data {
             // Create and return a UserEntity with the unique ID
             UserEntity(
 //                id = uniqueId, // Unique ID
-                userUuid = UUID.randomUUID().toString(), // Random UUID
+//                userUuid = UUID.randomUUID().toString(), // Random UUID
                 name = generateRandomString(10), // Random name
                 username = generateRandomString(6), // Random username
                 publicKey = generateRandomString(15), // Random publicKey
@@ -76,7 +74,7 @@ object data {
 //                    4, 5 -> null
 //                    else -> Random.nextInt(1, 3)
 //                }, // Random profilePicFileId ( 1, or 2)
-                isContacted = Random.nextBoolean() // Randomize isContacted (true or false)
+                isContacted = if(Random.nextBoolean()) UserEntity.ContactStates.CONTACTED else UserEntity.ContactStates.UNKNOWN  // Randomize isContacted (true or false)
             )
         }
     }
@@ -91,7 +89,7 @@ object data {
             var uniqueUser: UserEntity
             do {
                 uniqueUser = users.random()
-                uniqueId = uniqueUser.userUuid
+                uniqueId = uniqueUser.scmNumber
             } while (exitingIds.contains(uniqueId))
             existingUsers.add(
                 fileItem.random().copy(
@@ -109,8 +107,8 @@ object data {
         val exitingChats = mutableListOf<FileItemEntity>()
         chats.forEach { chat ->
             if (chat.type == ChatEntity.Type.PEER) {
-                val user = users.first { it.userUuid == chat.participantUUIDs.first() }
-                val userProfile = userProfiles.find { it.fRelatedId == user.userUuid }
+                val user = users.first { it.scmNumber == chat.participants.find { mainUser.scmNumber != it } }
+                val userProfile = userProfiles.find { it.fRelatedId == user.scmNumber }
                 if (userProfile != null) {
                     exitingChats.add(
                         userProfile.copy(
@@ -200,64 +198,54 @@ object data {
             val participantUUIDs = when (chatType) {
                 ChatEntity.Type.PEER -> {
                     // For PEER, select one user who has isContacted = true
-                    val contactedUser = users.filter { it.isContacted }.random()
-                    listOf(contactedUser.userUuid)
+                    val contactedUser = users.filter { it.isContacted == UserEntity.ContactStates.CONTACTED }.random()
+                    listOf(contactedUser.scmNumber , mainUser.scmNumber)
                 }
 
                 ChatEntity.Type.GP -> {
                     // For GP, participants can be multiple users
                     /*users.filter { it.isContacted }.take(Random.nextInt(2, 6)) // Random number of participants
                         .map { it.uuid }*/
-                    users.shuffled().take(Random.nextInt(2, 6)).map { it.userUuid }
+                    mutableListOf<String>().also {
+                        it.add(mainUser.scmNumber)
+                        it.addAll(users.shuffled().take(Random.nextInt(2, 6)).map { it.scmNumber })
+                    }
                 }
 
                 else -> emptyList()
             }
-            val imageFileId = when (chatType) {
-                ChatEntity.Type.PEER -> {
-                    // For PEER, use the profilePicFileId of the participant user
-                    val contactedUser = users.first { it.userUuid == participantUUIDs.first() }
-//                    contactedUser.profilePicFileId
-                }
 
-                ChatEntity.Type.GP -> {
-                    // For GP, randomly select an image from fileItem list
-                    when (Random.nextInt(1, 5)) {
-                        4, 5 -> null
-                        else -> fileItem.random().fileId
-                    }
-                }
-
-                else -> null
-            }
             ChatEntity(
                 id = Random.nextInt(300),
                 chatId = UUID.randomUUID().toString(),
                 type = chatType,
                 chatName = if (chatType == ChatEntity.Type.PEER) {
-                    users.find { it.userUuid == participantUUIDs[0] }?.name ?: generateRandomString(
-                        10
-                    )
+                    users.find { it.scmNumber == participantUUIDs[0] }?.name
+                        ?: generateRandomString(
+                            10
+                        )
                 } else generateRandomString(10),
-                participantUUIDs = participantUUIDs,
-                participant = emptyList(), // We can later populate this if needed
-//                imageFileId = imageFileId
+                participants = participantUUIDs,
+                isCleared = TODO(),
+                state = ChatEntity.State.APPROVED,
+                creator = participantUUIDs.random(),
+                description = "God bless all",
             )
         }
     }
 
     val messages: List<MessageEntity> by lazy {
         chats.flatMap { chat ->
-            val mainUserUuid = mainUser.userUuid // Replace this with your actual main user UUID.
+            val mainUserUuid = mainUser.scmNumber // Replace this with your actual main user UUID.
             Logger.i("message", "$chat")
             List(20) { messageIndex ->
                 val sender = if (chat.type == ChatEntity.Type.PEER) {
                     listOf(
                         mainUserUuid,
-                        chat.participantUUIDs[0]
+                        chat.participants[0]
                     ).random() // Only main user and one other participant
                 } else {
-                    (chat.participantUUIDs + mainUserUuid).random() // GP chat can include any participant or the main user
+                    (chat.participants + mainUserUuid).random() // GP chat can include any participant or the main user
                 }
                 val sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000))
                 MessageEntity(
@@ -342,10 +330,10 @@ object data {
 
                 val repliedTo = chatMessages.random()
                 val sender = if (Random.nextBoolean()) {
-                    mainUser.userUuid
+                    mainUser.scmNumber
                 } else {
-                    chat.participantUUIDs.filterNot { it == mainUser.userUuid }.randomOrNull()
-                        ?: mainUser.userUuid
+                    chat.participants.filterNot { it == mainUser.scmNumber }.randomOrNull()
+                        ?: mainUser.scmNumber
                 }
 
                 val sendTime = Date(System.currentTimeMillis() - Random.nextLong(0, 1_000_000_000))
@@ -459,10 +447,10 @@ object data {
                     }
 
                     users.forEach { item ->
-                        if(userProfiles.find{it.fRelatedId == item.userUuid} == null) {
+                        if(userProfiles.find{it.fRelatedId == item.scmNumber} == null) {
                             val bitmapEntity = BitMapSpecsEntity.extractBitmapSpecs(
                                 bitmap = generateColoredBitmap(width = 240, height = 240),
-                                relatedId = item.userUuid ,
+                                relatedId = item.scmNumber ,
                                 purpose = BitMapSpecsEntity.Purpose.PROFILE
                             )
                             db.bitMapsDao().insertSpec(bitmapEntity)

@@ -5,11 +5,13 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CreateResponse(
+data class RequestNewChatResponse(
+    @SerialName("chat_id")
+    val chatId: String = "",
+    @SerialName("message")
+    val message: String = "",
     @SerialName("ok")
     val ok: Boolean = false,
-    @SerialName("session_id")
-    val sessionId: String = "",
     @SerialName("status")
     val status: Int = 0
 )

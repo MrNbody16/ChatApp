@@ -15,7 +15,7 @@ interface FileListDao {
     suspend fun insert(fileItem : FileItemEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg fileItem : FileItemEntity)
+    suspend fun insert(vararg fileItem : FileItemEntity): Array<Long>
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(fileItem : FileItemEntity)

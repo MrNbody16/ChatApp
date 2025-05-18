@@ -15,7 +15,7 @@ interface VLanDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(vlan : VLanEntity)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg vlan : VLanEntity)
+    suspend fun insert(vararg vlan : VLanEntity): Array<Long>
 
     @Delete
     suspend fun delete(vlan : VLanEntity)

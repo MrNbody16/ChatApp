@@ -9,6 +9,7 @@ import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.repository.SettingsRepo
 import com.scm.scm.domain.model.ProfileModel
+import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,21 +26,21 @@ class SettingsViewModel(
     repo : SettingsRepo
 ) : ViewModel() {
 
-    val mainUser = MutableStateFlow(data.mainUser)
+    val mainUser = (context as MainActivity).me
     private val _mainUserProfile = MutableStateFlow<FileItemEntity?>(null)
     private val _profileBitmapColors = MutableStateFlow(emptyList<BitMapSpecsEntity>())
     private val _mainUserStatus = MutableStateFlow(if (Random.nextBoolean()) "Online" else "Offline")
     val userStatus = _mainUserStatus.asStateFlow()
 
     val mainUserProfile = combine(_mainUserProfile, _profileBitmapColors) { mup, pbc ->
-        ProfileModel(file = mup, bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.userUuid })
+        ProfileModel(file = mup, bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.number })
     }.distinctUntilChanged()
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
             ProfileModel(
                 bitSpecs = BitMapSpecsEntity.extractBitmapSpecs(
-                    relatedId = mainUser.value.userUuid,
+                    relatedId = mainUser.value.number,
                     purpose = BitMapSpecsEntity.Purpose.PROFILE
                 )
             )
@@ -48,7 +49,7 @@ class SettingsViewModel(
     init {
         viewModelScope.launch(Dispatchers.IO) {
             launch {
-                repo.getFileAsFlow(mainUser.value.userUuid, FileItemEntity.Purpose.PROFILE).collect {
+                repo.getFileAsFlow(mainUser.value.number, FileItemEntity.Purpose.PROFILE).collect {
                     _mainUserProfile.value = it
                 }
             }

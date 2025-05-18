@@ -7,5 +7,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ZstageRequest(
     @SerialName("number")
-    val number: String = ""
+    var number: String = ""
 )

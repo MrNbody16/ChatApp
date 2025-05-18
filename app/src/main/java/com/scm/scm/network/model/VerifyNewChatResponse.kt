@@ -5,9 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RequestResponse(
-    @SerialName("chat_id")
-    val chatId: String = "",
+data class VerifyNewChatResponse(
     @SerialName("message")
     val message: String = "",
     @SerialName("ok")

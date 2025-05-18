@@ -3,6 +3,7 @@ package com.scm.scm.data.datasource.local.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy.Companion.REPLACE
 import androidx.room.Query
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
@@ -12,11 +13,11 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BitMapsDao {
-    @Insert
+    @Insert(onConflict = REPLACE)
     suspend fun insertSpec(spec: BitMapSpecsEntity)
 
-    @Insert
-    suspend fun insertSpec(vararg spec: BitMapSpecsEntity)
+    @Insert(onConflict = REPLACE)
+    suspend fun insertSpec(vararg spec: BitMapSpecsEntity) : Array<Long>
 
 
     @Delete
@@ -139,7 +140,7 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.userUuid = b.bitmapRelatedId
+        ON p.scmNumber = b.bitmapRelatedId
     """)
     suspend fun getProfiledUser() : List<ProfiledUser>
 
@@ -150,7 +151,7 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.userUuid = b.bitmapRelatedId
+        ON p.scmNumber = b.bitmapRelatedId
     """)
     fun getProfiledUserAsFlow() : Flow<List<ProfiledUser>>
     /////////////////////////////////////////////////////////////
@@ -162,8 +163,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.userUuid = b.bitmapRelatedId
-        WHERE p.userUuid = :userId
+        ON p.scmNumber = b.bitmapRelatedId
+        WHERE p.scmNumber = :userId
         LIMIT 1
     """)
     suspend fun getProfiledUser(userId : String ) : ProfiledUser?
@@ -175,8 +176,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.userUuid = b.bitmapRelatedId
-        WHERE p.userUuid = :userId
+        ON p.scmNumber = b.bitmapRelatedId
+        WHERE p.scmNumber = :userId
         LIMIT 1
     """)
     fun getProfiledUserAsFlow(userId : String ) : Flow<ProfiledUser?>
@@ -189,8 +190,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.userUuid = b.bitmapRelatedId
-        WHERE p.userUuid IN (:userIds)
+        ON p.scmNumber = b.bitmapRelatedId
+        WHERE p.scmNumber IN (:userIds)
     """)
     fun getProfileUsersAsFlow(userIds : List<String>) : Flow<List<ProfiledUser>>
 
@@ -201,8 +202,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.userUuid = b.bitmapRelatedId
-        WHERE p.userUuid IN (:userIds)
+        ON p.scmNumber = b.bitmapRelatedId
+        WHERE p.scmNumber IN (:userIds)
     """)
     suspend fun getProfileUsers(userIds : List<String>) : List<ProfiledUser>
     /////////////////////////////////////////////////////////////

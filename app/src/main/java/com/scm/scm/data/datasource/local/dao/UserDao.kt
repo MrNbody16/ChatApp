@@ -7,17 +7,18 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
-import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.UserEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(user: UserEntity)
+
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg users: UserEntity)
+    suspend fun insert(user: UserEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(vararg users: UserEntity): Array<Long>
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(user: UserEntity)
@@ -34,21 +35,21 @@ interface UserDao {
     @Query("SELECT * FROM users")
     fun getAllUserEntities(): Flow<List<UserEntity>>
 
-    @Query("SELECT * FROM users WHERE userUuid = :uuid LIMIT 1")
+    @Query("SELECT * FROM users WHERE scmNumber = :uuid LIMIT 1")
     suspend fun getUserById(uuid: String): UserEntity?
 
-    @Query("SELECT * FROM ProfiledUser WHERE userUuid =:uuid LIMIT 1 ")
+    @Query("SELECT * FROM ProfiledUser WHERE scmNumber =:uuid LIMIT 1 ")
     suspend fun getUserByIdUiUser(uuid: String): ProfiledUser?
 
-    @Query("SELECT * FROM ProfiledUser WHERE userUuid IN (:userIds)")
+    @Query("SELECT * FROM ProfiledUser WHERE scmNumber IN (:userIds)")
     fun getUsersWithProfileIds(userIds: List<String>): Flow<List<ProfiledUser>>
 
-    @Query("SELECT * FROM ProfiledUser WHERE isContacted = 1")
+    //    @Query("SELECT * FROM ProfiledUser WHERE isContacted = 1")
+    @Query("SELECT * FROM ProfiledUser WHERE isContacted IN (1, 0, -1)")
     fun getAllContacts(): Flow<List<ProfiledUser>>
 
     @Query("SELECT * FROM ProfiledUser")
-    fun getAllUsers() : Flow<List<ProfiledUser>>
-
+    fun getAllUsers(): Flow<List<ProfiledUser>>
 
 
 }

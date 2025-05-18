@@ -39,7 +39,7 @@ data class MessageEntity(
     val sendTime: Date, // this send time is when the message acc from server
     val sendTimeInMillis: Long,
     @ColumnInfo(index = true) val chatId: String,
-    val sender: String , // sender uuid
+    val sender: String , // sender scmNumber
     var repliedToMessageId: String? = null // the message that we replay to
 ) {
     enum class Type(val value: Int) {
@@ -47,7 +47,6 @@ data class MessageEntity(
     }
 
     enum class State(val value: Int) {
-
         SENDING(0) ,
         SENT(1), // single check
         RECEIVE(2) , // when message get received
