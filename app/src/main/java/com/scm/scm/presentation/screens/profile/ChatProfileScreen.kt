@@ -1,14 +1,11 @@
 package com.scm.scm.presentation.screens.profile
 
-import android.util.Log
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,24 +17,16 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Message
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -53,16 +42,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.R
-import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.model.ChatEntity
-import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.PreviewImage
@@ -73,7 +59,6 @@ import com.scm.scm.presentation.theme.DarkModeColorTopBarsLighter
 import com.scm.scm.presentation.theme.DarkerWhite
 import com.scm.scm.presentation.theme.IconsColor
 import com.scm.scm.presentation.theme.IconsColorLighter
-import com.scm.scm.presentation.theme.ScmTheme
 import com.scm.scm.presentation.viewmodel.ChatProfileViewModel
 import com.scm.scm.utils.FILES_DIR
 import com.scm.scm.utils.ext.lesserAlpha
@@ -167,7 +152,7 @@ fun ChatProfileScreen(
                                                 .padding(24.dp)
                                         ) {
                                             Text(
-                                                text = if(!participants.isNullOrEmpty())participants[0].user.scmNumber else "N/A",
+                                                text = if(participants.isNotEmpty()) participants.first().user.scmNumber else "N/A" ,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 style = MaterialTheme.typography.bodyLarge
                                             )
