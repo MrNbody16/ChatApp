@@ -25,13 +25,11 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 object ECDSAUtils {
-
     fun generateECDSAKeyPair(): KeyPair {
         val keyGen = KeyPairGenerator.getInstance("EC") // Elliptic Curve
         keyGen.initialize(ECGenParameterSpec("secp256r1")) // Standard curve
         return keyGen.generateKeyPair()
     }
-
     // Sign Data with ECDSA
     fun signData(data: ByteArray, privateKey: PrivateKey): ByteArray {
         val signature = Signature.getInstance("SHA256withECDSA")
@@ -39,7 +37,6 @@ object ECDSAUtils {
         signature.update(data)
         return signature.sign()
     }
-
     // Verify Signature
     fun verifySignature(data: ByteArray, signatureBytes: ByteArray, publicKey: PublicKey): Boolean {
         val signature = Signature.getInstance("SHA256withECDSA")
@@ -47,8 +44,6 @@ object ECDSAUtils {
         signature.update(data)
         return signature.verify(signatureBytes)
     }
-
-
 }
 
 

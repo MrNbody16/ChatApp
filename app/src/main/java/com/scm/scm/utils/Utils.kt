@@ -129,6 +129,14 @@ object DataStoreActions {
         }
     }
 
+    fun saveMasterKey(context : Context , master : String) {
+        scope.launch {
+            context.authDataStore.edit {
+                it[stringPreferencesKey("master")] = master
+            }
+        }
+    }
+
     fun saveUserId(context : Context , id :String) {
         scope.launch {
             context.authDataStore.edit {
@@ -190,6 +198,12 @@ object DataStoreActions {
     fun userPrivate(context: Context): Flow<String?> {
         return context.authDataStore.data.map { preferences ->
             preferences[stringPreferencesKey("private")]
+        }
+    }
+
+    fun masterKey(context: Context): Flow<String?> {
+        return context.authDataStore.data.map { preferences ->
+            preferences[stringPreferencesKey("master")]
         }
     }
 

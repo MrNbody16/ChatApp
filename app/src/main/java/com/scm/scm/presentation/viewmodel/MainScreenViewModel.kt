@@ -13,6 +13,8 @@ import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiChatModel
+import com.scm.scm.encryption.AES256CBC
+import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ApiService
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.ActivateRequest
@@ -30,6 +32,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -182,14 +186,19 @@ class MainScreenViewModel(
     fun fetchMe() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val meValue = (context as MainActivity).me
+                    .filter { it.password.isNotBlank() }
+                    .first()
+
                 val reqRes = remoteRepo.getMe()
                 if (reqRes == null) {
                     // maybe the response is null
                     return@launch
                 }
-                Logger.i("/me" , reqRes.toString())
-                DataStoreActions.saveMe(context, reqRes)
-            } catch (e: ExceptionResponse) {
+                val public = AES256CBC.decrypt(reqRes.public , sha256("${meValue.username}${meValue.password}"))
+                val private = AES256CBC.decrypt(reqRes.private , sha256("${meValue.username}${meValue.password}"))
+                DataStoreActions.saveMe(context, reqRes.copy(public = public , private = private))
+            } catch (e: Exception) {
                 Logger.e("MainScreen", "While fetching /me", e)
             }
         }

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.scm.scm.Application
 import com.scm.scm.Application.NetworkController
 import com.scm.scm.authDataStore
+import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.ExceptionResponse
 import com.scm.scm.network.model.LoginRequest
@@ -61,6 +62,7 @@ class LoginViewModel(
                     _verificationState.value = LogInStates.ACTIVATE
                 } else if (reqRes.action.equals("/api/me")) { // login approved
                     DataStoreActions.saveCredentials(context , username , pass)
+                    DataStoreActions.saveMasterKey(context , sha256("$username$pass"))
                     _verificationState.value = LogInStates.APPROVED
                 }
             } catch (e : ExceptionResponse) {

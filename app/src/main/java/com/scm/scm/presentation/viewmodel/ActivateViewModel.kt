@@ -5,6 +5,9 @@ import android.provider.Settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scm.scm.authDataStore
+import com.scm.scm.encryption.AES256CBC
+import com.scm.scm.encryption.ECDSAUtils
+import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.ActivateRequest
 import com.scm.scm.utils.DataStoreActions
@@ -35,14 +38,19 @@ class ActivateViewModel(
         _verificationStates.value = -1
         viewModelScope.launch(Dispatchers.IO) {
             try {
+
+                val keyPairs = ECDSAUtils.generateECDSAKeyPair()
+                val encPublic = AES256CBC.encrypt(keyPairs.public.toString(), sha256("$username$newPass"))
+                val encPrivate = AES256CBC.encrypt(keyPairs.private.toString(), sha256("$username$newPass"))
+
                 val reqRes = netRepo.activate(
                     ActivateRequest(
                         deviceId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID),
                         name = name,
                         password = newPass,
                         platform = "android",
-                        private = "private",
-                        public = "public"
+                        private = encPrivate,
+                        public = encPublic
                     )
                 )
                 if (reqRes == null) {
@@ -52,6 +60,9 @@ class ActivateViewModel(
                 DataStoreActions.saveScmNumber(context , reqRes.number)
                 DataStoreActions.saveUserId(context , reqRes.uuid)
                 DataStoreActions.saveSessionId(context , reqRes.sessionId)
+                DataStoreActions.savePublic(context , keyPairs.public.toString())
+                DataStoreActions.savePrivate(context , keyPairs.private.toString())
+                DataStoreActions.saveCredentials(context , username , newPass)
                 _verificationStates.value = 1
             } catch (e : Exception) {
                 Logger.e("ActivateScreen" , "Error while activating" , e)
@@ -59,11 +70,4 @@ class ActivateViewModel(
             }
         }
     }
-
-
-
-
-
-
-
 }
