@@ -13,7 +13,12 @@ import androidx.navigation.NavHostController
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.scm.scm.domain.model.Emoji
+import com.scm.scm.network.MyWebsocketManger
 import com.scm.scm.utils.data
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
@@ -29,6 +34,8 @@ val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { nu
 val LocalNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
 class Application : Application() {
+
+
 
     interface NetworkController {
         var token : String
@@ -47,6 +54,11 @@ class Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        CoroutineScope(Dispatchers.IO).launch(Dispatchers.IO) {
+            MyWebsocketManger(this@Application).connectWebSocketWhenReady()
+        }
+
     }
 
     private fun initializeNtC(): NetworkController {

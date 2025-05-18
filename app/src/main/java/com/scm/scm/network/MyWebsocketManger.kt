@@ -81,7 +81,7 @@ class MyWebsocketManger(private val context: Context) {
             if(!isRunning) {
                 val client = Initialize.okHttpClient
 //                val x = WS_URL + stringToBase64UrlSafe(jwt)
-                val x = WS_URL + "ZXlKaGJHY2lPaUpJVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SmxlSEFpT2pFM05EYzRORE0wT0RVc0luSnZiR1VpT2pBc0luTnBaQ0k2SW1VMk16YzVabUV4TFdaak9USXRORFZpWmkxaU5XUTNMVGcxWlRZeE5qRTRPRGxtWmlJc0luVnpaWEp1WVcxbElqb2lkWE5sY2pNaUxDSjFkV2xrSWpvaU16Vmhaak00WkRNdFlqQXhPUzAwWmpBNExXRXhZMk10TTJFd05tVTJPV1kxWXpNMkluMC44R1FJVkM4Z1BMZmNDTTNTT2tnWWowOS1hUk56MEFId0k0WnFYMUhwNGlN"
+                val x = WS_URL + "ZXlKaGJHY2lPaUpJVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SmxlSEFpT2pFM05EYzROakk0TXpnc0luSnZiR1VpT2pBc0luTnBaQ0k2SWpjME1XWTRZVGd6TFRFeVlqZ3RORE0zTVMwNU4yUTRMV0kyTTJZM1pUUmxNVFE1TmlJc0luVnpaWEp1WVcxbElqb2lkWE5sY2pZaUxDSjFkV2xrSWpvaU5UQXdZV1F6T1RVdE5qUmtOQzAwTjJOa0xXRXhNV1l0T1dOak1UVTNOVEZrTnpjeEluMC56QUU1OFNQZGJVQ1BrOG1xWWhSeHFQblFGNGx5T3Q4TmwyQjgzeHA1QkZR"
                 println("Web  url is : $x")
                 val request = Request.Builder().url(x).build()
                 val listener = object : WebSocketListener() {
@@ -91,7 +91,6 @@ class MyWebsocketManger(private val context: Context) {
                     }
 
                     override fun onMessage(webSocket: WebSocket, text: String) {
-
                         println("Web Message received: $text")
                     }
 
@@ -100,8 +99,8 @@ class MyWebsocketManger(private val context: Context) {
                         t: Throwable,
                         response: Response?
                     ) {
-
-                        println("WebSocket error: ${t.message}")
+                        super.onFailure(webSocket, t, response)
+                        println("WebSocket error: ${t.toString()}")
                     }
 
                     override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
