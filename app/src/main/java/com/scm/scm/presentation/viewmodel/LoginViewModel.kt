@@ -64,7 +64,7 @@ class LoginViewModel(
                 }
             } catch (e : ExceptionResponse) {
                 if(e.status != 401) {
-                  _verificationState.value = LogInStates.ERROR
+                    _verificationState.value = LogInStates.ERROR
                     Logger.e("LoginScreen" , "Error while requesting" , e)
                 } else
                     _verificationState.value = LogInStates.WRONG_CREDENTIALS

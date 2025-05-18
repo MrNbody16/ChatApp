@@ -45,11 +45,20 @@ import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDSAUtils
 import com.scm.scm.network.ScmRepository
+import com.scm.scm.network.model.ExceptionResponse
+import com.scm.scm.network.model.LoginRequest
+import com.scm.scm.network.model.ZstageRequest
 import com.scm.scm.presentation.navigation.Navigation
+import com.scm.scm.presentation.viewmodel.LoginViewModel
+import com.scm.scm.presentation.viewmodel.LoginViewModel.LogInStates
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
+import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
+import com.scm.scm.utils.Logger
 import com.scm.scm.utils.Permissions
+import com.scm.scm.utils.exceptionResponse
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.bouncycastle.util.encoders.Base64
 import java.security.PrivateKey
@@ -79,7 +88,44 @@ class MainActivity : ComponentActivity() {
                 initialValue = ConnectivityObserver.Status.Unavailable
             )
             StartViews()
+        }
 
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            DataStoreActions.jwt(this@MainActivity).collect {
+                Log.i("someSome", "newUpdateMain: ${it}")
+            }
+        }
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            delay(1000)
+            Initialize.provide(this@MainActivity)
+            val sr = Initialize.apiService
+            val netRepo = ScmRepository(sr)
+            try {
+                val reqRes = netRepo.login(LoginRequest(password = "hi", username = "hi"))
+                if(reqRes == null) {
+//                    _verificationState.value = LogInStates.ERROR
+                    return@launch
+                }
+                Log.i("someSome", "onCreate: ${reqRes.token}")
+                DataStoreActions.saveJwt(this@MainActivity , reqRes.token)
+                if (reqRes.action.equals("/api/auth/activate")) {
+                    // wee needed to activate
+                } else if (reqRes.action.equals("/api/me")) { // login approved
+                    DataStoreActions.saveCredentials(this@MainActivity , "hi" , "hi")
+                }
+            } catch (e : ExceptionResponse) {
+                if(e.status != 401) {
+                    Logger.e("someSome" , "Error while requesting" , e)
+                }
+            }
+            val res = sr.zstage(ZstageRequest(number = "2028699119"))
+            if (res.isSuccessful) {
+                Log.i("someSome", "onCreate: ${res.body()}")
+            } else {
+                Log.i("someSome", "onCreate: ${res.errorBody()?.string()}")
+            }
         }
     }
 }
