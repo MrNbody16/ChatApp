@@ -6,6 +6,7 @@ import com.scm.scm.network.model.ActivateResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
 import com.scm.scm.network.model.MeResponse
+import com.scm.scm.network.model.SessionListResponse
 import com.scm.scm.utils.exceptionResponse
 import retrofit2.Response
 
@@ -36,5 +37,16 @@ class ScmRepository(
             throw response.errorBody().exceptionResponse()
         }
     }
+
+    suspend fun sessions() : SessionListResponse?{
+        val response = apiService.sessionList()
+        return if(response.isSuccessful){
+            response.body()
+        }else{
+            throw response.errorBody().exceptionResponse()
+        }
+    }
+
+
 
 }

@@ -24,7 +24,7 @@ object Initialize {
 
 
     // Unsafe SSL configuration (for untrusted certificates)
-    private fun getUnsafeSslSocketFactory(): SSLSocketFactory {
+    internal fun getUnsafeSslSocketFactory(): SSLSocketFactory {
         val trustAllCerts = arrayOf<TrustManager>(
             object : X509TrustManager {
                 override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
@@ -38,7 +38,7 @@ object Initialize {
         return sslContext.socketFactory
     }
 
-    private fun getUnsafeTrustManager(): X509TrustManager {
+    internal fun getUnsafeTrustManager(): X509TrustManager {
         return object : X509TrustManager {
             override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
             override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}

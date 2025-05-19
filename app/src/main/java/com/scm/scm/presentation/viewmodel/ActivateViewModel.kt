@@ -10,6 +10,7 @@ import com.scm.scm.encryption.ECDSAUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.ActivateRequest
+import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.storeCredentials
@@ -18,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.math.log
 import kotlin.random.Random
 
 class ActivateViewModel(
@@ -28,7 +30,7 @@ class ActivateViewModel(
 
 
     private val _verificationStates = MutableStateFlow(0)
-    val verificationStates = _verificationStates.asStateFlow() // 0 means no states , 1 means activate success , 2 means network issues and -1 loading
+    val verificationStates = _verificationStates.asStateFlow() // 0 means no states , 1 means activate success , 2 means network issues and -1 loading // 3 activate success but cant login some how
 
     private val _usernameState = MutableStateFlow(username)
     val usernameState = _usernameState.asStateFlow()
@@ -42,7 +44,6 @@ class ActivateViewModel(
                 val keyPairs = ECDSAUtils.generateECDSAKeyPair()
                 val encPublic = AES256CBC.encrypt(keyPairs.public.toString(), sha256("$username$newPass"))
                 val encPrivate = AES256CBC.encrypt(keyPairs.private.toString(), sha256("$username$newPass"))
-
                 val reqRes = netRepo.activate(
                     ActivateRequest(
                         deviceId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID),
@@ -57,12 +58,26 @@ class ActivateViewModel(
                     _verificationStates.value = 2
                     return@launch
                 }
-                DataStoreActions.saveScmNumber(context , reqRes.number)
-                DataStoreActions.saveUserId(context , reqRes.uuid)
-                DataStoreActions.saveSessionId(context , reqRes.sessionId)
-                DataStoreActions.savePublic(context , keyPairs.public.toString())
-                DataStoreActions.savePrivate(context , keyPairs.private.toString())
-                DataStoreActions.saveCredentials(context , username , newPass)
+
+                // now we have to login again
+                try {
+                    val loginRes = netRepo.login(LoginRequest(password = newPass, username = username, sessionId = reqRes.sessionId))
+                    if(loginRes ==null) {
+                        _verificationStates.value = 3
+                        return@launch
+                    }
+                    DataStoreActions.saveJwt(context , loginRes.token)
+                    DataStoreActions.saveScmNumber(context , reqRes.number)
+                    DataStoreActions.saveUserId(context , reqRes.uuid)
+                    DataStoreActions.saveSessionId(context , reqRes.sessionId)
+                    DataStoreActions.savePublic(context , keyPairs.public.toString())
+                    DataStoreActions.savePrivate(context , keyPairs.private.toString())
+                    DataStoreActions.saveCredentials(context , username , newPass)
+                }catch (login : Exception) {
+                    Logger.e("ActivateScreen" , "Login after activate" , login)
+                    _verificationStates.value = 3
+                    return@launch
+                }
                 _verificationStates.value = 1
             } catch (e : Exception) {
                 Logger.e("ActivateScreen" , "Error while activating" , e)

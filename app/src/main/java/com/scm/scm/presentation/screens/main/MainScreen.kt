@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.scm.scm.Application
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
@@ -350,7 +351,9 @@ fun MainScreen(
             floatingActionButtonPosition = FabPosition.End,
             floatingActionButton = {
                 FloatingActionButton(
-                    onClick = { navController.navigate(NavigationItem.Contacts.route) },
+                    onClick = {
+                        navController.navigate(NavigationItem.Contacts.route)
+                    },
                     shape = CircleShape,
                     containerColor = IconsColor,
                     elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 4.dp)
@@ -366,7 +369,7 @@ fun MainScreen(
         { paddingValues ->
             if (!isSearchState)
                 LazyColumn(modifier = Modifier.padding(paddingValues)) {
-                    if(chats.isEmpty()) {
+                    if (chats.isEmpty()) {
                         item {
                             Spacer(Modifier.height(125.dp))
                             Box(
@@ -381,11 +384,11 @@ fun MainScreen(
                             }
                         }
                     } else
-                    itemsIndexed(chats) { index, chat ->
-                        ChatItemModel(uiChatModel = chat) { chatId ->
-                            navController.navigate(route = NavigationItem.CHAT.route + "/$chatId")
+                        itemsIndexed(chats) { index, chat ->
+                            ChatItemModel(uiChatModel = chat) { chatId ->
+                                navController.navigate(route = NavigationItem.CHAT.route + "/$chatId")
+                            }
                         }
-                    }
                 }
             else {
                 Column(
@@ -399,7 +402,7 @@ fun MainScreen(
                             .weight(0.4f) // Take up 50% of the screen height
                             .padding(8.dp)
                     ) {
-                        if (querySearch != ""){
+                        if (querySearch != "") {
                             Text(
                                 "Chats",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -450,11 +453,11 @@ fun MainScreen(
 private fun MainScreenPrev() {
     val viewModel = viewModel<MainScreenViewModel>(
         factory =
-        MainScreenVwFactory(
-            LocalContext.current,
-            MainVmRepo(LocalContext.current),
-            ScmRepository(Initialize.apiService)
-        )
+            MainScreenVwFactory(
+                LocalContext.current,
+                MainVmRepo(LocalContext.current),
+                ScmRepository(Initialize.apiService)
+            )
     )
     MainScreen(viewModel = viewModel) {
     }

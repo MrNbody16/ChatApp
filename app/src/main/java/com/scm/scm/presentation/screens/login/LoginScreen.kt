@@ -180,8 +180,6 @@ fun LoginScreen(
                 usernameError = true
                 passwordError = true
                 enabledStateOf = true
-
-
                 if (!wrongCreOneTimeSnack) {
                     snackbarRunScop.launch {
                         snackbarHostState.showSnackbar(
@@ -197,7 +195,6 @@ fun LoginScreen(
                 usernameError = false
                 passwordError = false
                 enabledStateOf = false
-
                 snackbarRunScop.launch {
                     snackbarHostState.showSnackbar(
                         message = "Success , you are about to login",
@@ -226,6 +223,7 @@ fun LoginScreen(
             }
 
             LogInStates.ERROR -> {
+                enabledStateOf = true
                 if (!wrongCreOneTimeSnack) {
                     snackbarRunScop.launch {
                         snackbarHostState.showSnackbar(

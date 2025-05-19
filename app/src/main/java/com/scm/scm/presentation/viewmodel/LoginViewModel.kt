@@ -1,31 +1,19 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
-import androidx.compose.runtime.MutableState
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.scm.scm.Application
-import com.scm.scm.Application.NetworkController
-import com.scm.scm.authDataStore
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.ExceptionResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Logger
-import com.scm.scm.utils.ext.storeCredentials
-import com.scm.scm.utils.ext.storeJwt
-import com.scm.scm.utils.ext.storeSessionId
-import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.util.UUID
-import kotlin.random.Random
-import kotlin.random.nextInt
+
 
 class LoginViewModel(
     private val context : Context ,
@@ -61,6 +49,32 @@ class LoginViewModel(
                     this@LoginViewModel.pass = pass
                     _verificationState.value = LogInStates.ACTIVATE
                 } else if (reqRes.action.equals("/api/me")) { // login approved
+
+
+                    val sessionList = netRepo.sessions()
+
+                    if(sessionList == null){
+                        _verificationState.value = LogInStates.ERROR
+                        return@launch
+                    }
+                    if(sessionList.session.isEmpty()) {
+                        _verificationState.value = LogInStates.ERROR
+                        return@launch
+                    }
+
+                    val androidSession = sessionList.session.find { it.platform == "android" }
+                    if(androidSession == null) {
+                        _verificationState.value = LogInStates.ERROR
+                        return@launch
+                    }
+
+                    val finalLogin = netRepo.login(LoginRequest(password = pass, username = username , sessionId = androidSession.sessionid))
+                    if(finalLogin == null) {
+                        _verificationState.value = LogInStates.ERROR
+                        return@launch
+                    }
+                    DataStoreActions.saveJwt(context , finalLogin.token)
+                    DataStoreActions.saveSessionId(context , androidSession.sessionid)
                     DataStoreActions.saveCredentials(context , username , pass)
                     DataStoreActions.saveMasterKey(context , sha256("$username$pass"))
                     _verificationState.value = LogInStates.APPROVED

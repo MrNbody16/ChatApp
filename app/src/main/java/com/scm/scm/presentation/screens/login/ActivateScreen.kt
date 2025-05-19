@@ -187,6 +187,16 @@ fun ActivateScreen(
                     wrongCreOneTimeSnack = true
                 }
             }
+            // test this later on
+            3 -> {
+                snackbarRunScop.launch {
+                    snackbarHostState.showSnackbar(
+                        message = "Your user is activated but could not login",
+                        duration = SnackbarDuration.Long
+                    )
+                    navController.popBackStack()
+                }
+            }
         }
     }
 

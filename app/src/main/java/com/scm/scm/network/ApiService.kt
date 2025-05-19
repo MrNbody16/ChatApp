@@ -13,6 +13,7 @@ import com.scm.scm.network.model.ZstageRequest
 import com.scm.scm.network.model.ZstageResponse
 import com.scm.scm.network.model.NewMessageRequest
 import com.scm.scm.network.model.SendNewMessageResponse
+import com.scm.scm.network.model.SessionListResponse
 import com.scm.scm.network.model.VerifyNewChatRequest
 import com.scm.scm.network.model.VerifyNewChatResponse
 import retrofit2.Response
@@ -48,6 +49,8 @@ interface ApiService {
     @GET("me")
     suspend fun getUserData(): Response<MeResponse>
 
+    @GET("session/list")
+    suspend fun sessionList() : Response<SessionListResponse>
 
 
 

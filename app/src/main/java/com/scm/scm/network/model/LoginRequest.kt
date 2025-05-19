@@ -1,15 +1,13 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class LoginRequest(
-    @SerialName("password")
+    @SerializedName("password")
     val password: String = "",
-    @SerialName("username")
+    @SerializedName("username")
     val username: String = "",
-    @SerialName("sessionId")
+    @SerializedName("session_id")
     val sessionId: String? = null // Optional field
 )
