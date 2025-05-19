@@ -1,19 +1,17 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class ActivateResponse(
-    @SerialName("number")
+    @SerializedName("number")
     val number: String = "",
-    @SerialName("ok")
+    @SerializedName("ok")
     val ok: Boolean = false,
-    @SerialName("session_id")
+    @SerializedName("session_id")
     val sessionId: String = "",
-    @SerialName("status")
+    @SerializedName("status")
     val status: Int = 0,
-    @SerialName("uuid")
+    @SerializedName("uuid")
     val uuid: String = ""
 )
