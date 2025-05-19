@@ -40,6 +40,7 @@ import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.network.ScmRepository
+import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.presentation.screens.chats.ChatScreen
 import com.scm.scm.presentation.screens.contacts.ContactsScreen
 import com.scm.scm.presentation.screens.login.ActivateScreen
@@ -184,7 +185,7 @@ fun Navigation() {
 
     LaunchedEffect(userLoginState) {
         if(userLoginState) {
-            (context.applicationContext as Application).initiateWebSocket()
+            ((context as MainActivity).application as Application).initiateWebSocket()
         }
     }
 

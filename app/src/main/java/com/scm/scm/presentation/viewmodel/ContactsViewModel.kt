@@ -89,7 +89,7 @@ class ContactsViewModel(
                         chatName = name,
                         participants = listOf(newUserEntity.scmNumber,(context as MainActivity).me.value.number),
                         type = ChatEntity.Type.PEER,
-                        state = ChatEntity.State.REQUESTED,
+                        state = ChatEntity.State.PENDING,
                         creator = (context as MainActivity).me.value.number,
                     ))
                 val generatedColor =  BitMapSpecsEntity.extractBitmapSpecs(

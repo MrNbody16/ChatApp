@@ -306,41 +306,68 @@ fun ChatScreen(
             )
 
 
-            Box(modifier = Modifier
-                .align(Alignment.Center)
-                .background(
-                    MaterialTheme.colorScheme.surface ,
-                    shape = RoundedCornerShape(16.dp))
-                .wrapContentSize()
-                .padding(16.dp)
-            ){
-                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED ){
-                    Column(verticalArrangement = Arrangement.Center , horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.chatReqTitle) , color = MaterialTheme.colorScheme.onSurface , style = MaterialTheme.typography.bodyLarge ,
-                            modifier = Modifier.width(266.dp) , textAlign = TextAlign.Center)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .background(
+                        MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .wrapContentSize()
+                    .padding(16.dp)
+            ) {
+                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED) {
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            stringResource(R.string.chatReqTitle),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.width(266.dp),
+                            textAlign = TextAlign.Center
+                        )
                         Spacer(Modifier.height(8.dp))
-                        Row(modifier = Modifier
-                            .padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier
+                                .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Button(
                                 onClick = {
                                     viewModel.updateChatApproveState(false)
-                                } ,
-                                modifier = Modifier.width(130.dp) ,
-                                colors = ButtonDefaults.buttonColors(containerColor = ErrorRedOrange),) {
-                                Text("Deny" , style = MaterialTheme.typography.bodyMedium)
+                                },
+                                modifier = Modifier.width(130.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = ErrorRedOrange),
+                            ) {
+                                Text("Deny", style = MaterialTheme.typography.bodyMedium)
                             }
                             Spacer(Modifier.width(16.dp))
                             Button(
                                 onClick = {
                                     viewModel.updateChatApproveState(true)
-                                } ,
-                                modifier = Modifier.width(130.dp) ,
+                                },
+                                modifier = Modifier.width(130.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
-                                ) {
-                                Text("Accept" , style = MaterialTheme.typography.bodyMedium)
+                            ) {
+                                Text("Accept", style = MaterialTheme.typography.bodyMedium)
                             }
                         }
+                    }
+                }
+                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.PENDING) {
+                    Column(
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            stringResource(R.string.chatPendingTitle),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.width(266.dp),
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             }
@@ -352,93 +379,93 @@ fun ChatScreen(
                     .imePadding()
                     .animateContentSize(),
                 // remove this snackbar
-                snackbarHost = {SnackbarHost(SnackBarLauncher.snackbarHostState)},
+                snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
                 topBar = {
-                        TopAppBar(
-                            modifier = Modifier.safeClickable {
-                                navigation.navigate(route = NavigationItem.CHAT_DETAILS.route + "/${chat.chatId}")
-                            },
-                            // use the extension
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
-                                    0.9f
-                                ) else DarkModeColorTopBars
-                            ),
-                            title = {
-                                with(sharedTransitionScope) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Default.ArrowBack,
-                                                contentDescription = stringResource(R.string.icBack),
-                                                tint = Color.White,
-                                                modifier = Modifier
-                                                    .size(Consts.IconSize)
-                                                    .clip(CircleShape)
-                                                    .safeClickable {
-                                                        navigation.popBackStack()
-                                                    }
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.width(16.dp))
-                                        ProfileImage(
-                                            modifier = Modifier.sharedElement(
-                                                rememberSharedContentState(key = "ProfileImage"),
-                                                animatedVisibilityScope = animatedVisibilityScope,
-                                            ),
-                                            profileFileItem = ProfileModel(
-                                                file = profiledChat.chatProfileImage,
-                                                bitSpecs = profiledChat.bitMapSpecs
-                                            ),
-                                            name = chat.chatName
+                    TopAppBar(
+                        modifier = Modifier.safeClickable {
+                            navigation.navigate(route = NavigationItem.CHAT_DETAILS.route + "/${chat.chatId}")
+                        },
+                        // use the extension
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = if (LocalLightMode.current.value) Chambray.lesserAlpha(
+                                0.9f
+                            ) else DarkModeColorTopBars
+                        ),
+                        title = {
+                            with(sharedTransitionScope) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                                            contentDescription = stringResource(R.string.icBack),
+                                            tint = Color.White,
+                                            modifier = Modifier
+                                                .size(Consts.IconSize)
+                                                .clip(CircleShape)
+                                                .safeClickable {
+                                                    navigation.popBackStack()
+                                                }
                                         )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Column {
+                                    }
+                                    Spacer(modifier = Modifier.width(16.dp))
+                                    ProfileImage(
+                                        modifier = Modifier.sharedElement(
+                                            rememberSharedContentState(key = "ProfileImage"),
+                                            animatedVisibilityScope = animatedVisibilityScope,
+                                        ),
+                                        profileFileItem = ProfileModel(
+                                            file = profiledChat.chatProfileImage,
+                                            bitSpecs = profiledChat.bitMapSpecs
+                                        ),
+                                        name = chat.chatName
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Column {
+                                        Text(
+                                            text = chat.chatName,
+                                            color = Color.White,
+                                            modifier = Modifier
+                                                /* .sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                     animatedVisibilityScope)*/
+                                                .padding(start = 8.dp),
+                                            style = MaterialTheme.typography.titleLarge
+                                        )
+                                        if (chat.type != ChatEntity.Type.PEER) {
                                             Text(
-                                                text = chat.chatName,
-                                                color = Color.White,
+                                                text = when (chat.type) {
+                                                    ChatEntity.Type.CHAN -> (chat.participants.size + 1).toString()
+                                                    ChatEntity.Type.GP -> (chat.participants.size + 1).toString()
+                                                    ChatEntity.Type.BOT -> "Bot Status"
+                                                    else -> {
+                                                        generateRandomString(10)
+                                                    }
+                                                },
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = Color.White.textAlpha(),
                                                 modifier = Modifier
-                                                    /* .sharedElement(rememberSharedContentState(key = chat.chatName) ,
-                                                         animatedVisibilityScope)*/
-                                                    .padding(start = 8.dp),
-                                                style = MaterialTheme.typography.titleLarge
+                                                    /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                        animatedVisibilityScope)*/
+                                                    .padding(start = 8.dp)
                                             )
-                                            if (chat.type != ChatEntity.Type.PEER) {
-                                                Text(
-                                                    text = when (chat.type) {
-                                                        ChatEntity.Type.CHAN -> (chat.participants.size + 1).toString()
-                                                        ChatEntity.Type.GP -> (chat.participants.size + 1).toString()
-                                                        ChatEntity.Type.BOT -> "Bot Status"
-                                                        else -> {
-                                                            generateRandomString(10)
-                                                        }
-                                                    },
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = Color.White.textAlpha(),
-                                                    modifier = Modifier
-                                                        /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
-                                                            animatedVisibilityScope)*/
-                                                        .padding(start = 8.dp)
-                                                )
-                                            } else {
-                                                Text(
-                                                    text = "User status",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = Color.White.lesserAlpha(0.5f),
-                                                    modifier = Modifier
-                                                        /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
-                                                            animatedVisibilityScope)*/
-                                                        .padding(start = 8.dp)
-                                                )
-                                            }
+                                        } else {
+                                            Text(
+                                                text = "User status",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = Color.White.lesserAlpha(0.5f),
+                                                modifier = Modifier
+                                                    /*.sharedElement(rememberSharedContentState(key = chat.chatName) ,
+                                                        animatedVisibilityScope)*/
+                                                    .padding(start = 8.dp)
+                                            )
                                         }
                                     }
                                 }
-                            },
-                            actions = {
-                                if(chat.state != ChatEntity.State.REQUESTED)
-                                    DropdownMenuWithDetails(
-                                        items = listOf(
+                            }
+                        },
+                        actions = {
+                            if (chat.state != ChatEntity.State.REQUESTED)
+                                DropdownMenuWithDetails(
+                                    items = listOf(
                                         MenuItems(
                                             textField = "Search",
                                             icon = IconType.VectorIcon(Icons.Outlined.Search),
@@ -458,65 +485,67 @@ fun ChatScreen(
                                             textField = "Delete chat",
                                             icon = IconType.VectorIcon(Icons.Outlined.Delete),
                                             onClick = {
-                                                showDeleteChatDialog = true // Show confirmation dialog
+                                                showDeleteChatDialog =
+                                                    true // Show confirmation dialog
                                             },
                                             contentDescription = null
                                         )
                                     )
-                                    )
-                            },
-                        )
+                                )
+                        },
+                    )
                 },
                 bottomBar = {
-                    if(chat.state != ChatEntity.State.REQUESTED)
-                    ChatInputRow(
-                        input = input,
-                        onInputChanged = { input = it },
-                        emptyList(),
-                        onSendClick = {
-                            viewModel.sendNewMessages(
-                                input.text,
-                                replyTo = if (replyMessage == null) null else replyMessage!!.messageModel.message
-                            )
-                            replyMessage = null
-                        },
-                        recordVoiceActions = object : RecordVoiceActions {
-                            override fun onRecordStarted() {}
-                            override fun onRecordStopped() {}
-                            override fun onSendRecordedVoice() {}
-                            override val recordAmplitude: MutableState<Int>
-                                get() = currentVoiceRecordingAmplitude
-                            override val recordProgress: MutableState<Float>
-                                get() = recordedVoiceProgressPlayback
-                            override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
-                                get() = recordedVoiceAmplitudes
-                            override fun onRecordDiscarded() {}
-                            override fun onPausePlayRecordedVoice() {}
-                            override fun onSkipToVoicePart(second: Float) {}
-                        },
-                        onAttachFileClick = fun() {
-                            if (!Permissions.checkMediaPermissions(context)) {
-                                // send the dialog
-                                displayMediaDialogPermissions = true
-                                showMediaSelection = false
-                                return
-                            }
-                            if (!Permissions.checkCameraPermission(context)) {
-                                //send camera dialog
-                                displayCameraDialogPermission = true
-                                showMediaSelection = false
-                                return
-                            }
-                            viewModel.fetchMediaFiles()
-                            // for now we have to handle this problem this way we cant keep modalBottomSheet open
-                            selectedMediaIndex = 0
-                            showMediaSelection = true
-                        },
-                        onClearReply = {
-                            replyMessage = null
-                        },
-                        onReplyMessage = replyMessage,
-                    )
+                    if (chat.state != ChatEntity.State.REQUESTED && chat.state != ChatEntity.State.PENDING)
+                        ChatInputRow(
+                            input = input,
+                            onInputChanged = { input = it },
+                            emptyList(),
+                            onSendClick = {
+                                viewModel.sendNewMessages(
+                                    input.text,
+                                    replyTo = if (replyMessage == null) null else replyMessage!!.messageModel.message
+                                )
+                                replyMessage = null
+                            },
+                            recordVoiceActions = object : RecordVoiceActions {
+                                override fun onRecordStarted() {}
+                                override fun onRecordStopped() {}
+                                override fun onSendRecordedVoice() {}
+                                override val recordAmplitude: MutableState<Int>
+                                    get() = currentVoiceRecordingAmplitude
+                                override val recordProgress: MutableState<Float>
+                                    get() = recordedVoiceProgressPlayback
+                                override val recordedVoiceAmplitude: MutableState<MutableList<Int>>
+                                    get() = recordedVoiceAmplitudes
+
+                                override fun onRecordDiscarded() {}
+                                override fun onPausePlayRecordedVoice() {}
+                                override fun onSkipToVoicePart(second: Float) {}
+                            },
+                            onAttachFileClick = fun() {
+                                if (!Permissions.checkMediaPermissions(context)) {
+                                    // send the dialog
+                                    displayMediaDialogPermissions = true
+                                    showMediaSelection = false
+                                    return
+                                }
+                                if (!Permissions.checkCameraPermission(context)) {
+                                    //send camera dialog
+                                    displayCameraDialogPermission = true
+                                    showMediaSelection = false
+                                    return
+                                }
+                                viewModel.fetchMediaFiles()
+                                // for now we have to handle this problem this way we cant keep modalBottomSheet open
+                                selectedMediaIndex = 0
+                                showMediaSelection = true
+                            },
+                            onClearReply = {
+                                replyMessage = null
+                            },
+                            onReplyMessage = replyMessage,
+                        )
                 },
             ) { paddingValues ->
                 if (displayMediaDialogPermissions) {
@@ -672,7 +701,7 @@ fun ChatScreen(
                                 message = message, chatType = chat.type,
                                 showProfile = chat.type != ChatEntity.Type.PEER,
                                 position =
-                                    if (message.senderInfo!!.user.scmNumber== me.number)
+                                    if (message.senderInfo!!.user.scmNumber == me.number)
                                         MessageTextPosition.RIGHT
                                     else MessageTextPosition.LEFT,
                                 onReplayAction = { replayOnMessage ->

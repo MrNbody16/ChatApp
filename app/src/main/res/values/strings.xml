@@ -71,5 +71,6 @@
     <string name="newPassConfirm">Confirm new password</string>
 
     <string name="chatReqTitle">New Contact has requested to open a chat with you, if you want to continue accept their request</string>
+    <string name="chatPendingTitle">New Chat request has been sent to corresponding user please wait for their approval</string>
 
 </resources>

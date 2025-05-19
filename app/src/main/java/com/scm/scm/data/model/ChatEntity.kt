@@ -15,7 +15,8 @@ data class ChatEntity(
     var isCleared: Boolean = false,
     var state : State = State.REQUESTED,
     var creator : String = "", // scm number of the creator
-    var description : String = ""
+    var description : String = "" ,
+    var random : String = "",
 //    @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
 ) {
     enum class Type(val value : Int) {
@@ -23,7 +24,7 @@ data class ChatEntity(
     }
 
     enum class State(val value : Int) {
-        REQUESTED(0) , APPROVED(1) , CLEARED_HISTORY(2)
+        REQUESTED(0) , PENDING(3) , APPROVED(1) , CLEARED_HISTORY(2)
     }
 
     override fun equals(other: Any?): Boolean {
