@@ -17,6 +17,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.scm.scm.Application
 import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
 import com.scm.scm.data.repository.ChatsRepo
@@ -179,6 +181,13 @@ fun Navigation() {
                 .getBoolean("loginState", false)
         )
     }
+
+    LaunchedEffect(userLoginState) {
+        if(userLoginState) {
+            (context.applicationContext as Application).initiateWebSocket()
+        }
+    }
+
     CompositionLocalProvider(LocalNavController provides navController) {
         NavHost(
             navController = navController,
