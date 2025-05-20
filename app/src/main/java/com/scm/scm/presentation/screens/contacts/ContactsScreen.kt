@@ -77,6 +77,7 @@ import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.R
 import com.scm.scm.data.model.UserEntity
+import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.presentation.components.Components
 import com.scm.scm.presentation.components.ErrorText
 import com.scm.scm.presentation.components.FadeInFadeoutAnimatedVisibility
@@ -107,6 +108,7 @@ fun ContactsScreen(
     var searchModeState by remember {
         mutableStateOf(false)
     }
+    val context =LocalContext.current
     //add new contact
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showBottomSheet by remember {
@@ -431,7 +433,18 @@ fun ContactsScreen(
                                 ncScmErr = true
                                 return@TextButton
                             } else ncScmErr = false
+
+                            if (ncScmNumber == (context as MainActivity).me.value.number) {
+                                ncScmErr = true
+                                ncScmErrMessage = buildAnnotatedString {
+                                    withStyle(SpanStyle(color = Color.Red)) {
+                                        append("You cannot add yourself as contact")
+                                    }
+                                }
+                                return@TextButton
+                            }
                             ncScmErrMessage = buildAnnotatedString { "" }
+
                             viewModel.addNewContact(ncName, ncLastname, ncScmNumber)
                             ncName = ""
                             ncLastname = ""

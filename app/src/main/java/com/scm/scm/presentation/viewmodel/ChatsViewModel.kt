@@ -22,7 +22,6 @@ import com.scm.scm.domain.model.media.MediaTypes
 import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.model.MeModel
-import com.scm.scm.network.model.VerifyNewChatResponse
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
@@ -38,7 +37,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -73,7 +71,7 @@ class ChatsViewModel(
 
     // Participants
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val _chatParticipants: StateFlow<List<ProfiledUser>> = chat
+    val chatParticipants: StateFlow<List<ProfiledUser>> = chat
         .map { it.chat.participants + me.number }
         .flatMapLatest { ids ->
             if (ids.isEmpty()) flowOf(emptyList())
@@ -83,7 +81,7 @@ class ChatsViewModel(
 
     var counter = 0
 
-    val uiMessageItems = combine(_messages, _chatParticipants) { m, cp ->
+    val uiMessageItems = combine(_messages, chatParticipants) { m, cp ->
         counter++
         val cpMap = cp.associateBy { it.user.scmNumber }
         val messagesMap = m.associateBy { it.message.messageId }
@@ -317,7 +315,7 @@ class ChatsViewModel(
             if (chat.value.chat.type == ChatEntity.Type.PEER) {
                 try {
                     var psk = ""
-                    val user = _chatParticipants
+                    val user = chatParticipants
                         .first()
                     if (user.isEmpty()) {
                         _uiEvents.send(UiState.Error("Something went wrong"))

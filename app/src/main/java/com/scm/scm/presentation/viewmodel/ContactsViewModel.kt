@@ -69,14 +69,12 @@ class ContactsViewModel(
                     return@launch
                 }
                 _addNewContactStage.value = AddContactStages.REQUEST
-                // generate random with their public key + Public and private
                 val me = (context as MainActivity).me.value
                 val peerPublic = ECDHUtils.decodePublicKeyFromBase64(zstageRes.public)
                 val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)
                 val sharedSecret = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
                 val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
                 val random = generateRandomString(15)
-//                val randomPublicPeerEncrypt = random + "publicPeer" // edit here to add encryption
                 val encryptedRandom = ECDHUtils.encryptWithAes(aesKey , random)
                 val newChatRes = repo.requestChat(scmNumber , encryptedRandom)
                 if(newChatRes == null) {

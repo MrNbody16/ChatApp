@@ -28,3 +28,17 @@ fun sha256(input: ByteArray): String {
     return hashBytes.joinToString("") { "%02x".format(it) }
 }
 
+fun generateEmojis(public : String) : String {
+    val pairs = mapOf<Char , String>(
+        Pair('0' , "⏩") , Pair('1' , "🏓") ,Pair( '2' ,  "👡" ) ,  Pair('3' , "🐄") ,
+        Pair('4' , "🌉") , Pair('5' , "🌮") ,  Pair('6' , "🤕") , Pair('7' , "🪥") ,
+        Pair('8' , "🍞") , Pair('9' , "🐋") , Pair('a' , "🧑‍🦳") ,  Pair('b' ,  "💒") ,
+        Pair('c' , "🚱") , Pair('d' , "🤣") , Pair('e' , "🚄") , Pair('f' , "🔆")
+    )
+    val stb = StringBuilder()
+    public.substring(0, 5).forEach { char ->
+        stb.append(pairs[char])
+    }
+    return stb.toString()
+}
+

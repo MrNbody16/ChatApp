@@ -5,6 +5,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.scm.scm.Application
 import com.scm.scm.data.datasource.local.db.AppDatabase
+import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.encryption.ECDHUtils
@@ -22,6 +23,7 @@ import com.scm.scm.utils.Initialize.getUnsafeSslSocketFactory
 import com.scm.scm.utils.Initialize.getUnsafeTrustManager
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.actionBarSize
+import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -136,11 +138,6 @@ class WebSocketManager(
                                         val sharedSecret = ECDHUtils.generateSharedSecret(mePrivateKey ,peerPublicKey)
                                         val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
                                         val decryptedRandom = ECDHUtils.decryptWithAes(aesKey , chatRequest.random)
-                                      /*  val decryptedRandom =
-                                            chatRequest.random.also { // decrypt random using your and their keys
-                                                // chatRequest.public
-                                                // me.value.private
-                                            }*/
                                         val newChat = ChatEntity(
                                             chatId = chatRequest.chatId,
                                             chatName = chatRequest.name,
@@ -152,6 +149,13 @@ class WebSocketManager(
                                             creator = chatRequest.number,
                                             random = decryptedRandom
                                         )
+
+                                        val generatedColorChat =  BitMapSpecsEntity.extractBitmapSpecs(
+                                            bitmap = generateColoredBitmap(width = 240, height = 240),
+                                            relatedId = chatRequest.chatId ,
+                                            purpose = BitMapSpecsEntity.Purpose.PROFILE
+                                        )
+
                                         val user = UserEntity(
                                             scmNumber = chatRequest.number,
                                             name = chatRequest.name,
@@ -161,9 +165,20 @@ class WebSocketManager(
                                             // pendings are the one we request and requesteds are the ones comming from ws
                                             isContacted = UserEntity.ContactStates.PENDING,
                                         )
+
+                                        val generatedColorUser =  BitMapSpecsEntity.extractBitmapSpecs(
+                                            bitmap = generateColoredBitmap(width = 240, height = 240),
+                                            relatedId = chatRequest.number ,
+                                            purpose = BitMapSpecsEntity.Purpose.PROFILE
+                                        )
+
                                         scope.launch(Dispatchers.IO) {
                                             database.chatDao().insert(newChat)
                                             database.userDao().insert(user)
+                                            database.bitMapsDao().also {
+                                                it.insertSpec(generatedColorChat)
+                                                it.insertSpec(generatedColorUser)
+                                            }
                                             scope.launch(Dispatchers.Main) {
                                                 notificationHandler()
                                             }
@@ -185,11 +200,6 @@ class WebSocketManager(
                                         val sharedSecret = ECDHUtils.generateSharedSecret(mePrivateKey ,peerPublicKey)
                                         val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
                                         val psk = ECDHUtils.decryptWithAes(aesKey , chatVerify.random)
-                                       /* chat.apply {
-                                            this.random = psk
-                                            this.state = ChatEntity.State.APPROVED
-                                        }*/
-//                                        peerUser?.isContacted = UserEntity.ContactStates.CONTACTED
                                         scope.launch(Dispatchers.IO) {
                                             database.chatDao().update(chat.copy(random = psk , state = ChatEntity.State.APPROVED ))
                                             peerUser?.let {

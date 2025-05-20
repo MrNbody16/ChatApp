@@ -146,6 +146,8 @@ import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiMessageModel
 import com.scm.scm.domain.model.UiState
 import com.scm.scm.domain.model.media.MediaFile
+import com.scm.scm.encryption.generateEmojis
+import com.scm.scm.encryption.sha256
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.presentation.components.AnimatedIconButton
 import com.scm.scm.presentation.components.BottomSelectableNav
@@ -210,8 +212,9 @@ fun ChatScreen(
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var showDeleteChatDialog by remember { mutableStateOf(false) }
     var firstTimeUpdate = false
-    val profiledChat by viewModel.chat.collectAsState()
-    val uiMessages by viewModel.uiMessageItems.collectAsState()
+    val profiledChat by viewModel.chat.collectAsStateWithLifecycle()
+    val participants by viewModel.chatParticipants.collectAsStateWithLifecycle()
+    val uiMessages by viewModel.uiMessageItems.collectAsStateWithLifecycle()
     val navigation = LocalNavController.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -721,7 +724,7 @@ fun ChatScreen(
 
             Box(modifier = Modifier.align(Alignment.Center) ,
                 contentAlignment = Alignment.Center) {
-                FadeInFadeoutAnimatedVisibility(chat.state != ChatEntity.State.APPROVED && chat.state != ChatEntity.State.CLEARED_HISTORY) {
+                FadeInFadeoutAnimatedVisibility(chat.state != ChatEntity.State.APPROVED && chat.state != ChatEntity.State.CLEARED_HISTORY){
                     Box(
                         modifier = Modifier
                             .background(
@@ -743,6 +746,11 @@ fun ChatScreen(
                                     modifier = Modifier.width(266.dp),
                                     textAlign = TextAlign.Center
                                 )
+
+                                if(chat.type == ChatEntity.Type.PEER && participants.firstOrNull() != null) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(generateEmojis(sha256(participants.firstOrNull()?.user?.publicKey?:"")) ,  style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center )
+                                }
                                 Spacer(Modifier.height(8.dp))
                                 Row(
                                     modifier = Modifier
@@ -796,6 +804,10 @@ fun ChatScreen(
                                     modifier = Modifier.width(266.dp),
                                     textAlign = TextAlign.Center
                                 )
+                                if(chat.type == ChatEntity.Type.PEER && participants.firstOrNull() != null) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(generateEmojis(sha256(participants.firstOrNull()?.user?.publicKey?:"")) ,  style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center )
+                                }
                             }
                         }
                     }

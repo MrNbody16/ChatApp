@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.scm.scm.Application
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.presentation.theme.ScmTheme
@@ -25,34 +26,39 @@ import com.scm.scm.R
 import com.scm.scm.broadcasts.BootReceiver
 import com.scm.scm.broadcasts.connectivityObserver.ConnectivityObserver
 import com.scm.scm.broadcasts.connectivityObserver.NetworkConnectivityObserver
+import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.MainVmRepo
+import com.scm.scm.domain.model.Emoji
+import com.scm.scm.encryption.ECDHUtils
+import com.scm.scm.encryption.ECDSAUtils
+import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ScmRepository
 import com.scm.scm.network.model.MeModel
 import com.scm.scm.presentation.navigation.Navigation
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 class MainActivity : ComponentActivity() {
-
 
     // Expose a public StateFlow
     private val _me = MutableStateFlow(MeModel())
     val me: StateFlow<MeModel> = _me
 
 
-
     @OptIn(ExperimentalEncodingApi::class)
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
 
-        BootReceiver.sendNotificationSample("hi" , this)
+        BootReceiver.sendNotificationSample("hi", this)
         setTheme(
             if (getSharedPreferences(packageName, Context.MODE_PRIVATE)
                     .getBoolean("lightMode", true)
@@ -79,22 +85,69 @@ class MainActivity : ComponentActivity() {
                 number = flows[1] ?: "",
                 uuid = flows[2] ?: "",
                 private = flows[3] ?: "",
-                public = flows[4]?:"",
+                public = flows[4] ?: "",
                 username = flows[5] ?: ""
             ).also {
-                it.password = flows[6]?:""
+                it.password = flows[6] ?: ""
             }
         }
-            .onEach {  _me.value = it }
+            .onEach { _me.value = it }
             .launchIn(lifecycleScope)
 
         setContent {
-            val status by NetworkConnectivityObserver(applicationContext).observe().collectAsStateWithLifecycle(
-                initialValue = ConnectivityObserver.Status.Unavailable
-            )
+            val status by NetworkConnectivityObserver(applicationContext).observe()
+                .collectAsStateWithLifecycle(
+                    initialValue = ConnectivityObserver.Status.Unavailable
+                )
             StartViews()
         }
     }
+
+    /*
+    * implemented to generate some random emojis for chars in hash
+    *  */
+    private fun generateRandomEmojisForKeys() {
+
+        class test(
+            var char: Char = ' ',
+            var emoji: Emoji? = null
+        )
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            val hexes = mutableListOf<String>()
+            for (i in 0..50) {
+                val keys = ECDSAUtils.generateECDSAKeyPair()
+                hexes.add(sha256(keys.public.encoded))
+            }
+            val emojis = mutableListOf<Emoji>()
+            (application as Application).emojiMap.forEach { map, items ->
+                emojis.addAll(items)
+            }
+
+
+            var tests = mutableListOf<test>()
+
+            val allItems = mutableMapOf<Int, List<test>>()
+            hexes.forEachIndexed { index,hex ->
+                tests = mutableListOf()
+                hex.toSet().forEach { char ->
+                    if ( tests.find { it.char == char } == null )
+                        tests.add(test(char, emojis.random()))
+                }
+                allItems.put(index , tests)
+            }
+
+            allItems.forEach { index , hexs ->
+                var st = ""
+                print("hash text : $index : ")
+                hexs.forEach {
+                    st = "$st ${it.char} ${it.emoji?.emoji} - "
+                }
+                println("$st")
+            }
+        }
+    }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
@@ -141,6 +194,8 @@ fun CompositionRequirement(content: @Composable () -> Unit) {
             }
         }
     }
+
+
 }
 
 @Preview(showBackground = true)
