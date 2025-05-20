@@ -7,6 +7,8 @@ import com.scm.scm.Application
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.UserEntity
+import com.scm.scm.encryption.ECDHUtils
+import com.scm.scm.encryption.sha256
 import com.scm.scm.encryption.stringToBase64UrlSafe
 import com.scm.scm.network.model.AuthInterceptor
 import com.scm.scm.network.model.MeModel
@@ -20,6 +22,7 @@ import com.scm.scm.utils.Initialize.getUnsafeSslSocketFactory
 import com.scm.scm.utils.Initialize.getUnsafeTrustManager
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.ext.actionBarSize
+import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -128,11 +131,16 @@ class WebSocketManager(
                                                 event.content,
                                                 WsEventChatRequest::class.java
                                             )
-                                        val decryptedRandom =
+                                        val peerPublicKey = ECDHUtils.decodePublicKeyFromBase64(chatRequest.public)
+                                        val mePrivateKey = ECDHUtils.decodePrivateKeyFromBase64(me.value.private)
+                                        val sharedSecret = ECDHUtils.generateSharedSecret(mePrivateKey ,peerPublicKey)
+                                        val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
+                                        val decryptedRandom = ECDHUtils.decryptWithAes(aesKey , chatRequest.random)
+                                      /*  val decryptedRandom =
                                             chatRequest.random.also { // decrypt random using your and their keys
                                                 // chatRequest.public
                                                 // me.value.private
-                                            }
+                                            }*/
                                         val newChat = ChatEntity(
                                             chatId = chatRequest.chatId,
                                             chatName = chatRequest.name,
@@ -171,12 +179,14 @@ class WebSocketManager(
                                         val chat =
                                             database.chatDao().getChatWithUsers(chatVerify.chatId)
                                         val peerUser =
-                                            chat.participant.find { it.scmNumber != me.first().number } // handle the nullable state
-                                        val decryptedPSK = chatVerify.random.also {
-                                            // public peer  + private -> decrypt
-                                        }
+                                            chat.participant.first()
+                                        val peerPublicKey = ECDHUtils.decodePublicKeyFromBase64(peerUser.publicKey)
+                                        val mePrivateKey = ECDHUtils.decodePrivateKeyFromBase64(me.value.private)
+                                        val sharedSecret = ECDHUtils.generateSharedSecret(mePrivateKey ,peerPublicKey)
+                                        val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
+                                        val psk = ECDHUtils.decryptWithAes(aesKey , chatVerify.random)
                                         chat.apply {
-                                            this.random = decryptedPSK
+                                            this.random = psk
                                             this.state = ChatEntity.State.APPROVED
                                         }
                                         peerUser?.isContacted = UserEntity.ContactStates.CONTACTED

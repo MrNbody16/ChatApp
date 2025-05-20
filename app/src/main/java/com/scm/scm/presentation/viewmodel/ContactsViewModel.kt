@@ -8,6 +8,8 @@ import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.data.repository.ContactsRepo
+import com.scm.scm.encryption.AES256CBC
+import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.network.model.ExceptionResponse
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.Logger
@@ -69,10 +71,14 @@ class ContactsViewModel(
                 _addNewContactStage.value = AddContactStages.REQUEST
                 // generate random with their public key + Public and private
                 val me = (context as MainActivity).me.value
-
+                val peerPublic = ECDHUtils.decodePublicKeyFromBase64(zstageRes.public)
+                val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)
+                val sharedSecret = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
+                val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
                 val random = generateRandomString(15)
-                val randomPublicPeerEncrypt = random + "publicPeer" // edit here to add encryption
-                val newChatRes = repo.requestChat(scmNumber , randomPublicPeerEncrypt)
+//                val randomPublicPeerEncrypt = random + "publicPeer" // edit here to add encryption
+                val encryptedRandom = ECDHUtils.encryptWithAes(aesKey , random)
+                val newChatRes = repo.requestChat(scmNumber , encryptedRandom)
                 if(newChatRes == null) {
                     // for now we only display failed status
                     _addNewContactStage.value = AddContactStages.FAILED
@@ -94,6 +100,7 @@ class ContactsViewModel(
                         type = ChatEntity.Type.PEER,
                         state = ChatEntity.State.PENDING,
                         creator = (context as MainActivity).me.value.number,
+                        random = random
                     ))
                 val generatedColor =  BitMapSpecsEntity.extractBitmapSpecs(
                     bitmap = generateColoredBitmap(width = 240, height = 240),

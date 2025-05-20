@@ -19,6 +19,8 @@ import com.scm.scm.domain.model.UiState
 import com.scm.scm.domain.model.media.MediaFile
 import com.scm.scm.domain.model.media.MediaReader
 import com.scm.scm.domain.model.media.MediaTypes
+import com.scm.scm.encryption.ECDHUtils
+import com.scm.scm.encryption.sha256
 import com.scm.scm.network.model.MeModel
 import com.scm.scm.network.model.VerifyNewChatResponse
 import com.scm.scm.presentation.activities.MainActivity
@@ -313,9 +315,7 @@ class ChatsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             if (chat.value.chat.type == ChatEntity.Type.PEER) {
                 try {
-                    val exRandom = chat.value.chat.random
-                    val randomSt = exRandom + generateRandomString(15)
-                    val hashed = randomSt + "hash"
+                    var psk = ""
                     val user = _chatParticipants
                         .first()
                     if (user.isEmpty()) {
@@ -328,10 +328,18 @@ class ChatsViewModel(
                         return@launch
                     }
                     val userItem = user.first()
-                    val encryptedRandom = hashed + "enc" // me.private + user.public
-                    val random =
-                        if (state) encryptedRandom else null // its called psk too in future
-                    val response = chatsRepo.verifyChat(state, chat.value.chat.chatId, random)
+                    val newRandom = if(!state)null else{
+                        val exRandom = chat.value.chat.random
+                        val randomSt = exRandom + generateRandomString(15)
+                        psk = sha256(randomSt)
+
+                        val peerPublic = ECDHUtils.decodePublicKeyFromBase64(userItem.user.publicKey)
+                        val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)
+                        val sharedSecret = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
+                        val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
+                        ECDHUtils.encryptWithAes(aesKey , psk)
+                    }
+                    val response = chatsRepo.verifyChat(state, chat.value.chat.chatId, newRandom)
                     if (response == null) {
                         _uiEvents.send(UiState.Error("Something went wrong"))
                         Logger.e(
@@ -345,7 +353,7 @@ class ChatsViewModel(
                         _uiEvents.send(UiState.Success("User verified successfully"))
                         chatsRepo.updateChat(chat.value.chat.apply {
                             this.state = ChatEntity.State.APPROVED
-                            this.random = hashed
+                            this.random = psk
                         })
                         chatsRepo.updateUser(userItem.user.apply {
                             this.isContacted = UserEntity.ContactStates.CONTACTED
