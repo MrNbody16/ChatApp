@@ -14,6 +14,7 @@ import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiChatModel
 import com.scm.scm.encryption.AES256CBC
+import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ApiService
 import com.scm.scm.network.ScmRepository
@@ -195,9 +196,8 @@ class MainScreenViewModel(
                     // maybe the response is null
                     return@launch
                 }
-                val public = AES256CBC.decrypt(reqRes.public , sha256("${meValue.username}${meValue.password}"))
                 val private = AES256CBC.decrypt(reqRes.private , sha256("${meValue.username}${meValue.password}"))
-                DataStoreActions.saveMe(context, reqRes.copy(public = public , private = private))
+                DataStoreActions.saveMe(context, reqRes.copy(public = reqRes.public , private = private))
             } catch (e: Exception) {
                 Logger.e("MainScreen", "While fetching /me", e)
             }

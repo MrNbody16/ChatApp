@@ -38,7 +38,7 @@ class ActivateViewModel(
             try {
 
                 val keyPairs = ECDSAUtils.generateECDSAKeyPair()
-                val encPublic = ECDHUtils.encodePublicKeyToBase64(keyPairs.public)
+                val base64Public = ECDHUtils.encodePublicKeyToBase64(keyPairs.public)
                 val encPrivate = AES256CBC.encrypt(ECDHUtils.encodePrivateKeyToBase64(keyPairs.private), sha256("$username$newPass"))
                 val reqRes = netRepo.activate(
                     ActivateRequest(
@@ -47,7 +47,7 @@ class ActivateViewModel(
                         password = newPass,
                         platform = "android",
                         private = encPrivate,
-                        public = encPublic
+                        public = base64Public
                     )
                 )
                 if (reqRes == null) {
@@ -67,8 +67,9 @@ class ActivateViewModel(
                     DataStoreActions.saveUserId(context , reqRes.uuid)
                     DataStoreActions.saveSessionId(context , reqRes.sessionId)
                     // we have to store the keys in base64 format so that we can use them later on easier
-                    DataStoreActions.savePublic(context , ECDHUtils.encodePublicKeyToBase64(keyPairs.public))
+                    DataStoreActions.savePublic(context , base64Public)
                     DataStoreActions.savePrivate(context , ECDHUtils.encodePrivateKeyToBase64(keyPairs.private))
+                    DataStoreActions.saveMasterKey(context , sha256("$username$newPass"))
                     DataStoreActions.saveCredentials(context , username , newPass)
                 }catch (login : Exception) {
                     Logger.e("ActivateScreen" , "Login after activate" , login)
