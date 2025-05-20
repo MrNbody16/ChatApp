@@ -7,6 +7,8 @@ import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
 import com.scm.scm.network.model.MeResponse
 import com.scm.scm.network.model.SessionListResponse
+import com.scm.scm.network.model.VerifyNewChatRequest
+import com.scm.scm.network.model.VerifyNewChatResponse
 import com.scm.scm.utils.exceptionResponse
 import retrofit2.Response
 
@@ -44,6 +46,15 @@ class ScmRepository(
             response.body()
         }else{
             throw response.errorBody().exceptionResponse()
+        }
+    }
+
+    suspend fun verify(verify : VerifyNewChatRequest) : VerifyNewChatResponse? {
+        return with(apiService.verifyNewChatRequest(verify)) {
+            if(isSuccessful)
+                body()
+            else
+                throw errorBody().exceptionResponse()
         }
     }
 

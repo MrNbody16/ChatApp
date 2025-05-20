@@ -2,6 +2,7 @@ package com.scm.scm.data.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Ignore
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "chats")
@@ -17,8 +18,11 @@ data class ChatEntity(
     var creator : String = "", // scm number of the creator
     var description : String = "" ,
     var random : String = "",
-//    @Ignore var participant: List<UserEntity> = emptyList<UserEntity>(),
 ) {
+
+    @Ignore var participant: List<UserEntity> = emptyList<UserEntity>()
+
+
     enum class Type(val value : Int) {
         PEER(0), GP(1), CHAN(2), BOT(3)
     }
@@ -32,8 +36,27 @@ data class ChatEntity(
         if( other !is ChatEntity) return false
         return chatId == other.chatId &&
                 chatName == other.chatName &&
+                isCleared == other.isCleared &&
+                state.value == other.state.value &&
+                random == other.random &&
+                description == other.description &&
                 isCleared == other.isCleared
     }
+
+    override fun hashCode(): Int {
+        var result = id
+        result = 31 * result + isCleared.hashCode()
+        result = 31 * result + chatId.hashCode()
+        result = 31 * result + type.hashCode()
+        result = 31 * result + chatName.hashCode()
+        result = 31 * result + participants.hashCode()
+        result = 31 * result + state.hashCode()
+        result = 31 * result + creator.hashCode()
+        result = 31 * result + description.hashCode()
+        result = 31 * result + random.hashCode()
+        return result
+    }
+
 
 }
 

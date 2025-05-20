@@ -77,6 +77,7 @@ import androidx.compose.material.icons.outlined.KeyboardAlt
 import androidx.compose.material.icons.outlined.NoFlash
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Send
+import androidx.compose.material.icons.rounded.Start
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -87,6 +88,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -135,11 +137,13 @@ import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
 import com.scm.scm.LocalSharedTransitionScope
 import com.scm.scm.R
+import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.ProfileModel
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.domain.model.UiState
 import com.scm.scm.domain.model.media.MediaFile
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.presentation.components.AnimatedIconButton
@@ -151,6 +155,7 @@ import com.scm.scm.presentation.components.IcBack
 import com.scm.scm.presentation.components.IconType
 import com.scm.scm.presentation.components.MenuItems
 import com.scm.scm.presentation.components.MessageTextPosition
+import com.scm.scm.presentation.components.PreDefinedCircularProgressIndicator
 import com.scm.scm.presentation.components.ProfileImage
 import com.scm.scm.presentation.components.VideoPlayer
 import com.scm.scm.presentation.components.ZoomableBox
@@ -252,6 +257,7 @@ fun ChatScreen(
     var recordedVoiceProgressPlayback = remember { mutableStateOf(0f) }
     val recordedVoiceAmplitudes = remember { mutableStateOf(mutableListOf<Int>()) }
     val me by (context as MainActivity).me.collectAsStateWithLifecycle()
+    val snackBarHost = remember { SnackbarHostState() }
 
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo }
@@ -282,6 +288,30 @@ fun ChatScreen(
         }
     }
 
+    var uiState: UiState? = null
+    LaunchedEffect(Unit) {
+        scope.launch(Dispatchers.IO) {
+            viewModel.uiEvents.collect { event ->
+                uiState = event
+                scope.launch(Dispatchers.Main) {
+                    when (event) {
+                        is UiState.Success -> {
+                            snackBarHost.showSnackbar(event.data)
+                        }
+
+                        is UiState.Error -> {
+                            snackBarHost.showSnackbar(event.data)
+                        }
+
+                        else -> {
+
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     val light = LocalLightMode.current
     val sharedTransitionScope = LocalSharedTransitionScope.current
         ?: throw IllegalStateException("No Scope found")
@@ -305,74 +335,6 @@ fun ChatScreen(
                 painter = painterResource(if (LocalLightMode.current.value) R.drawable.light_background else R.drawable.background_dark)
             )
 
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .background(
-                        MaterialTheme.colorScheme.surface,
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .wrapContentSize()
-                    .padding(16.dp)
-            ) {
-                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED){
-                    Column(
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            stringResource(R.string.chatReqTitle),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.width(266.dp),
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier
-                                .padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Button(
-                                onClick = {
-                                    //viewModel.updateChatApproveState(false)
-                                    //snackbar not implemented
-                                },
-                                modifier = Modifier.width(130.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = ErrorRedOrange),
-                            ) {
-                                Text("Deny", style = MaterialTheme.typography.bodyMedium)
-                            }
-                            Spacer(Modifier.width(16.dp))
-                            Button(
-                                onClick = {
-                                    viewModel.updateChatApproveState(true)
-                                },
-                                modifier = Modifier.width(130.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
-                            ) {
-                                Text("Accept", style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                    }
-                }
-                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.PENDING) {
-                    Column(
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            stringResource(R.string.chatPendingTitle),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.width(266.dp),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-            }
-
             Scaffold(
                 containerColor = Color.Transparent,
                 modifier = modifier
@@ -380,7 +342,7 @@ fun ChatScreen(
                     .imePadding()
                     .animateContentSize(),
                 // remove this snackbar
-                snackbarHost = { SnackbarHost(SnackBarLauncher.snackbarHostState) },
+                snackbarHost = { SnackbarHost(snackBarHost) },
                 topBar = {
                     TopAppBar(
                         modifier = Modifier.safeClickable {
@@ -751,6 +713,90 @@ fun ChatScreen(
                 }
             }
 
+
+            Box(modifier = Modifier.align(Alignment.Center) ,
+                contentAlignment = Alignment.Center) {
+                FadeInFadeoutAnimatedVisibility(chat.state != ChatEntity.State.APPROVED && chat.state != ChatEntity.State.CLEARED_HISTORY) {
+                    Box(
+                        modifier = Modifier
+                            .background(
+                                MaterialTheme.colorScheme.surface,
+                                shape = RoundedCornerShape(16.dp)
+                            )
+                            .wrapContentSize()
+                            .padding(16.dp)
+                    ) {
+                        FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED) {
+                            Column(
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    stringResource(R.string.chatReqTitle),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.width(266.dp),
+                                    textAlign = TextAlign.Center
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier
+                                        .padding(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Button(
+                                        enabled = if (uiState == null) true else {
+                                            !(uiState is UiState.Success || uiState is UiState.Loading)
+                                        },
+                                        onClick = {
+                                            viewModel.updateChatApproveState(false)
+                                        },
+                                        modifier = Modifier.width(130.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = ErrorRedOrange),
+                                    ) {
+                                        Text("Deny", style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                    Spacer(Modifier.width(16.dp))
+                                    Button(
+                                        enabled = if (uiState == null) true else {
+                                            !(uiState is UiState.Success || uiState is UiState.Loading)
+                                        },
+                                        onClick = {
+                                            viewModel.updateChatApproveState(true)
+                                        },
+                                        modifier = Modifier.width(130.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = IconsColor),
+                                    ) {
+                                        Text("Accept", style = MaterialTheme.typography.bodyMedium)
+                                    }
+                                }
+                                FadeInFadeoutAnimatedVisibility(
+                                    if (uiState == null) false else {
+                                        uiState is UiState.Loading
+                                    }
+                                ) {
+                                    PreDefinedCircularProgressIndicator()
+                                }
+                            }
+                        }
+                        FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.PENDING) {
+                            Column(
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    stringResource(R.string.chatPendingTitle),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.width(266.dp),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             if (isCameraFullScreen && cameraController.value != null) {
                 gridBounds?.let { bounds ->
                     FullScreenCameraPreview(
@@ -774,6 +820,7 @@ fun ChatScreen(
                     )
                 }
             }
+
 
             if (expandMediaView && selectedMediaModel != null) {
                 selectedMediaMessagePosition?.let { position ->

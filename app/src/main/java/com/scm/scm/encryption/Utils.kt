@@ -1,6 +1,8 @@
 package com.scm.scm.encryption
 
+import android.content.Context
 import android.util.Base64
+import com.scm.scm.presentation.activities.MainActivity
 import java.security.MessageDigest
 
 
@@ -19,3 +21,4 @@ fun sha256(input: String): String {
     val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
     return digest.joinToString("") { "%02x".format(it) }
 }
+

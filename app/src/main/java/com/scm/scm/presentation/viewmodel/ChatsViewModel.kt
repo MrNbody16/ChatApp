@@ -8,25 +8,41 @@ import androidx.lifecycle.viewModelScope
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
+import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
 import com.scm.scm.data.repository.ChatsRepo
 import com.scm.scm.domain.model.UiMessageModel
+import com.scm.scm.domain.model.UiState
 import com.scm.scm.domain.model.media.MediaFile
 import com.scm.scm.domain.model.media.MediaReader
 import com.scm.scm.domain.model.media.MediaTypes
+import com.scm.scm.network.model.MeModel
+import com.scm.scm.network.model.VerifyNewChatResponse
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.extractFrameFromVideo
+import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
@@ -43,11 +59,25 @@ class ChatsViewModel(
     private val TAG = Consts.TAG + "-ChatsVm"
     private val mediaReader = MediaReader(context)
 
-    private val _chat = MutableStateFlow(ProfiledChat())
-    val chat = _chat.asStateFlow()
+    val chat : StateFlow<ProfiledChat> = chatsRepo.chatInfo(chatId)
+        .filterNotNull()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ProfiledChat())
 
     private val _messages = MutableStateFlow(emptyList<MessageModel>())
-    private val _chatParticipants = MutableStateFlow(emptyList<ProfiledUser>())
+
+    private val me: MeModel
+        get() = (context as MainActivity).me.value
+
+    // Participants
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val _chatParticipants: StateFlow<List<ProfiledUser>> = chat
+        .map { it.chat.participants + me.number }
+        .flatMapLatest { ids ->
+            if (ids.isEmpty()) flowOf(emptyList())
+            else chatsRepo.chatParticipants(ids)
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     var counter = 0
 
     val uiMessageItems = combine(_messages, _chatParticipants) { m, cp ->
@@ -104,7 +134,7 @@ class ChatsViewModel(
                         files.add(it)
                     }
                 }
-                
+
                 finalList.add(
                     UiMessageModel(
                         messageModel = groupedRows.first(),
@@ -121,31 +151,33 @@ class ChatsViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList<UiMessageModel>())
 
-
     private val _mediaFiles = MutableStateFlow(emptyList<MediaFile>())
     val mediaFiles = _mediaFiles.asStateFlow()
 
+    private val _uiEvents = Channel<UiState>()
+    val uiEvents = _uiEvents.receiveAsFlow()
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            launch {
+            /*launch {
                 chatsRepo.chatInfo(chatId).collect {
                     _chat.value = it ?: ProfiledChat()
                 }
-            }
-            launch {
-                _chat.collect { chat ->
-                    chatsRepo.chatParticipants(
-                        chat.chat.participants.toMutableList()
-                            .also { it.add((context as MainActivity).me.value.number) }
-                    ).collect {
-                        // it has bug
-                        it.forEach {
-                            Logger.i("ChatsViewModel", "$it")
-                        }
-                        _chatParticipants.value = it
-                    }
-                }
-            }
+            }*/
+//            launch {
+//                _chat.collect { chat ->
+//                    chatsRepo.chatParticipants(
+//                        chat.chat.participants.toMutableList()
+//                            .also { it.add((context as MainActivity).me.value.number) }
+//                    ).collect {
+//                        // it has bug
+//                        it.forEach {
+//                            Logger.i("ChatsViewModel", "$it")
+//                        }
+//                        _chatParticipants.value = it
+//                    }
+//                }
+//            }
             launch {
                 chatsRepo.messages(chatId = chatId).collect {
                     _messages.value = it
@@ -158,8 +190,8 @@ class ChatsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             _mediaFiles.value = mediaReader.getShareMediaFiles().also {
                 it.forEach { file ->
-                    if(file.type == MediaTypes.VIDEO) {
-                        file.thumbNail = extractFrameFromVideo(context , file.uri , 1500)
+                    if (file.type == MediaTypes.VIDEO) {
+                        file.thumbNail = extractFrameFromVideo(context, file.uri, 1500)
                     }
                 }
             }
@@ -172,7 +204,11 @@ class ChatsViewModel(
         }
     }
 
-    fun sendNewMessages(content: String, files: List<FileItemEntity>? = null , replyTo : MessageEntity? = null) {
+    fun sendNewMessages(
+        content: String,
+        files: List<FileItemEntity>? = null,
+        replyTo: MessageEntity? = null
+    ) {
         val sendTime = Calendar.getInstance().time
         val newMessage = MessageEntity(
             messageId = UUID.randomUUID().toString(),
@@ -183,7 +219,7 @@ class ChatsViewModel(
             sendTime = sendTime,
             sendTimeInMillis = sendTime.time,
             chatId = chatId,
-            sender = (context as MainActivity).me.value.number ,
+            sender = (context as MainActivity).me.value.number,
             repliedToMessageId = replyTo?.messageId
         )
         if (!files.isNullOrEmpty()) {
@@ -232,7 +268,7 @@ class ChatsViewModel(
         }
     }
 
-    fun sendCapturedImage( capturedImage : Bitmap , caption : String? = null  ) {
+    fun sendCapturedImage(capturedImage: Bitmap, caption: String? = null) {
         // image take a process to be send because we need  to store it first then send
 
     }
@@ -265,58 +301,70 @@ class ChatsViewModel(
     }
 
     suspend fun getChatIdForUser(userUuid: String): String? {
-        Log.i("getChatForUser", "getChatIdForUser: "+chatsRepo.getChatIdByUser(userUuid))
+        Log.i("getChatForUser", "getChatIdForUser: " + chatsRepo.getChatIdByUser(userUuid))
         return chatsRepo.getChatIdByUser(userUuid)
     }
 
-    suspend fun createNewChat(userUuid: String , nameOfUser: String): String {
-        return chatsRepo.createNewChatWithUser(userUuid , nameOfUser)
+    suspend fun createNewChat(userUuid: String, nameOfUser: String): String {
+        return chatsRepo.createNewChatWithUser(userUuid, nameOfUser)
     }
 
-    fun updateChatApproveState(state : Boolean) {
+    fun updateChatApproveState(state: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
-            chatsRepo.updateChatApproveState(state , _chat.value.chat)
+            if (chat.value.chat.type == ChatEntity.Type.PEER) {
+                try {
+                    val exRandom = chat.value.chat.random
+                    val randomSt = exRandom + generateRandomString(15)
+                    val hashed = randomSt + "hash"
+                    val user = _chatParticipants
+                        .first()
+                    if (user.isEmpty()) {
+                        _uiEvents.send(UiState.Error("Something went wrong"))
+                        Logger.e(
+                            TAG,
+                            "updateChatApproveState",
+                            Exception("Cannot find the user form participants")
+                        )
+                        return@launch
+                    }
+                    val userItem = user.first()
+                    val encryptedRandom = hashed + "enc" // me.private + user.public
+                    val random =
+                        if (state) encryptedRandom else null // its called psk too in future
+                    val response = chatsRepo.verifyChat(state, chat.value.chat.chatId, random)
+                    if (response == null) {
+                        _uiEvents.send(UiState.Error("Something went wrong"))
+                        Logger.e(
+                            TAG,
+                            "updateChatApproveState",
+                            Exception("Cannot find the user form participants")
+                        )
+                        return@launch
+                    }
+                    if (response.message.contains("successfully")) {
+                        _uiEvents.send(UiState.Success("User verified successfully"))
+                        chatsRepo.updateChat(chat.value.chat.apply {
+                            this.state = ChatEntity.State.APPROVED
+                            this.random = hashed
+                        })
+                        chatsRepo.updateUser(userItem.user.apply {
+                            this.isContacted = UserEntity.ContactStates.CONTACTED
+                        })
+                    } else {
+                        _uiEvents.send(UiState.Error("Could not verify this chat"))
+                        Logger.e(
+                            TAG,
+                            "updateChatApproveState",
+                            Exception("Could not verify this chat")
+                        )
+                        return@launch
+                    }
+                } catch (e: Exception) {
+                    Logger.e(TAG, "updateChatApproveState", e)
+                    _uiEvents.send(UiState.Error("Something went wrong"))
+                }
+            }
         }
     }
-
-//
-//    fun getChatIdForUser(userUuid: String): String? {
-//        // Fetch existing chats and find the chat with this user
-//        val existingChats = _chat.value// Make sure this method exists in ChatsRepo
-//        return existingChats.firstOrNull { chat ->
-//            chat.chat.participantUUIDs.contains(userUuid) &&
-//                    chat.chat.participantUUIDs.contains(data.mainUser.userUuid) // Ensure both users are in chat
-//        }?.chat?.chatId
-//    }
-//
-//    fun createNewChat(userUuid: String): String {
-//        val newChatId = UUID.randomUUID().toString() // Generate a new chat ID
-//        val newChat = ProfiledChat(
-//            chat = ProfiledChat.Chat(
-//                chatId = newChatId,
-//                participantUUIDs = listOf(data.mainUser.userUuid, userUuid)
-//            ),
-//            participants = listOf()
-//        )
-//
-//        viewModelScope.launch(Dispatchers.IO) {
-//            chatsRepo.createChat(newChat) // Ensure createChat is defined in ChatsRepo
-//        }
-//
-//        return newChatId
-//    }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 }

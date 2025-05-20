@@ -67,9 +67,12 @@ class ContactsViewModel(
                     return@launch
                 }
                 _addNewContactStage.value = AddContactStages.REQUEST
-                // generate random with their public key
-                val random = generateRandomString(10)
-                val newChatRes = repo.requestChat(scmNumber , random)
+                // generate random with their public key + Public and private
+                val me = (context as MainActivity).me.value
+
+                val random = generateRandomString(15)
+                val randomPublicPeerEncrypt = random + "publicPeer" // edit here to add encryption
+                val newChatRes = repo.requestChat(scmNumber , randomPublicPeerEncrypt)
                 if(newChatRes == null) {
                     // for now we only display failed status
                     _addNewContactStage.value = AddContactStages.FAILED

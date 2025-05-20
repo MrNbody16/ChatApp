@@ -65,6 +65,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.FileCopy
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -108,6 +109,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -689,11 +691,13 @@ fun VoiceRecordingButton(
                         onStartRecording()
                         true
                     }
+
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         isRecording = false
                         onStopRecording()
                         true
                     }
+
                     else -> false
                 }
             },
@@ -985,7 +989,9 @@ fun VoicePlaybackBarWithPlayButton() {
     }
 
     Column(
-        Modifier.fillMaxWidth().padding(24.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
@@ -1017,6 +1023,16 @@ fun VoicePlaybackBarWithPlayButton() {
         }
         LinearProgressIndicator(progress = progress, modifier = Modifier.fillMaxWidth())
     }
+}
+
+
+@Composable
+fun PreDefinedCircularProgressIndicator(
+    modifier: Modifier = Modifier.size(Consts.IconSize) ,
+    color : Color = IconsColor ,
+    strokeWidth : Dp = 2.dp
+    ) {
+    CircularProgressIndicator(modifier = modifier , color = color , strokeWidth = strokeWidth )
 }
 
 

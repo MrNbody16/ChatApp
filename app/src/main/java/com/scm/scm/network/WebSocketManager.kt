@@ -12,6 +12,7 @@ import com.scm.scm.network.model.AuthInterceptor
 import com.scm.scm.network.model.MeModel
 import com.scm.scm.network.model.WebSocketEvent
 import com.scm.scm.network.model.WsEventChatRequest
+import com.scm.scm.network.model.WsEventChatVerify
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
@@ -59,7 +60,7 @@ class WebSocketManager(
 
     // Expose a public StateFlow
     private val _me = MutableStateFlow(MeModel())
-    val me: StateFlow<MeModel> = _me
+    private val me: StateFlow<MeModel> = _me
 
     init {
         CoroutineScope(Dispatchers.IO).launch(Dispatchers.IO) {
@@ -83,13 +84,13 @@ class WebSocketManager(
                 number = flows[1] ?: "",
                 uuid = flows[2] ?: "",
                 private = flows[3] ?: "",
-                public = flows[4]?:"",
+                public = flows[4] ?: "",
                 username = flows[5] ?: ""
             ).also {
-                it.password = flows[6]?:""
+                it.password = flows[6] ?: ""
             }
         }
-            .onEach {  _me.value = it }
+            .onEach { _me.value = it }
             .launchIn(meScope)
     }
 
@@ -116,34 +117,77 @@ class WebSocketManager(
                     }
 
                     override fun onMessage(webSocket: WebSocket, text: String) {
-                        super.onMessage(webSocket, text)
-                        println("Web Message received: $text")
-                        gson.fromJson(text , WebSocketEvent::class.java).also { event ->
-                            when(event.updateType) {
-                                "update.chat.request" -> {
-                                    val chatRequest = gson.fromJson(event.content, WsEventChatRequest::class.java )
-                                    val newChat = ChatEntity(
-                                        chatId =  chatRequest.chatId ,
-                                        chatName = chatRequest.name ,
-                                        participants = listOf(me.value.number , chatRequest.number) ,
-                                        state = ChatEntity.State.REQUESTED ,
-                                        creator = chatRequest.number,
-                                        random = chatRequest.random
-                                    )
-                                    val user = UserEntity(
-                                        scmNumber = chatRequest.number ,
-                                        name = chatRequest.name ,
-                                        username = chatRequest.name ,
-                                        publicKey = chatRequest.public ,
-                                        // this should be like chat state too pending and requested
-                                        // pendings are the one we request and requesteds are the ones comming from ws
-                                        isContacted = UserEntity.ContactStates.PENDING ,
-                                    )
-                                    scope.launch {
-                                        database.chatDao().insert(newChat)
-                                        database.userDao().insert(user)
-                                        scope.launch(Dispatchers.Main) {
-                                            notificationHandler()
+                        scope.launch(Dispatchers.IO) {
+                            super.onMessage(webSocket, text)
+                            println("Web Message received: $text")
+                            gson.fromJson(text, WebSocketEvent::class.java).also { event ->
+                                when (event.updateType) {
+                                    "update.chat.request" -> {
+                                        val chatRequest =
+                                            gson.fromJson(
+                                                event.content,
+                                                WsEventChatRequest::class.java
+                                            )
+                                        val decryptedRandom =
+                                            chatRequest.random.also { // decrypt random using your and their keys
+                                                // chatRequest.public
+                                                // me.value.private
+                                            }
+                                        val newChat = ChatEntity(
+                                            chatId = chatRequest.chatId,
+                                            chatName = chatRequest.name,
+                                            participants = listOf(
+                                                me.first().number,
+                                                chatRequest.number
+                                            ),
+                                            state = ChatEntity.State.REQUESTED,
+                                            creator = chatRequest.number,
+                                            random = decryptedRandom
+                                        )
+                                        val user = UserEntity(
+                                            scmNumber = chatRequest.number,
+                                            name = chatRequest.name,
+                                            username = chatRequest.name,
+                                            publicKey = chatRequest.public,
+                                            // this should be like chat state too pending and requested
+                                            // pendings are the one we request and requesteds are the ones comming from ws
+                                            isContacted = UserEntity.ContactStates.PENDING,
+                                        )
+                                        scope.launch(Dispatchers.IO) {
+                                            database.chatDao().insert(newChat)
+                                            database.userDao().insert(user)
+                                            scope.launch(Dispatchers.Main) {
+                                                notificationHandler()
+                                            }
+                                        }
+                                    }
+
+                                    "update.chat.verify" -> {
+                                        val chatVerify =
+                                            gson.fromJson(
+                                                event.content,
+                                                WsEventChatVerify::class.java
+                                            )
+                                        val chat =
+                                            database.chatDao().getChatWithUsers(chatVerify.chatId)
+                                        val peerUser =
+                                            chat.participant.find { it.scmNumber != me.first().number } // handle the nullable state
+                                        val decryptedPSK = chatVerify.random.also {
+                                            // public peer  + private -> decrypt
+                                        }
+                                        chat.apply {
+                                            this.random = decryptedPSK
+                                            this.state = ChatEntity.State.APPROVED
+                                        }
+                                        peerUser?.isContacted = UserEntity.ContactStates.CONTACTED
+                                        scope.launch(Dispatchers.IO) {
+                                            database.chatDao().update(chat)
+                                            peerUser?.let {
+                                                database.userDao().update(it)
+                                            }
+                                            scope.launch(Dispatchers.Main) {
+                                                notificationHandler()
+                                            }
                                         }
                                     }
                                 }

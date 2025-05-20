@@ -9,6 +9,7 @@ import androidx.room.Update
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.UserEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -41,6 +42,10 @@ interface ChatDao {
     @Query("SELECT * FROM chats WHERE chatId = :chatId LIMIT 1")
     fun getChatById(chatId: String): Flow<List<ChatEntity>>
 
+
+    @Query("SELECT * FROM chats WHERE chatId = :chatId LIMIT 1")
+    fun getChatByIdSingle(chatId: String): ChatEntity
+
     @Query("SELECT * FROM ProfiledChat WHERE chatId =:chatId ")
     fun getProfiledChatModel(chatId: String): Flow<ProfiledChat>
 
@@ -62,6 +67,14 @@ interface ChatDao {
 
     @Query("UPDATE chats SET isCleared = :isCleared WHERE chatId = :chatId")
     suspend fun updateChatById(chatId: String, isCleared: Boolean)
+
+    @Query("SELECT * FROM users WHERE scmNumber IN (:userNumbers)")
+    fun getUsersByNumbers(userNumbers: List<String>): List<UserEntity>
+
+    fun getChatWithUsers(chatId : String) : ChatEntity {
+        val chat = getChatByIdSingle(chatId)
+        return chat.also { it.participant = getUsersByNumbers(chat.participants) }
+    }
 
 
    /* @Query(

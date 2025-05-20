@@ -69,6 +69,7 @@ import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavController
 import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.R
+import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.DrawerNavItem
@@ -85,6 +86,7 @@ import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.SnackBarLauncher
 import com.scm.scm.utils.ext.lesserAlpha
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 

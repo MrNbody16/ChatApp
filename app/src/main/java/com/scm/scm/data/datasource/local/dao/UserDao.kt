@@ -35,8 +35,8 @@ interface UserDao {
     @Query("SELECT * FROM users")
     fun getAllUserEntities(): Flow<List<UserEntity>>
 
-    @Query("SELECT * FROM users WHERE scmNumber = :uuid LIMIT 1")
-    suspend fun getUserById(uuid: String): UserEntity?
+    @Query("SELECT * FROM users WHERE scmNumber = :number LIMIT 1")
+    suspend fun getUserById(number: String): UserEntity?
 
     @Query("SELECT * FROM ProfiledUser WHERE scmNumber =:uuid LIMIT 1 ")
     suspend fun getUserByIdUiUser(uuid: String): ProfiledUser?
@@ -50,6 +50,9 @@ interface UserDao {
 
     @Query("SELECT * FROM ProfiledUser")
     fun getAllUsers(): Flow<List<ProfiledUser>>
+
+    @Query("SELECT * FROM users WHERE scmNumber IN (:userNumbers)")
+    suspend fun getUsersByNumbers(userNumbers: List<String>): List<UserEntity>
 
 
 }

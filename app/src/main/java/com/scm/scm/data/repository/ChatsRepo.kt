@@ -1,18 +1,30 @@
 package com.scm.scm.data.repository
 
 import android.content.Context
-import android.util.Log
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
+import com.scm.scm.network.ScmRepository
+import com.scm.scm.network.model.VerifyNewChatRequest
+import com.scm.scm.network.model.VerifyNewChatResponse
 import com.scm.scm.presentation.activities.MainActivity
+import com.scm.scm.utils.Initialize
+import com.scm.scm.utils.data
 import java.util.UUID
 
-class ChatsRepo(override val context: Context) : Repository {
+class ChatsRepo(
+    override val context: Context,
+) : Repository {
+
+    init {
+        Initialize.provide(context)
+    }
 
     private val database = AppDatabase.getInstance(context)
+    private val remoteRepo = ScmRepository(Initialize.apiService)
 
     fun chatInfo(chatId: String) = database.bitMapsDao().getProfiledChatAsFlow(chatId)
     fun messages(chatId: String) = database.messageDao().getMessageModelsAsFlow(chatId)
@@ -24,6 +36,8 @@ class ChatsRepo(override val context: Context) : Repository {
     suspend fun userInfo(userId: String) = database.bitMapsDao().getProfiledUser(userId)
     suspend fun updateMessage(message: MessageEntity) = database.messageDao().update(message)
     suspend fun sendNewMessage(message: MessageEntity) = database.messageDao().insert(message)
+    suspend fun updateChat(chat : ChatEntity) = database.chatDao().update(chat)
+    suspend fun updateUser(user : UserEntity) = database.userDao().insert(user)
     suspend fun sendMessageFiles(vararg files: FileItemEntity) =
         database.fileListDao().insert(*files)
 
@@ -71,5 +85,8 @@ class ChatsRepo(override val context: Context) : Repository {
         return chatEntity.chatId
     }
 
+    suspend fun verifyChat(state : Boolean , chatId : String , random : String?) : VerifyNewChatResponse? {
+        return remoteRepo.verify(VerifyNewChatRequest(random = random?:"" , ok = state , chatId = chatId))
+    }
 
 }
