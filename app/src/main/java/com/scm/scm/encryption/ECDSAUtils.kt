@@ -6,6 +6,7 @@ import com.scm.scm.encryption.ECDHUtils.generateSharedSecret
 import java.security.KeyFactory
 import java.security.KeyPair
 import java.security.KeyPairGenerator
+import java.security.MessageDigest
 import java.security.PrivateKey
 import java.security.PublicKey
 import java.security.SecureRandom
@@ -53,6 +54,15 @@ object ECDHUtils{
         return keyAgreement.generateSecret()
     }
 
+    fun deriveAesKeyFromSecret(secret: ByteArray): SecretKey {
+        val sha256 = MessageDigest.getInstance("SHA-256")
+        val keyBytes = sha256.digest(secret) // 256-bit key
+        return SecretKeySpec(keyBytes, "AES")
+    }
+
+
+
+
 
     // Encode PrivateKey to Base64 using Bouncy Castle
     fun encodePrivateKeyToBase64(privateKey: PrivateKey): String {
@@ -80,46 +90,24 @@ object ECDHUtils{
         return keyFactory.generatePublic(keySpec)
     }
 
+    fun encryptWithAes(aesKey: SecretKey, plainText: String): String {
+        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        val iv = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        cipher.init(Cipher.ENCRYPT_MODE, aesKey, IvParameterSpec(iv))
+        val encrypted = cipher.doFinal(plainText.toByteArray(Charsets.UTF_8))
+        val combined = iv + encrypted
+        return android.util.Base64.encodeToString(combined , android.util.Base64.NO_WRAP)
+    }
 
-
-
-
-
-    /*fun testCryptography(){
-        // just to test the cryptographic algorithm
-
-        var encrypted = AES256CBC.encrypt("salam" , "hihi")
-        Log.i("encrypt",  encrypted)
-        Log.i("decrypt",  AES256CBC.decrypt(encrypted , "hihi"))
-        println("encrypt" + encrypted)
-        println("decrypt" + AES256CBC.decrypt(encrypted , "hihi"))
-        var myPublic = ECDSAUtils.generateECDSAKeyPair().public
-        Log.i("public", myPublic.toString())
-//            Log.i("public", java.util.Base64.getEncoder().encodeToString(myPublic.encoded))
-
-
-        var myPrivate = ECDSAUtils.generateECDSAKeyPair().private
-        Log.i("private", myPrivate.toString())
-
-        var encodedPublic = AES256CBC.ECDHUtils.encodePublicKeyToBase64(myPublic)
-        var encodedPrivate = AES256CBC.ECDHUtils.encodePrivateKeyToBase64(myPrivate)
-
-        val decodedPublicKey: PublicKey = AES256CBC.ECDHUtils.decodePublicKeyFromBase64(encodedPublic)
-        val decodedPrivateKey: PrivateKey = AES256CBC.ECDHUtils.decodePrivateKeyFromBase64(encodedPrivate)
-
-
-        Log.i("encodedpublic", encodedPublic)
-        Log.i("encodedprivate", encodedPrivate)
-        Log.i("decodedpublic", decodedPublicKey.toString())
-        Log.i("decodedpublic", decodedPrivateKey.toString())
-//            Log.i("decodedprivate", java.util.Base64.getEncoder().encodeToString(AES256CBC.ECDHUtils.decodePrivateKeyFromBase64(encodedPrivate).encoded))
-
-        Log.i("shared", AES256CBC.ECDHUtils.generateSharedSecret(myPrivate,myPublic).toString())
-
-
-    }*/
-
-
+    fun decryptWithAes(aesKey: SecretKey, base64Text: String): String {
+        val bytes = android.util.Base64.decode(base64Text , android.util.Base64.NO_WRAP)
+        val iv = bytes.copyOfRange(0, 16)
+        val cipherText = bytes.copyOfRange(16, bytes.size)
+        val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding")
+        cipher.init(Cipher.DECRYPT_MODE, aesKey, IvParameterSpec(iv))
+        val decrypted = cipher.doFinal(cipherText)
+        return String(decrypted, Charsets.UTF_8)
+    }
 }
 
 
