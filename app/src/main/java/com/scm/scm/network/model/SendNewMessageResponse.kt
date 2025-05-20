@@ -1,17 +1,15 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class SendNewMessageResponse(
-    @SerialName("message")
+    @SerializedName("message")
     val message: String = "",
-    @SerialName("message_id")
+    @SerializedName("message_id")
     val messageId: String = "",
-    @SerialName("ok")
+    @SerializedName("ok")
     val ok: Boolean = false,
-    @SerialName("status")
+    @SerializedName("status")
     val status: Int = 0
 )

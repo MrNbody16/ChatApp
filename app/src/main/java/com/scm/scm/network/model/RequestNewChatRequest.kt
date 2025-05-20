@@ -1,13 +1,11 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class RequestNewChatRequest(
-    @SerialName("number")
+    @SerializedName("number")
     var number: String = "",
-    @SerialName("random")
+    @SerializedName("random")
     var random: String = ""
 )

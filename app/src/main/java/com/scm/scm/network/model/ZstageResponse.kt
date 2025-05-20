@@ -1,15 +1,13 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class ZstageResponse(
-    @SerialName("ok")
+    @SerializedName("ok")
     val ok: Boolean = false,
-    @SerialName("public")
+    @SerializedName("public")
     val `public`: String = "",
-    @SerialName("status")
+    @SerializedName("status")
     val status: Int = 0
 )

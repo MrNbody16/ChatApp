@@ -1,13 +1,11 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class CreateNewSessionRequest(
-    @SerialName("deviceId")
+    @SerializedName("deviceId")
     val deviceId: String = "",
-    @SerialName("platform")
+    @SerializedName("platform")
     val platform: String = ""
 )

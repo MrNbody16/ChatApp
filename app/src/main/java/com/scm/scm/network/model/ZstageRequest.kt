@@ -1,11 +1,9 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class ZstageRequest(
-    @SerialName("number")
+    @SerializedName("number")
     var number: String = ""
 )

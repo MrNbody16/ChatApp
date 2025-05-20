@@ -1,15 +1,13 @@
 package com.scm.scm.network.model
 
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
+import com.google.gson.annotations.SerializedName
 
-@Serializable
 data class VerifyNewChatRequest(
-    @SerialName("number")
+    @SerializedName("number")
     val number: String = "",
-    @SerialName("ok")
+    @SerializedName("ok")
     val ok: Boolean = false,
-    @SerialName("random")
+    @SerializedName("random")
     val random: String = ""
 )

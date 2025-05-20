@@ -1,15 +1,13 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class NewMessageRequest(
-    @SerialName("caption")
+    @SerializedName("caption")
     val caption: MessageType,
-    @SerialName("file_id")
+    @SerializedName("file_id")
     val fileId: String = "",
-    @SerialName("text")
+    @SerializedName("text")
     val text: String = ""
 )

@@ -1,21 +1,19 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class SessionListResponse(
-    @SerialName("current_page")
+    @SerializedName("current_page")
     val currentPage: Int,
-    @SerialName("ok")
+    @SerializedName("ok")
     val ok: Boolean,
-    @SerialName("session")
+    @SerializedName("session")
     val session: List<SessionModel>,
-    @SerialName("status")
+    @SerializedName("status")
     val status: Int,
-    @SerialName("total_page")
+    @SerializedName("total_page")
     val totalPage: Int,
-    @SerialName("total_result")
+    @SerializedName("total_result")
     val totalResult: Int
 )

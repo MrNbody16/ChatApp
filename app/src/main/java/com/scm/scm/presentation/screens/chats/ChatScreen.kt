@@ -316,7 +316,7 @@ fun ChatScreen(
                     .wrapContentSize()
                     .padding(16.dp)
             ) {
-                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED) {
+                FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED){
                     Column(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -336,7 +336,8 @@ fun ChatScreen(
                         ) {
                             Button(
                                 onClick = {
-                                    viewModel.updateChatApproveState(false)
+                                    //viewModel.updateChatApproveState(false)
+                                    //snackbar not implemented
                                 },
                                 modifier = Modifier.width(130.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = ErrorRedOrange),

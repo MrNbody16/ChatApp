@@ -38,10 +38,8 @@ interface ApiService {
     @POST("chat/request/zstage")
     suspend fun zstage(@Body zstageRequest: ZstageRequest): Response<ZstageResponse>
 
-
     @POST("chat/verify")
     suspend fun verifyNewChatRequest(@Body verifyRequest: VerifyNewChatRequest): Response<VerifyNewChatResponse>
-
 
     @POST("message/send")
     suspend fun sendNewMessage(@Body sendRequest: NewMessageRequest): Response<SendNewMessageResponse>

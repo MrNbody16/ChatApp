@@ -1,15 +1,13 @@
 package com.scm.scm.network.model
 
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
+import com.google.gson.annotations.SerializedName
 
-@Serializable
 data class VerifyNewChatResponse(
-    @SerialName("message")
+    @SerializedName("message")
     val message: String = "",
-    @SerialName("ok")
+    @SerializedName("ok")
     val ok: Boolean = false,
-    @SerialName("status")
+    @SerializedName("status")
     val status: Int = 0
 )

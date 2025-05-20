@@ -1,17 +1,15 @@
 package com.scm.scm.network.model
 
+import com.google.gson.annotations.SerializedName
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 
-@Serializable
 data class LoginResponse(
-    @SerialName("action")
+    @SerializedName("action")
     val action: String = "",
-    @SerialName("ok")
+    @SerializedName("ok")
     val ok: Boolean = false,
-    @SerialName("status")
+    @SerializedName("status")
     val status: Int = 0,
-    @SerialName("token")
+    @SerializedName("token")
     val token: String = ""
 )
