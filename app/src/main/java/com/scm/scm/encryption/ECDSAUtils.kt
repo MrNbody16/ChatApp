@@ -62,8 +62,6 @@ object ECDHUtils{
 
 
 
-
-
     // Encode PrivateKey to Base64 using Bouncy Castle
     fun encodePrivateKeyToBase64(privateKey: PrivateKey): String {
         return String(org.bouncycastle.util.encoders.Base64.encode(privateKey.encoded))

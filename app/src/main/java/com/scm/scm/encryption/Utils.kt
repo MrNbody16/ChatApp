@@ -22,3 +22,9 @@ fun sha256(input: String): String {
     return digest.joinToString("") { "%02x".format(it) }
 }
 
+fun sha256(input: ByteArray): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val hashBytes = digest.digest(input)
+    return hashBytes.joinToString("") { "%02x".format(it) }
+}
+
