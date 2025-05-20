@@ -132,6 +132,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.google.gson.Gson
 import com.scm.scm.LocalLightMode
 import com.scm.scm.LocalNavAnimatedVisibilityScope
 import com.scm.scm.LocalNavController
@@ -318,6 +319,10 @@ fun ChatScreen(
     val animatedVisibilityScope = LocalNavAnimatedVisibilityScope.current
         ?: throw IllegalStateException("No Scope found")
 
+
+    LaunchedEffect(profiledChat) {
+        println("new batch " + Gson().toJson(profiledChat.chat))
+    }
 
     LaunchedEffect(profiledChat) {
         Log.i(TAG, "ChatScreen: ${profiledChat.chat.chatId}")

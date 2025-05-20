@@ -63,6 +63,7 @@ class ChatsViewModel(
 
     val chat : StateFlow<ProfiledChat> = chatsRepo.chatInfo(chatId)
         .filterNotNull()
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ProfiledChat())
 
     private val _messages = MutableStateFlow(emptyList<MessageModel>())
@@ -351,13 +352,8 @@ class ChatsViewModel(
                     }
                     if (response.message.contains("successfully")) {
                         _uiEvents.send(UiState.Success("User verified successfully"))
-                        chatsRepo.updateChat(chat.value.chat.apply {
-                            this.state = ChatEntity.State.APPROVED
-                            this.random = psk
-                        })
-                        chatsRepo.updateUser(userItem.user.apply {
-                            this.isContacted = UserEntity.ContactStates.CONTACTED
-                        })
+                        chatsRepo.updateChat(chat.value.chat.copy(state = ChatEntity.State.APPROVED , random = psk))
+                        chatsRepo.updateUser(userItem.user.copy(isContacted = UserEntity.ContactStates.CONTACTED))
                     } else {
                         _uiEvents.send(UiState.Error("Could not verify this chat"))
                         Logger.e(

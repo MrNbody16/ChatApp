@@ -185,15 +185,15 @@ class WebSocketManager(
                                         val sharedSecret = ECDHUtils.generateSharedSecret(mePrivateKey ,peerPublicKey)
                                         val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
                                         val psk = ECDHUtils.decryptWithAes(aesKey , chatVerify.random)
-                                        chat.apply {
+                                       /* chat.apply {
                                             this.random = psk
                                             this.state = ChatEntity.State.APPROVED
-                                        }
-                                        peerUser?.isContacted = UserEntity.ContactStates.CONTACTED
+                                        }*/
+//                                        peerUser?.isContacted = UserEntity.ContactStates.CONTACTED
                                         scope.launch(Dispatchers.IO) {
-                                            database.chatDao().update(chat)
+                                            database.chatDao().update(chat.copy(random = psk , state = ChatEntity.State.APPROVED ))
                                             peerUser?.let {
-                                                database.userDao().update(it)
+                                                database.userDao().update(it.copy(isContacted = UserEntity.ContactStates.CONTACTED))
                                             }
                                             scope.launch(Dispatchers.Main) {
                                                 notificationHandler()
