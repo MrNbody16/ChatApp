@@ -79,4 +79,18 @@ data class BitMapSpecsEntity(
                 alpha == other.alpha
     }
 
+    override fun hashCode(): Int {
+        var result = id
+        result = 31 * result + red
+        result = 31 * result + green
+        result = 31 * result + blue
+        result = 31 * result + width
+        result = 31 * result + height
+        result = 31 * result + alpha
+        result = 31 * result + bitmapRelatedId.hashCode()
+        result = 31 * result + bitmapPurpose.hashCode()
+        return result
+    }
+
+
 }

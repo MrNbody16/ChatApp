@@ -41,4 +41,19 @@ data class FileItemEntity(
                 if (misc != null && other.misc != null) misc == other.misc else false
     }
 
+    override fun hashCode(): Int {
+        var result = fileId
+        result = 31 * result + (fileUuid?.hashCode() ?: 0)
+        result = 31 * result + fileName.hashCode()
+        result = 31 * result + originalFileName.hashCode()
+        result = 31 * result + mimeType.hashCode()
+        result = 31 * result + fileHash.hashCode()
+        result = 31 * result + fullPath.hashCode()
+        result = 31 * result + fRelatedId.hashCode()
+        result = 31 * result + fPurpose.hashCode()
+        result = 31 * result + (misc?.hashCode() ?: 0)
+        return result
+    }
+
+
 }
