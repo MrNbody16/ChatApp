@@ -12,6 +12,7 @@ import com.scm.scm.network.model.RequestNewChatResponse
 import com.scm.scm.network.model.ZstageRequest
 import com.scm.scm.network.model.ZstageResponse
 import com.scm.scm.network.model.NewMessageRequest
+import com.scm.scm.network.model.SendNewMessageRequest
 import com.scm.scm.network.model.SendNewMessageResponse
 import com.scm.scm.network.model.SessionListResponse
 import com.scm.scm.network.model.VerifyNewChatRequest
@@ -42,7 +43,7 @@ interface ApiService {
     suspend fun verifyNewChatRequest(@Body verifyRequest: VerifyNewChatRequest): Response<VerifyNewChatResponse>
 
     @POST("message/send")
-    suspend fun sendNewMessage(@Body sendRequest: NewMessageRequest): Response<SendNewMessageResponse>
+    suspend fun sendNewMessage(@Body sendRequest: SendNewMessageRequest): Response<SendNewMessageResponse>
 
     @GET("me")
     suspend fun getUserData(): Response<MeResponse>

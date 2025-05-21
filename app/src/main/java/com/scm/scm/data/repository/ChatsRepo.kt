@@ -8,6 +8,8 @@ import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.network.ScmRepository
+import com.scm.scm.network.model.SendNewMessageRequest
+import com.scm.scm.network.model.SendNewMessageResponse
 import com.scm.scm.network.model.VerifyNewChatRequest
 import com.scm.scm.network.model.VerifyNewChatResponse
 import com.scm.scm.presentation.activities.MainActivity
@@ -87,6 +89,9 @@ class ChatsRepo(
 
     suspend fun verifyChat(state : Boolean , chatId : String , random : String?) : VerifyNewChatResponse? {
         return remoteRepo.verify(VerifyNewChatRequest(random = random?:"" , ok = state , chatId = chatId))
+    }
+    suspend fun sendNewMessageToServer(sendNewMessageRequest: SendNewMessageRequest): SendNewMessageResponse? {
+        return remoteRepo.sendMessage(sendNewMessageRequest)
     }
 
 }

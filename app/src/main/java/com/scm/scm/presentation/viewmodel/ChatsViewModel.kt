@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.gson.annotations.SerializedName
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
@@ -22,6 +24,9 @@ import com.scm.scm.domain.model.media.MediaTypes
 import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.model.MeModel
+import com.scm.scm.network.model.MessageContent
+import com.scm.scm.network.model.MessageType
+import com.scm.scm.network.model.SendNewMessageRequest
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
@@ -210,35 +215,56 @@ class ChatsViewModel(
         files: List<FileItemEntity>? = null,
         replyTo: MessageEntity? = null
     ) {
-        val sendTime = Calendar.getInstance().time
-        val newMessage = MessageEntity(
-            messageId = UUID.randomUUID().toString(),
-            messageType = if (!files.isNullOrEmpty()) MessageEntity.Type.PHOTO else MessageEntity.Type.TEXT,
-            content = content,
-            state = MessageEntity.State.SENDING,
-            mode = Random.nextInt(0, 2),
-            sendTime = sendTime,
-            sendTimeInMillis = sendTime.time,
-            chatId = chatId,
-            sender = (context as MainActivity).me.value.number,
-            repliedToMessageId = replyTo?.messageId
-        )
-        if (!files.isNullOrEmpty()) {
-            files.forEach {
-                it.fRelatedId = chatId
-                it.misc = newMessage.messageId
-                it.fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES
+        viewModelScope.launch() {
+            val sendTime = Calendar.getInstance().time
+            val newMessage = MessageEntity(
+                messageId = UUID.randomUUID().toString(),
+                messageType = if (!files.isNullOrEmpty()) MessageEntity.Type.PHOTO else MessageEntity.Type.TEXT,
+                content = content,
+                state = MessageEntity.State.SENDING,
+                mode = Random.nextInt(0, 2),
+                sendTime = sendTime,
+                sendTimeInMillis = sendTime.time,
+                chatId = chatId,
+                sender = (context as MainActivity).me.value.number,
+                repliedToMessageId = replyTo?.messageId
+            )
+            val sendNewMessageRequest = SendNewMessageRequest(
+                chatId = chatId,
+                conetnt = MessageContent.TextMessage(content),
+                reply = replyTo?.messageId,
+                encrypted =true,
+                messageType = MessageType.TEXT.type
+            )
+            if (!files.isNullOrEmpty()) {
+                files.forEach {
+                    it.fRelatedId = chatId
+                    it.misc = newMessage.messageId
+                    it.fPurpose = FileItemEntity.Purpose.CHAT_MESSAGES
+                }
+                Logger.i("Tag", "inserted $files")
             }
-            Logger.i("Tag", "inserted $files")
+            chatsRepo.sendNewMessage(newMessage)
+            chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
+            val sendResponse = chatsRepo.sendNewMessageToServer(sendNewMessageRequest)
+            if (sendResponse == null){
+                Logger.e(TAG , "send message" , Exception("response is null"))
+                return@launch
+            }
+            chatsRepo.updateMessage(newMessage.copy(state = MessageEntity.State.SENT , messageId = sendResponse.messageId))
+            println("the message is sending")
+            if (!files.isNullOrEmpty())
+                chatsRepo.sendMessageFiles(*files.toTypedArray())
         }
-        viewModelScope.launch(Dispatchers.IO) {
+
+        /*viewModelScope.launch(Dispatchers.IO) {
             chatsRepo.sendNewMessage(newMessage)
 //            if (chatsRepo.messages(chatId = chatId))
             chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
             println("the message is sending")
             if (!files.isNullOrEmpty())
                 chatsRepo.sendMessageFiles(*files.toTypedArray())
-        }
+        }*/
     }
 
     fun attachFiles(content: String? = null) {
@@ -367,6 +393,10 @@ class ChatsViewModel(
                 }
             }
         }
+    }
+
+    fun sendMessage(){
+
     }
 
 }

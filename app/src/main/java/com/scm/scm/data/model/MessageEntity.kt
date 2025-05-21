@@ -7,6 +7,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.util.TableInfo
 import java.util.Date
+import java.util.UUID
 
 @Entity(
     tableName = "messages",
@@ -40,7 +41,8 @@ data class MessageEntity(
     val sendTimeInMillis: Long,
     @ColumnInfo(index = true) val chatId: String,
     val sender: String , // sender scmNumber
-    var repliedToMessageId: String? = null // the message that we replay to
+    var repliedToMessageId: String? = null , // the message that we replay to
+    var localMessageId : String = UUID.randomUUID().toString()
 ) {
     enum class Type(val value: Int) {
         TEXT(0), PHOTO(1), MUSIC(2), FILE(3), VIDEO(4), VOICE(5) , CALL(6)
