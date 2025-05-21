@@ -7,21 +7,27 @@ import com.scm.scm.Application
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
+import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.encryption.stringToBase64UrlSafe
 import com.scm.scm.network.model.AuthInterceptor
 import com.scm.scm.network.model.MeModel
+import com.scm.scm.network.model.MessageContent
 import com.scm.scm.network.model.WebSocketEvent
 import com.scm.scm.network.model.WsEventChatRequest
 import com.scm.scm.network.model.WsEventChatVerify
+import com.scm.scm.network.model.WsEventNewMessage
 import com.scm.scm.presentation.activities.MainActivity
+import com.scm.scm.presentation.components.MessageText
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.Initialize.getUnsafeSslSocketFactory
 import com.scm.scm.utils.Initialize.getUnsafeTrustManager
 import com.scm.scm.utils.Logger
+import com.scm.scm.utils.data
 import com.scm.scm.utils.ext.actionBarSize
 import com.scm.scm.utils.generateColoredBitmap
 import com.scm.scm.utils.generateRandomString
@@ -41,6 +47,7 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import java.util.Date
 import java.util.concurrent.TimeUnit
 
 class WebSocketManager(
@@ -142,11 +149,11 @@ class WebSocketManager(
                                             chatId = chatRequest.chatId,
                                             chatName = chatRequest.name,
                                             participants = listOf(
-                                                me.first().number,
-                                                chatRequest.number
+                                                me.first().uuid,
+                                                chatRequest.peerId
                                             ),
                                             state = ChatEntity.State.REQUESTED,
-                                            creator = chatRequest.number,
+                                            creator = chatRequest.peerId,
                                             random = decryptedRandom
                                         )
 
@@ -164,11 +171,12 @@ class WebSocketManager(
                                             // this should be like chat state too pending and requested
                                             // pendings are the one we request and requesteds are the ones comming from ws
                                             isContacted = UserEntity.ContactStates.PENDING,
+                                            userUuid = chatRequest.peerId
                                         )
 
                                         val generatedColorUser =  BitMapSpecsEntity.extractBitmapSpecs(
                                             bitmap = generateColoredBitmap(width = 240, height = 240),
-                                            relatedId = chatRequest.number ,
+                                            relatedId = chatRequest.peerId ,
                                             purpose = BitMapSpecsEntity.Purpose.PROFILE
                                         )
 
@@ -191,24 +199,76 @@ class WebSocketManager(
                                                 event.content,
                                                 WsEventChatVerify::class.java
                                             )
+                                        // this wont return a valid value because we store the user based on its number
                                         val chat =
                                             database.chatDao().getChatWithUsers(chatVerify.chatId)
                                         val peerUser =
                                             chat.participant.first()
+                                        // we use our private and peer public to decrypt the psk
                                         val peerPublicKey = ECDHUtils.decodePublicKeyFromBase64(peerUser.publicKey)
                                         val mePrivateKey = ECDHUtils.decodePrivateKeyFromBase64(me.value.private)
                                         val sharedSecret = ECDHUtils.generateSharedSecret(mePrivateKey ,peerPublicKey)
                                         val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
                                         val psk = ECDHUtils.decryptWithAes(aesKey , chatVerify.random)
+
+                                        val profile = database.bitMapsDao().getSingleSpecs(relatedId =  peerUser.scmNumber , purpose = BitMapSpecsEntity.Purpose.PROFILE)
+
                                         scope.launch(Dispatchers.IO) {
-                                            database.chatDao().update(chat.copy(random = psk , state = ChatEntity.State.APPROVED ))
-                                            peerUser?.let {
-                                                database.userDao().update(it.copy(isContacted = UserEntity.ContactStates.CONTACTED))
-                                            }
+                                            database.chatDao().update(chat.copy(random = psk , state = ChatEntity.State.APPROVED , participants = listOf(me.value.uuid , chatVerify.peerId)))
+                                            peerUser?.let { database.userDao().update(it.copy(isContacted = UserEntity.ContactStates.CONTACTED, userUuid = chatVerify.peerId)) }
+                                            profile?.let { database.bitMapsDao().insertSpec(it.copy(bitmapRelatedId = chatVerify.peerId))}
                                             scope.launch(Dispatchers.Main) {
                                                 notificationHandler()
                                             }
                                         }
+                                    }
+
+                                    "update.message.new" -> {
+                                        val newMessageRequest = gson.fromJson(event.content ,
+                                            WsEventNewMessage::class.java)
+
+                                        val messageContent = gson.fromJson(newMessageRequest.content , when(newMessageRequest.messageType) {
+                                            0 -> {
+                                                MessageContent.TextMessage::class.java
+                                            }
+                                            else -> {
+                                                MessageContent.Photo::class.java
+                                            }
+                                        })
+
+                                        val finalMessage = if(newMessageRequest.encrypted) {
+                                            // if not exits should be handled // because we only support the text message we assume the message content type is already text
+                                            database.chatDao().getChatByIdSingle(newMessageRequest.chatId)?.let { chat ->
+                                                when(messageContent) {
+                                                   is MessageContent.TextMessage -> {
+                                                       MessageEntity(
+                                                           messageId = newMessageRequest.messageId,
+                                                           messageType = MessageEntity.Type.TEXT,
+                                                           content = AES256CBC.decrypt(
+                                                               messageContent.text,
+                                                               chat.random
+                                                           ),
+                                                           state = MessageEntity.State.RECEIVE,
+                                                           mode = true,
+                                                           sendTime = Date(newMessageRequest.createdAt.toLong()),
+                                                           sendTimeInMillis = newMessageRequest.createdAt.toLong(),
+                                                           chatId = newMessageRequest.chatId,
+                                                           sender = newMessageRequest.author,
+                                                           repliedToMessageId = newMessageRequest.reply,
+                                                           localMessageId = "",
+                                                       )
+                                                   }
+                                                    is MessageContent.Photo -> {
+
+                                                    }
+                                                }
+                                            }
+                                        } else {
+
+                                        }
+
+
+
                                     }
                                 }
                             }

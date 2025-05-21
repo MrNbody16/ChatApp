@@ -10,4 +10,12 @@ sealed class MessageContent(){
         @SerializedName("text")
         val text: String = ""
     ) : MessageContent()
+    data class Photo(
+        @SerializedName("text")
+        val text : String = "" ,
+        @SerializedName("caption")
+        val caption : String = "" ,
+        @SerializedName("file_id")
+        val fileUuid : String = ""
+    ) : MessageContent()
 }

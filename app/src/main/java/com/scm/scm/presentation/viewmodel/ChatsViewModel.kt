@@ -5,8 +5,6 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.gson.annotations.SerializedName
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.datasource.local.db.views.ProfiledChat
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
@@ -21,6 +19,7 @@ import com.scm.scm.domain.model.UiState
 import com.scm.scm.domain.model.media.MediaFile
 import com.scm.scm.domain.model.media.MediaReader
 import com.scm.scm.domain.model.media.MediaTypes
+import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.model.MeModel
@@ -53,7 +52,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Calendar
 import java.util.UUID
-import kotlin.random.Random
 
 class ChatsViewModel(
     private val context: Context,
@@ -165,25 +163,6 @@ class ChatsViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            /*launch {
-                chatsRepo.chatInfo(chatId).collect {
-                    _chat.value = it ?: ProfiledChat()
-                }
-            }*/
-//            launch {
-//                _chat.collect { chat ->
-//                    chatsRepo.chatParticipants(
-//                        chat.chat.participants.toMutableList()
-//                            .also { it.add((context as MainActivity).me.value.number) }
-//                    ).collect {
-//                        // it has bug
-//                        it.forEach {
-//                            Logger.i("ChatsViewModel", "$it")
-//                        }
-//                        _chatParticipants.value = it
-//                    }
-//                }
-//            }
             launch {
                 chatsRepo.messages(chatId = chatId).collect {
                     _messages.value = it
@@ -215,28 +194,32 @@ class ChatsViewModel(
         files: List<FileItemEntity>? = null,
         replyTo: MessageEntity? = null
     ) {
-        viewModelScope.launch() {
-            val sendTime = Calendar.getInstance().time
+        viewModelScope.launch(Dispatchers.IO) {
+            var sendTime = Calendar.getInstance().time
             val newMessage = MessageEntity(
-                messageId = UUID.randomUUID().toString(),
-                messageType = if (!files.isNullOrEmpty()) MessageEntity.Type.PHOTO else MessageEntity.Type.TEXT,
+                // later on when we have files if (!files.isNullOrEmpty()) MessageEntity.Type.PHOTO else
+                messageType = MessageEntity.Type.TEXT,
                 content = content,
                 state = MessageEntity.State.SENDING,
-                mode = Random.nextInt(0, 2),
+                mode = true,
                 sendTime = sendTime,
                 sendTimeInMillis = sendTime.time,
                 chatId = chatId,
                 sender = (context as MainActivity).me.value.number,
                 repliedToMessageId = replyTo?.messageId
             )
+
+            val encContent = AES256CBC.encrypt(content , chat.value.chat.random)
             val sendNewMessageRequest = SendNewMessageRequest(
                 chatId = chatId,
-                conetnt = MessageContent.TextMessage(content),
+                content = MessageContent.TextMessage(encContent),
                 reply = replyTo?.messageId,
-                encrypted =true,
+                encrypted = newMessage.mode,
                 messageType = MessageType.TEXT.type
             )
-            if (!files.isNullOrEmpty()) {
+            // in future
+            /*
+             if (!files.isNullOrEmpty()) {
                 files.forEach {
                     it.fRelatedId = chatId
                     it.misc = newMessage.messageId
@@ -244,27 +227,21 @@ class ChatsViewModel(
                 }
                 Logger.i("Tag", "inserted $files")
             }
+            */
             chatsRepo.sendNewMessage(newMessage)
-            chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
+            chatsRepo.insertLastMessage(LastMessageEntity.convert(newMessage))
             val sendResponse = chatsRepo.sendNewMessageToServer(sendNewMessageRequest)
             if (sendResponse == null){
                 Logger.e(TAG , "send message" , Exception("response is null"))
                 return@launch
             }
-            chatsRepo.updateMessage(newMessage.copy(state = MessageEntity.State.SENT , messageId = sendResponse.messageId))
-            println("the message is sending")
-            if (!files.isNullOrEmpty())
-                chatsRepo.sendMessageFiles(*files.toTypedArray())
+            sendTime = Calendar.getInstance().time
+            chatsRepo.updateMessageWithLocalMessageId(newMessage.copy(state = MessageEntity.State.SENT , messageId = sendResponse.messageId , sendTime = sendTime , sendTimeInMillis = sendTime.time))
+            /*if (!files.isNullOrEmpty())
+                chatsRepo.sendMessageFiles(*files.toTypedArray())*/
+            chatsRepo.insertLastMessage(LastMessageEntity.convert(newMessage).also { it.state =
+                MessageEntity.State.SENT;it.messageId = sendResponse.messageId;it.sendTime = sendTime;it.sendTimeMillis = sendTime.time})
         }
-
-        /*viewModelScope.launch(Dispatchers.IO) {
-            chatsRepo.sendNewMessage(newMessage)
-//            if (chatsRepo.messages(chatId = chatId))
-            chatsRepo.updateLastMessage(LastMessageEntity.convert(newMessage))
-            println("the message is sending")
-            if (!files.isNullOrEmpty())
-                chatsRepo.sendMessageFiles(*files.toTypedArray())
-        }*/
     }
 
     fun attachFiles(content: String? = null) {

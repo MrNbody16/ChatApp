@@ -472,7 +472,7 @@ fun ChatScreen(
                             input = input,
                             onInputChanged = { input = it },
                             emptyList(),
-                            onSendClick = {
+                            onSendClick ={
                                 viewModel.sendNewMessages(
                                     input.text,
                                     replyTo = if (replyMessage == null) null else replyMessage!!.messageModel.message

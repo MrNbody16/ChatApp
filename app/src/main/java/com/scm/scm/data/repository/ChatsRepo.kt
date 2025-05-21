@@ -37,6 +37,7 @@ class ChatsRepo(
 
     suspend fun userInfo(userId: String) = database.bitMapsDao().getProfiledUser(userId)
     suspend fun updateMessage(message: MessageEntity) = database.messageDao().update(message)
+    suspend fun updateMessageWithLocalMessageId(message : MessageEntity) = database.messageDao().updateBasedLocalMessageId(message)
     suspend fun sendNewMessage(message: MessageEntity) = database.messageDao().insert(message)
     suspend fun updateChat(chat : ChatEntity) = database.chatDao().update(chat)
     suspend fun updateUser(user : UserEntity) = database.userDao().insert(user)
@@ -66,6 +67,7 @@ class ChatsRepo(
 
     suspend fun updateLastMessage(message: LastMessageEntity) =
         database.lastMessageDao().update(message)
+
 
     suspend fun insertLastMessage(message: LastMessageEntity) =
         database.lastMessageDao().insert(message)

@@ -68,12 +68,16 @@ interface ChatDao {
     @Query("UPDATE chats SET isCleared = :isCleared WHERE chatId = :chatId")
     suspend fun updateChatById(chatId: String, isCleared: Boolean)
 
-    @Query("SELECT * FROM users WHERE scmNumber IN (:userNumbers)")
-    fun getUsersByNumbers(userNumbers: List<String>): List<UserEntity>
 
+    @Query("SELECT * FROM users WHERE scmNumber IN (:numbers)")
+    fun getUserByNumber(numbers : List<String>) : List<UserEntity>
+
+    @Query("SELECT * FROM users WHERE userUuid IN (:userUuids)")
+    fun getUsersByIds(userUuids: List<String>): List<UserEntity>
     fun getChatWithUsers(chatId : String) : ChatEntity {
         val chat = getChatByIdSingle(chatId)
-        return chat.also { it.participant = getUsersByNumbers(chat.participants) }
+        chat.also { it.participant = getUsersByIds(chat.participants) }
+        return chat.also { it.participant = mutableListOf<UserEntity>().apply { addAll(it.participant);addAll(getUserByNumber(it.participants))}}
     }
 
 

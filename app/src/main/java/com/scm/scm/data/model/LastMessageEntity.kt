@@ -25,7 +25,7 @@ data class LastMessageEntity (
     var messageEntityType : MessageEntity.Type = MessageEntity.Type.TEXT,
     var content : String = "",
     var state : MessageEntity.State = MessageEntity.State.SENDING,
-    var mode : Int = 0,
+    var mode : Boolean = true,
     var sender : String = "",
     var sendTime : Date = Date(),
     var sendTimeMillis : Long = sendTime.time
@@ -38,7 +38,6 @@ data class LastMessageEntity (
                     messageId = messageId ,
                     messageEntityType = messageType ,
                     content = content ,
-//                    fileId = fileId ,
                     state = state ,
                     mode = mode ,
                     sendTime = sendTime,
@@ -57,5 +56,20 @@ data class LastMessageEntity (
                 content == other.content &&
                 state == other.state
     }
+
+    override fun hashCode(): Int {
+        var result = id
+        result = 31 * result + mode.hashCode()
+        result = 31 * result + sendTimeMillis.hashCode()
+        result = 31 * result + chatId.hashCode()
+        result = 31 * result + messageId.hashCode()
+        result = 31 * result + messageEntityType.hashCode()
+        result = 31 * result + content.hashCode()
+        result = 31 * result + state.hashCode()
+        result = 31 * result + sender.hashCode()
+        result = 31 * result + sendTime.hashCode()
+        return result
+    }
+
 
 }

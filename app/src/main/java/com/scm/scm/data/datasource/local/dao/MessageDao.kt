@@ -5,11 +5,13 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.scm.scm.data.datasource.local.db.views.MessageModel
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
 import kotlinx.coroutines.flow.Flow
+import java.util.Date
 
 
 @Dao
@@ -23,6 +25,33 @@ interface MessageDao {
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(message: MessageEntity)
+
+    @Query("""
+        UPDATE messages SET 
+        messageId = :messageId,
+        messageType = :messageType,
+        content = :content,
+        state = :state,
+        mode = :mode , 
+        sendTime = :sendTime,
+        sendTimeInMillis = :sendTimeInMillis,
+        chatId = :chatId,
+        sender = :sender,
+        repliedToMessageId = :repliedToMessageId
+        WHERE localMessageId = :localMessageId
+    """)
+    suspend fun updateBasedLocalMessageId(messageId :String , messageType : MessageEntity.Type , content : String ,
+                       state : MessageEntity.State , mode : Boolean , sendTime : Date ,
+                       sendTimeInMillis : Long , chatId : String , sender : String ,
+                       repliedToMessageId : String?=null , localMessageId : String )
+
+    @Transaction
+    suspend fun updateBasedLocalMessageId(messageEntity: MessageEntity) {
+        updateBasedLocalMessageId(messageId = messageEntity.messageId , messageType = messageEntity.messageType , content = messageEntity.content,
+            state = messageEntity.state , mode = messageEntity.mode , sendTime = messageEntity.sendTime ,
+            sendTimeInMillis = messageEntity.sendTimeInMillis, chatId = messageEntity.chatId , sender = messageEntity.sender,
+            repliedToMessageId = messageEntity.repliedToMessageId , localMessageId = messageEntity.localMessageId)
+    }
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(vararg message: MessageEntity)

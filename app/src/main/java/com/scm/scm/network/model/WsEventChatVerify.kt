@@ -9,5 +9,7 @@ data class WsEventChatVerify(
     @SerializedName("ok")
     val ok: Boolean,
     @SerializedName("random")
-    val random: String
+    val random: String ,
+    @SerializedName("peer_id")
+    val peerId : String = ""
 )

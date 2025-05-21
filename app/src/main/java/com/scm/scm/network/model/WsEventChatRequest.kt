@@ -13,5 +13,7 @@ data class WsEventChatRequest(
     @SerializedName("public")
     val `public`: String,
     @SerializedName("random")
-    val random: String
+    val random: String ,
+    @SerializedName("peer_id")
+    val peerId : String = ""
 )

@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class UserEntity(
     @PrimaryKey(autoGenerate = true)
     var userId : Int = 0,
+    var userUuid : String = "",
     val scmNumber: String = "",
     var name: String = "",
     var username: String = "",
@@ -27,11 +28,14 @@ data class UserEntity(
                 username == other.username &&
                 publicKey == other.publicKey &&
                 isContacted.value == other.isContacted.value &&
-                status == other.status
+                status == other.status &&
+                userUuid == other.userUuid
     }
+
 
     override fun hashCode(): Int {
         var result = userId
+        result = 31 * result + userUuid.hashCode()
         result = 31 * result + scmNumber.hashCode()
         result = 31 * result + name.hashCode()
         result = 31 * result + username.hashCode()

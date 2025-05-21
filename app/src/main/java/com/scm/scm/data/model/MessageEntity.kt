@@ -36,11 +36,11 @@ data class MessageEntity(
     val messageType: Type = Type.TEXT,
     var content: String,
     var state: State = State.SENDING,
-    var mode: Int = 0, // we have to decide the value we have encrypted and plain mode // change name to encrypted
+    var mode: Boolean = true, // true encrypted false plain
     val sendTime: Date, // this send time is when the message acc from server
     val sendTimeInMillis: Long,
     @ColumnInfo(index = true) val chatId: String,
-    val sender: String , // sender scmNumber
+    val sender: String , // sender uuid
     var repliedToMessageId: String? = null , // the message that we replay to
     var localMessageId : String = UUID.randomUUID().toString()
 ) {
@@ -51,9 +51,9 @@ data class MessageEntity(
     enum class State(val value: Int) {
         SENDING(0) ,
         SENT(1), // single check
-        RECEIVE(2) , // when message get received
-        SEEN(3), // colored double check
-        EDITED(4) // if edited at is filled the state is edited -> take this state out and make it a separate field/
+        RECEIVE(2) , // when message get received    -------------------------------------------------------------------->  not implemented yet
+        SEEN(3), // colored double check  ------------------------------------------------------------------------------->  not implemented yet
+        EDITED(4) // if edited at is filled the state is edited -> take this state out and make it a separate field/ ---->  not implemented yet
     }
 
     override fun equals(other: Any?): Boolean {
@@ -71,18 +71,20 @@ data class MessageEntity(
     }
 
     override fun hashCode(): Int {
-        var result = super.hashCode()
-        result = 31 * result + id
+        var result = id
+        result = 31 * result + mode.hashCode()
+        result = 31 * result + sendTimeInMillis.hashCode()
         result = 31 * result + messageId.hashCode()
         result = 31 * result + messageType.hashCode()
         result = 31 * result + content.hashCode()
         result = 31 * result + state.hashCode()
-        result = 31 * result + mode
         result = 31 * result + sendTime.hashCode()
-        result = 31 * result + sendTimeInMillis.hashCode()
         result = 31 * result + chatId.hashCode()
         result = 31 * result + sender.hashCode()
+        result = 31 * result + (repliedToMessageId?.hashCode() ?: 0)
+        result = 31 * result + localMessageId.hashCode()
         return result
     }
+
 
 }

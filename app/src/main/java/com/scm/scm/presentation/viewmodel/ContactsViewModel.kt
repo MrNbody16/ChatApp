@@ -64,7 +64,7 @@ class ContactsViewModel(
             try {
                 _addNewContactStage.value = AddContactStages.ZSTAGE
                 val zstageRes = repo.requestZStage(scmNumber)
-                if(zstageRes == null) {
+                if(zstageRes == null){
                     _addNewContactStage.value = AddContactStages.ZSTAGE_FAILED
                     return@launch
                 }
@@ -94,10 +94,11 @@ class ContactsViewModel(
                     ChatEntity(
                         chatId = newChatRes.chatId,
                         chatName = name,
-                        participants = listOf(newUserEntity.scmNumber,(context as MainActivity).me.value.number),
+//                        participants = listOf(newUserEntity.scmNumber,(context as MainActivity).me.value.number), changed form this to bottom
+                        participants = listOf((context as MainActivity).me.value.uuid), // we have to add the peer user id later on
                         type = ChatEntity.Type.PEER,
                         state = ChatEntity.State.PENDING,
-                        creator = (context as MainActivity).me.value.number,
+                        creator = (context as MainActivity).me.value.uuid,
                         random = random
                     ))
                 val generatedColor =  BitMapSpecsEntity.extractBitmapSpecs(
@@ -106,7 +107,7 @@ class ContactsViewModel(
                     purpose = BitMapSpecsEntity.Purpose.PROFILE
                 )
                 // fix the color and profile items
-                repo.addProfiles(bitMapSpecsEntity = generatedColor.copy(bitmapRelatedId = newUserEntity.scmNumber))
+                repo.addProfiles(bitMapSpecsEntity = generatedColor.copy(bitmapRelatedId = newUserEntity.scmNumber)) // what about here ???
                 repo.addProfiles(bitMapSpecsEntity = generatedColor)
                 if(newUser > 0 && newChatInsert > 0) {
                     _addNewContactStage.value = AddContactStages.PENDING
