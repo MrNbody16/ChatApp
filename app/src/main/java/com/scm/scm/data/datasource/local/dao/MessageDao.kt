@@ -18,7 +18,7 @@ import java.util.Date
 interface MessageDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(message : MessageEntity)
+    suspend fun insert(message : MessageEntity) : Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(vararg messages : MessageEntity): Array<Long>

@@ -16,8 +16,8 @@ data class ChatEntity(
     var isCleared: Boolean = false,
     var state : State = State.REQUESTED,
     var creator : String = "", // scm number of the creator
-    var description : String = "" ,
-    var random : String = "",
+    var description : String = "",
+    var psk : String = "",
 ) {
 
     @Ignore var participant: List<UserEntity> = emptyList<UserEntity>()
@@ -38,7 +38,7 @@ data class ChatEntity(
                 chatName == other.chatName &&
                 isCleared == other.isCleared &&
                 state.value == other.state.value &&
-                random == other.random &&
+                psk == other.psk &&
                 description == other.description &&
                 isCleared == other.isCleared
     }
@@ -53,7 +53,7 @@ data class ChatEntity(
         result = 31 * result + state.hashCode()
         result = 31 * result + creator.hashCode()
         result = 31 * result + description.hashCode()
-        result = 31 * result + random.hashCode()
+        result = 31 * result + psk.hashCode()
         return result
     }
 

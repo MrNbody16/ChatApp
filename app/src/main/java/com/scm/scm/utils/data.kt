@@ -260,7 +260,7 @@ object data {
 //                        list.toTypedArray()
 //                    } else arrayOf<Int>(),
                     state = MessageEntity.State.values().random(),
-                    mode = Random.nextInt(0, 2),
+                    mode = Random.nextBoolean(),
                     sendTime = sendTime,
                     sendTimeInMillis = sendTime.time,
                     chatId = chat.chatId,
@@ -343,7 +343,7 @@ object data {
                     messageType = MessageEntity.Type.TEXT, // Let's keep replies text-based for simplicity
                     content = generateRandomString(Random.nextInt(10, 50)),
                     state = MessageEntity.State.SENT,
-                    mode = 0,
+                    mode = true,
                     sendTime = sendTime,
                     sendTimeInMillis = sendTime.time,
                     chatId = chat.chatId,

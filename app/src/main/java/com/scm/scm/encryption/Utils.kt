@@ -16,6 +16,8 @@ fun stringToBase64UrlSafe(input : String) : String {
     return Base64.encodeToString(data , Base64.URL_SAFE or Base64.NO_WRAP)
 }
 
+
+
 fun sha256(input: String): String {
     val bytes = input.toByteArray(Charsets.UTF_8)
     val digest = MessageDigest.getInstance("SHA-256").digest(bytes)

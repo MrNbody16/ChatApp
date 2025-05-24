@@ -8,8 +8,8 @@ data class WsEventChatVerify(
     val chatId: String,
     @SerializedName("ok")
     val ok: Boolean,
-    @SerializedName("random")
-    val random: String ,
+//    @SerializedName("random")
+//    val random: String ,
     @SerializedName("peer_id")
     val peerId : String = ""
 )

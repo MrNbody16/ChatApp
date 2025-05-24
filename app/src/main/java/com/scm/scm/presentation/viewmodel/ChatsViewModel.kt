@@ -209,7 +209,8 @@ class ChatsViewModel(
                 repliedToMessageId = replyTo?.messageId
             )
 
-            val encContent = AES256CBC.encrypt(content , chat.value.chat.random)
+            val encContent = AES256CBC.encrypt(content , chat.value.chat.psk)
+            // we have to create a send service that only it sends the data to server because we can eliminate the extra spamming
             val sendNewMessageRequest = SendNewMessageRequest(
                 chatId = chatId,
                 content = MessageContent.TextMessage(encContent),
@@ -331,15 +332,10 @@ class ChatsViewModel(
                     }
                     val userItem = user.first()
                     val newRandom = if(!state)null else{
-                        val exRandom = chat.value.chat.random
-                        val randomSt = exRandom + generateRandomString(15)
-                        psk = sha256(randomSt)
-
                         val peerPublic = ECDHUtils.decodePublicKeyFromBase64(userItem.user.publicKey)
                         val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)
-                        val sharedSecret = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
-                        val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
-                        ECDHUtils.encryptWithAes(aesKey , psk)
+                        val psk = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
+                        AES256CBC.encrypt(ECDHUtils.convertSharedSecretToBase64(psk), sha256("${me.username}${me.password}"))
                     }
                     val response = chatsRepo.verifyChat(state, chat.value.chat.chatId, newRandom)
                     if (response == null) {
@@ -353,7 +349,7 @@ class ChatsViewModel(
                     }
                     if (response.message.contains("successfully")) {
                         _uiEvents.send(UiState.Success("User verified successfully"))
-                        chatsRepo.updateChat(chat.value.chat.copy(state = ChatEntity.State.APPROVED , random = psk))
+                        chatsRepo.updateChat(chat.value.chat.copy(state = ChatEntity.State.APPROVED , psk = psk))
                         chatsRepo.updateUser(userItem.user.copy(isContacted = UserEntity.ContactStates.CONTACTED))
                     } else {
                         _uiEvents.send(UiState.Error("Could not verify this chat"))

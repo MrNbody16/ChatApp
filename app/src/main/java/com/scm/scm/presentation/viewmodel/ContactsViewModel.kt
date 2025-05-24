@@ -10,6 +10,7 @@ import com.scm.scm.data.model.UserEntity
 import com.scm.scm.data.repository.ContactsRepo
 import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDHUtils
+import com.scm.scm.encryption.sha256
 import com.scm.scm.network.model.ExceptionResponse
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.Logger
@@ -19,7 +20,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 class ContactsViewModel(
     private val context : Context
@@ -72,11 +72,9 @@ class ContactsViewModel(
                 val me = (context as MainActivity).me.value
                 val peerPublic = ECDHUtils.decodePublicKeyFromBase64(zstageRes.public)
                 val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)
-                val sharedSecret = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
-                val aesKey = ECDHUtils.deriveAesKeyFromSecret(sharedSecret)
-                val random = generateRandomString(15)
-                val encryptedRandom = ECDHUtils.encryptWithAes(aesKey , random)
-                val newChatRes = repo.requestChat(scmNumber , encryptedRandom)
+                val psk = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
+                val encryptedPsk = AES256CBC.encrypt(ECDHUtils.convertSharedSecretToBase64(psk), sha256("${me.username}${me.password}"))
+                val newChatRes = repo.requestChat(scmNumber , encryptedPsk)
                 if(newChatRes == null) {
                     // for now we only display failed status
                     _addNewContactStage.value = AddContactStages.FAILED
@@ -94,12 +92,11 @@ class ContactsViewModel(
                     ChatEntity(
                         chatId = newChatRes.chatId,
                         chatName = name,
-//                        participants = listOf(newUserEntity.scmNumber,(context as MainActivity).me.value.number), changed form this to bottom
                         participants = listOf((context as MainActivity).me.value.uuid), // we have to add the peer user id later on
                         type = ChatEntity.Type.PEER,
                         state = ChatEntity.State.PENDING,
                         creator = (context as MainActivity).me.value.uuid,
-                        random = random
+                        psk = ECDHUtils.convertSharedSecretToBase64(psk)
                     ))
                 val generatedColor =  BitMapSpecsEntity.extractBitmapSpecs(
                     bitmap = generateColoredBitmap(width = 240, height = 240),

@@ -2,11 +2,13 @@ package com.scm.scm.network
 
 import com.scm.scm.network.model.ActivateRequest
 import com.scm.scm.network.model.ActivateResponse
+import com.scm.scm.network.model.ChatListResponse
 import com.scm.scm.network.model.CreateNewSessionRequest
 import com.scm.scm.network.model.CreateNewSessionResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
 import com.scm.scm.network.model.MeResponse
+import com.scm.scm.network.model.MessagesResponse
 import com.scm.scm.network.model.RequestNewChatRequest
 import com.scm.scm.network.model.RequestNewChatResponse
 import com.scm.scm.network.model.ZstageRequest
@@ -45,11 +47,18 @@ interface ApiService {
     @POST("message/send")
     suspend fun sendNewMessage(@Body sendRequest: SendNewMessageRequest): Response<SendNewMessageResponse>
 
+    @POST("message/list")
+    suspend fun messages() : Response<MessagesResponse>
+
     @GET("me")
     suspend fun getUserData(): Response<MeResponse>
 
     @GET("session/list")
     suspend fun sessionList() : Response<SessionListResponse>
+
+
+    @GET("chat/list")
+    suspend fun chats() : Response<ChatListResponse>
 
 
 

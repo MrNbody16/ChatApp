@@ -16,17 +16,11 @@ object RetrofitClient {
     object Constants {
         val BASE_URL = "https://195.160.221.79:18000/api/"
     }
-
-
-
-
     private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl(Constants.BASE_URL)
         .client(Initialize.okHttpClient)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-
     val apiService: ApiService = retrofit.create(ApiService::class.java)
-
 }

@@ -54,6 +54,10 @@ object ECDHUtils{
         return keyAgreement.generateSecret()
     }
 
+    fun convertSharedSecretToBase64(psk : ByteArray) : String {
+        return android.util.Base64.encodeToString(psk , android.util.Base64.NO_WRAP)
+    }
+
     fun deriveAesKeyFromSecret(secret: ByteArray): SecretKey {
         val sha256 = MessageDigest.getInstance("SHA-256")
         val keyBytes = sha256.digest(secret) // 256-bit key
