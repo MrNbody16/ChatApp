@@ -6,6 +6,6 @@ import com.google.gson.annotations.SerializedName
 data class RequestNewChatRequest(
     @SerializedName("number")
     var number: String = "",
-    @SerializedName("random")
+    @SerializedName("psk")
     var random: String = ""
 )
