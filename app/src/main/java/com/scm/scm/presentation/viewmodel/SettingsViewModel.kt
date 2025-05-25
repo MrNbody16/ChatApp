@@ -33,7 +33,7 @@ class SettingsViewModel(
     val userStatus = _mainUserStatus.asStateFlow()
 
     val mainUserProfile = combine(_mainUserProfile, _profileBitmapColors) { mup, pbc ->
-        ProfileModel(file = mup, bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.number })
+        ProfileModel(file = mup, bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.uuid })
     }.distinctUntilChanged()
         .stateIn(
             viewModelScope,

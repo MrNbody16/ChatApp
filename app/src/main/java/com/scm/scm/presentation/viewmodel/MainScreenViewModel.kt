@@ -104,8 +104,9 @@ class MainScreenViewModel(
     val mainUserProfile = combine(_mainUserProfile, _profileBitmapColors) { mup, pbc ->
         ProfileModel(
             file = mup,
-            bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.number })
-    }.distinctUntilChanged()
+            bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.uuid })
+    }
+        .distinctUntilChanged()
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
@@ -162,7 +163,7 @@ class MainScreenViewModel(
                 }
             }
             launch {
-                dbRepo.getFileAsFlow(mainUser.value.number, FileItemEntity.Purpose.PROFILE)
+                dbRepo.getFileAsFlow(mainUser.value.uuid, FileItemEntity.Purpose.PROFILE)
                     .collect {
                         _mainUserProfile.value = it
                     }
@@ -210,17 +211,17 @@ class MainScreenViewModel(
                     reqRes.private,
                     sha256("${meValue.username}${meValue.password}")
                 )
+                val meUserEntity = UserEntity(
+                    userUuid = reqRes.uuid,
+                    scmNumber = reqRes.number,
+                    username = reqRes.username,
+                    name = reqRes.name,
+                    isContacted = UserEntity.ContactStates.SELF,
+                    publicKey = reqRes.public,
+                    status = ""
+                )
+                dbRepo.upsertMessageByMessageId(meUserEntity)
                 if (dbRepo.getSingleSpecs(reqRes.uuid) == null) {
-                    val meUserEntity = UserEntity(
-                        userUuid = reqRes.uuid,
-                        scmNumber = reqRes.number,
-                        username = reqRes.username,
-                        name = reqRes.name,
-                        isContacted = UserEntity.ContactStates.SELF,
-                        publicKey = reqRes.public,
-                        status = ""
-                    )
-                    dbRepo.insertMe(meUserEntity)
                     dbRepo.insertProfile(
                         BitMapSpecsEntity.extractBitmapSpecs(
                             bitmap = generateColoredBitmap(

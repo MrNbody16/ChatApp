@@ -36,5 +36,16 @@ class MainVmRepo(override val context: Context) : Repository {
         BitMapSpecsEntity.Purpose.PROFILE)
     suspend fun insertMe(me : UserEntity) = db.userDao().insert(me)
     suspend fun getUserByIdUiUser(uuid : String) = db.userDao().getUserByIdUiUser(uuid)
+
+    suspend fun upsertMessageByMessageId(user: UserEntity) {
+        val existing = db.userDao().getUserByIdUiUser(user.userUuid)
+        if (existing != null) {
+            user.userId = existing.user.userId // retain primary key for update
+            db.userDao().update(user)
+        } else {
+            db.userDao().insert(user)
+        }
+    }
+
     suspend fun insertUser(user : UserEntity) = db.userDao().insert(user)
 }

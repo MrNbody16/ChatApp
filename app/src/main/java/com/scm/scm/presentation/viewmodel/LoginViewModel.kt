@@ -10,6 +10,7 @@ import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Logger
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -42,7 +43,6 @@ class LoginViewModel(
                     return@launch
                 }
                 DataStoreActions.saveJwt(context , reqRes.token)
-                Logger.i("/me" , reqRes.token)
                 if (reqRes.action.equals("/api/auth/activate")) {
                     // wee needed to activate
                     this@LoginViewModel.username = username
@@ -51,6 +51,7 @@ class LoginViewModel(
                 } else if (reqRes.action.equals("/api/me")) { // login approved
 
 
+                    delay(100)
                     val sessionList = netRepo.sessions()
 
                     if(sessionList == null){
