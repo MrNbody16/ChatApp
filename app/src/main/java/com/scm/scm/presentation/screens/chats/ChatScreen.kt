@@ -670,7 +670,7 @@ fun ChatScreen(
                                 message = message, chatType = chat.type,
                                 showProfile = chat.type != ChatEntity.Type.PEER,
                                 position =
-                                    if (message.senderInfo!!.user.scmNumber == me.number)
+                                    if (message.senderInfo!!.user.userUuid == me.uuid)
                                         MessageTextPosition.RIGHT
                                     else MessageTextPosition.LEFT,
                                 onReplayAction = { replayOnMessage ->
@@ -733,7 +733,7 @@ fun ChatScreen(
                             .padding(16.dp)
                     ) {
                         if(chat.state != ChatEntity.State.PENDING)
-                        FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED) {
+                            FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED) {
                             Column(
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally
@@ -792,7 +792,7 @@ fun ChatScreen(
                             }
                         }
                         if(chat.state != ChatEntity.State.REQUESTED)
-                        FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.PENDING) {
+                            FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.PENDING) {
                             Column(
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally

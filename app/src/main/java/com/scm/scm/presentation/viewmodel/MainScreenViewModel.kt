@@ -13,6 +13,7 @@ import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageCountModel
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.ProfileModel
@@ -204,10 +205,33 @@ class MainScreenViewModel(
                     // maybe the response is null
                     return@launch
                 }
+
                 val private = AES256CBC.decrypt(
                     reqRes.private,
                     sha256("${meValue.username}${meValue.password}")
                 )
+                if(dbRepo.getSingleSpecs(reqRes.uuid) == null) {
+                    val meUserEntity = UserEntity(
+                        userUuid = reqRes.uuid ,
+                        scmNumber = reqRes.number ,
+                        username = reqRes.username ,
+                        name = reqRes.name ,
+                        isContacted = UserEntity.ContactStates.SELF,
+                        publicKey = reqRes.public,
+                        status = ""
+                    )
+                    dbRepo.insertMe(meUserEntity)
+                    dbRepo.insertProfile(
+                        BitMapSpecsEntity.extractBitmapSpecs(
+                            bitmap = generateColoredBitmap(
+                                width = 240,
+                                height = 240
+                            ),
+                            relatedId = meUserEntity.userUuid,
+                            purpose = BitMapSpecsEntity.Purpose.PROFILE
+                        )
+                    )
+                }
                 DataStoreActions.saveMe(
                     context,
                     reqRes.copy(public = reqRes.public, private = private)
@@ -280,15 +304,13 @@ class MainScreenViewModel(
                         return@launch
                     }
                     val gson = Gson()
+
                     messagesResponse.messages?.forEach {
-                        val newMessageRequest = gson.fromJson(
-                            it.content,
-                            WsEventNewMessage::class.java
-                        )
+
 
                         val messageContent = gson.fromJson(
-                            newMessageRequest.content,
-                            when (newMessageRequest.messageType) {
+                            it.content,
+                            when (it.messageType) {
                                 0 -> {
                                     MessageContent.TextMessage::class.java
                                 }
@@ -320,7 +342,7 @@ class MainScreenViewModel(
                                 else -> {
                                     Logger.e(
                                         "MainViewModel",
-                                        newMessageRequest.content.toString(),
+                                        it.content.toString(),
                                         Exception("unknown messageType ")
                                     )
                                     MessageContent.Error()::class.java
@@ -331,19 +353,19 @@ class MainScreenViewModel(
                         val message = when (messageContent) {
                             is MessageContent.TextMessage -> {
                                 MessageEntity(
-                                    messageId = newMessageRequest.messageId,
+                                    messageId = it.messageId,
                                     messageType = MessageEntity.Type.TEXT,
-                                    content = if (newMessageRequest.encrypted) AES256CBC.decrypt(
+                                    content = if (true) AES256CBC.decrypt(
                                         messageContent.text,
                                         chat.psk
                                     ) else messageContent.text,
                                     state = MessageEntity.State.RECEIVE,
-                                    mode = true,
-                                    sendTime = Date(newMessageRequest.createdAt.toLong()),
-                                    sendTimeInMillis = newMessageRequest.createdAt.toLong(),
-                                    chatId = newMessageRequest.chatId,
-                                    sender = newMessageRequest.author,
-                                    repliedToMessageId = newMessageRequest.reply,
+                                    mode = true, //newMessageRequest.encrypted
+                                    sendTime = Date(it.createdAt.toLong()),
+                                    sendTimeInMillis = it.createdAt.toLong(),
+                                    chatId = it.chatId,
+                                    sender = it.author,
+                                    repliedToMessageId = it.reply,
                                     localMessageId = "",
                                 )
                             }
@@ -351,38 +373,38 @@ class MainScreenViewModel(
                             is MessageContent.Photo -> {
                                 Logger.i(
                                     "MainViewModel",
-                                    " MessageType.Photo : $newMessageRequest"
+                                    " MessageType.Photo : $it"
                                 )
                                 MessageEntity(
-                                    messageId = newMessageRequest.messageId,
+                                    messageId = it.messageId,
                                     messageType = MessageEntity.Type.TEXT,
-                                    content = if (newMessageRequest.encrypted) AES256CBC.decrypt(
+                                    content = if (it.encrypted) AES256CBC.decrypt(
                                         messageContent.text,
                                         chat.psk
                                     ) else messageContent.text,
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true,
-                                    sendTime = Date(newMessageRequest.createdAt.toLong()),
-                                    sendTimeInMillis = newMessageRequest.createdAt.toLong(),
-                                    chatId = newMessageRequest.chatId,
-                                    sender = newMessageRequest.author,
-                                    repliedToMessageId = newMessageRequest.reply,
+                                    sendTime = Date(it.createdAt.toLong()),
+                                    sendTimeInMillis = it.createdAt.toLong(),
+                                    chatId = it.chatId,
+                                    sender = it.author,
+                                    repliedToMessageId = it.reply,
                                     localMessageId = "",
                                 )
                             }
 
                             else -> {
                                 MessageEntity(
-                                    messageId = newMessageRequest.messageId,
+                                    messageId = it.messageId,
                                     messageType = MessageEntity.Type.TEXT,
                                     content = "Unsupported message type",
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true,
-                                    sendTime = Date(newMessageRequest.createdAt.toLong()),
-                                    sendTimeInMillis = newMessageRequest.createdAt.toLong(),
-                                    chatId = newMessageRequest.chatId,
-                                    sender = newMessageRequest.author,
-                                    repliedToMessageId = newMessageRequest.reply,
+                                    sendTime = Date(it.createdAt.toLong()),
+                                    sendTimeInMillis = it.createdAt.toLong(),
+                                    chatId = it.chatId,
+                                    sender = it.author,
+                                    repliedToMessageId = it.reply,
                                     localMessageId = "",
                                 )
                             }

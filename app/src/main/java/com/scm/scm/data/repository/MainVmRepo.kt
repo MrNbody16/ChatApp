@@ -6,6 +6,7 @@ import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.UserEntity
 
 class MainVmRepo(override val context: Context) : Repository {
 
@@ -33,4 +34,6 @@ class MainVmRepo(override val context: Context) : Repository {
     suspend fun insertProfile(bitmap : BitMapSpecsEntity)= db.bitMapsDao().insertSpec(bitmap)
     suspend fun getSingleSpecs(realtedId : String ) = db.bitMapsDao().getSingleSpecs(realtedId ,
         BitMapSpecsEntity.Purpose.PROFILE)
+    suspend fun insertMe(me : UserEntity) = db.userDao().insert(me)
+    suspend fun getUserByIdUiUser(uuid : String) = db.userDao().getUserByIdUiUser(uuid)
 }

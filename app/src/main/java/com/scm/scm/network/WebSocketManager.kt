@@ -284,12 +284,12 @@ class WebSocketManager(
                                                         MessageEntity(
                                                             messageId = newMessageRequest.messageId,
                                                             messageType = MessageEntity.Type.TEXT,
-                                                            content = if (newMessageRequest.encrypted) AES256CBC.decrypt(
+                                                            content = if (true) AES256CBC.decrypt( //newMessageRequest.encrypted
                                                                 messageContent.text,
                                                                 chat.psk
                                                             ) else messageContent.text,
                                                             state = MessageEntity.State.RECEIVE,
-                                                            mode = true,
+                                                            mode = true, //newMessageRequest.encrypted
                                                             sendTime = Date(newMessageRequest.createdAt.toLong()),
                                                             sendTimeInMillis = newMessageRequest.createdAt.toLong(),
                                                             chatId = newMessageRequest.chatId,

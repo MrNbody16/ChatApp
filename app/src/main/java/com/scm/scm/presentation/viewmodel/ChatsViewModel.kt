@@ -242,8 +242,6 @@ class ChatsViewModel(
             }
             sendTime = Calendar.getInstance().time
             chatsRepo.updateMessageWithLocalMessageId(newMessage.copy(state = MessageEntity.State.SENT , messageId = sendResponse.messageId , sendTime = sendTime , sendTimeInMillis = sendTime.time))
-            /*if (!files.isNullOrEmpty())
-                chatsRepo.sendMessageFiles(*files.toTypedArray())*/
             chatsRepo.insertLastMessage(LastMessageEntity.convert(newMessage).also { it.state =
                 MessageEntity.State.SENT;it.messageId = sendResponse.messageId;it.sendTime = sendTime;it.sendTimeMillis = sendTime.time})
         }
