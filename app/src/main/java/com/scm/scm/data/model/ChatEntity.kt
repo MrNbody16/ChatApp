@@ -24,7 +24,11 @@ data class ChatEntity(
     companion object {
         fun List<UserEntity>.getPeer(me : MeModel , type : ChatEntity.Type = ChatEntity.Type.PEER) : UserEntity? {
             return if(type == ChatEntity.Type.PEER) {
-                this.find { it.userUuid != me.uuid }
+                for (entity in this) {
+                    if(entity.userUuid != me.uuid)
+                        return entity
+                }
+                null
             } else null
         }
     }

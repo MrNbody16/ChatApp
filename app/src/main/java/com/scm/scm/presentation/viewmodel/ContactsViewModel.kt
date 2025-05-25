@@ -86,13 +86,14 @@ class ContactsViewModel(
                    scmNumber = scmNumber ,
                    username = name ,
                    isContacted = UserEntity.ContactStates.PENDING ,
+                   userUuid = newChatRes.peerId
                )
                 val newUser = repo.newContact(newUserEntity)
                 val newChatInsert = repo.createNewLocalChat(
                     ChatEntity(
                         chatId = newChatRes.chatId,
                         chatName = name,
-                        participants = listOf((context as MainActivity).me.value.uuid , newUserEntity.scmNumber), // we have to add the peer user id later on
+                        participants = listOf((context as MainActivity).me.value.uuid , newChatRes.peerId), // we have to add the peer user id later on
                         type = ChatEntity.Type.PEER,
                         state = ChatEntity.State.PENDING,
                         creator = (context as MainActivity).me.value.uuid,
@@ -104,7 +105,7 @@ class ContactsViewModel(
                     purpose = BitMapSpecsEntity.Purpose.PROFILE
                 )
                 // fix the color and profile items
-                repo.addProfiles(bitMapSpecsEntity = generatedColor.copy(bitmapRelatedId = newUserEntity.scmNumber)) // what about here ???
+                repo.addProfiles(bitMapSpecsEntity = generatedColor.copy(bitmapRelatedId = newChatRes.peerId)) // what about here ???
                 repo.addProfiles(bitMapSpecsEntity = generatedColor)
                 if(newUser > 0 && newChatInsert > 0) {
                     _addNewContactStage.value = AddContactStages.PENDING

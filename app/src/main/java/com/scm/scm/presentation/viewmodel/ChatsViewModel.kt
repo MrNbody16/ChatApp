@@ -331,7 +331,23 @@ class ChatsViewModel(
                         )
                         return@launch
                     }
-                    val userItem = user.find { it.user.userUuid != me.uuid }!!
+                    /*var userItem : ProfiledUser? = null
+                    for(usrItem in user) {
+                        if(usrItem.user.userUuid != me.uuid) {
+                            userItem = usrItem
+                            break
+                        }
+                    }*/
+                    val userItem = user.firstOrNull { it.user.userUuid != me.uuid }
+                    if(userItem == null) {
+                        _uiEvents.send(UiState.Error("Something went wrong"))
+                        Logger.e(
+                            TAG,
+                            "updateChatApproveState",
+                            Exception("Cannot find the user form chat.participants")
+                        )
+                        return@launch
+                    }
                     val enkPsk = if(!state)null else{
                         val peerPublic = ECDHUtils.decodePublicKeyFromBase64(userItem.user.publicKey)
                         val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)

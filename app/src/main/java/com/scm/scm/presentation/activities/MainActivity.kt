@@ -27,6 +27,7 @@ import com.scm.scm.broadcasts.BootReceiver
 import com.scm.scm.broadcasts.connectivityObserver.ConnectivityObserver
 import com.scm.scm.broadcasts.connectivityObserver.NetworkConnectivityObserver
 import com.scm.scm.data.datasource.local.db.AppDatabase
+import com.scm.scm.data.model.ChatEntity.Companion.getPeer
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.domain.model.Emoji
 import com.scm.scm.encryption.AES256CBC
@@ -40,6 +41,7 @@ import com.scm.scm.presentation.viewmodel.MainScreenViewModel
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -116,6 +118,26 @@ class MainActivity : ComponentActivity() {
                 println("fuck you " + dc)
             } catch (e : Exception) {
                 e.printStackTrace()
+            }
+        }*/
+/*
+        lifecycleScope.launch(Dispatchers.IO) {
+            while (true) {
+                val db = AppDatabase.getInstance(this@MainActivity)
+//                val chats = db.chatDao().getChatWithUsers("536b2606-2854-472a-8d4f-0e7603313bf8")
+//                chats.participant.forEach {
+//                    println("UserData $it")
+//                }
+                val chat =
+                    db.chatDao().getChatWithUsers("536b2606-2854-472a-8d4f-0e7603313bf8")
+                val peerUser =
+                    chat.participant.first()
+//                println("UserData $peerUser")
+//                println("UserData ${chat.participant}")
+//                println("UserData ${me.value}")
+                println("UserData ${chat.participant.firstOrNull { it.userUuid != me.value.uuid }}")
+                println("selected UserData ${chat.participant.getPeer(me.value)}")
+                delay(5000)
             }
         }*/
 
