@@ -5,6 +5,7 @@ import com.google.gson.Gson
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.ChatEntity.Companion.getPeer
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
@@ -176,8 +177,12 @@ class WebSocketManager(
 
                                         scope.launch(Dispatchers.IO) {
                                             database.chatDao().insert(newChat)
-                                            database.lastMessageDao().insert(LastMessageEntity.chatRequestMessage(newChat.chatId ,
-                                                false , user.name , chatRequest.peerId))
+                                            database.lastMessageDao().insert(
+                                                LastMessageEntity.chatRequestMessage(
+                                                    newChat.chatId,
+                                                    false, user.name, chatRequest.peerId
+                                                )
+                                            )
                                             database.userDao().insert(user)
                                             database.bitMapsDao().also {
                                                 it.insertSpec(generatedColorChat)
@@ -199,53 +204,62 @@ class WebSocketManager(
                                         val chat =
                                             database.chatDao().getChatWithUsers(chatVerify.chatId)
                                         val peerUser =
-                                            chat.participant.first()
-                                        // we use our private and peer public to decrypt the psk
-                                        val peerPublicKey =
-                                            ECDHUtils.decodePublicKeyFromBase64(peerUser.publicKey)
-                                        val mePrivateKey =
-                                            ECDHUtils.decodePrivateKeyFromBase64(me.value.private)
-                                        val pskSecret = ECDHUtils.generateSharedSecret(
-                                            mePrivateKey,
-                                            peerPublicKey
-                                        )
-                                        val profile = database.bitMapsDao().getSingleSpecs(
-                                            relatedId = peerUser.scmNumber,
-                                            purpose = BitMapSpecsEntity.Purpose.PROFILE
-                                        )
+                                            chat.participant.getPeer(me.value)
 
-                                        scope.launch(Dispatchers.IO) {
-                                            database.chatDao().update(
-                                                chat.copy(
-                                                    psk = ECDHUtils.convertSharedSecretToBase64(pskSecret),
-                                                    state = ChatEntity.State.APPROVED,
-                                                    participants = listOf(
-                                                        me.value.uuid,
+                                        if (peerUser != null) {
+                                            // we use our private and peer public to decrypt the psk
+                                            val peerPublicKey =
+                                                ECDHUtils.decodePublicKeyFromBase64(peerUser.publicKey)
+                                            val mePrivateKey =
+                                                ECDHUtils.decodePrivateKeyFromBase64(me.value.private)
+                                            val pskSecret = ECDHUtils.generateSharedSecret(
+                                                mePrivateKey,
+                                                peerPublicKey
+                                            )
+                                            val profile = database.bitMapsDao().getSingleSpecs(
+                                                relatedId = peerUser.userUuid,
+                                                purpose = BitMapSpecsEntity.Purpose.PROFILE
+                                            )
+
+                                            scope.launch(Dispatchers.IO) {
+                                                database.chatDao().update(
+                                                    chat.copy(
+                                                        psk = ECDHUtils.convertSharedSecretToBase64(
+                                                            pskSecret
+                                                        ),
+                                                        state = ChatEntity.State.APPROVED,
+                                                        participants = listOf(
+                                                            me.value.uuid,
+                                                            chatVerify.peerId
+                                                        )
+                                                    )
+                                                )
+                                                peerUser?.let {
+                                                    database.userDao().update(
+                                                        it.copy(
+                                                            isContacted = UserEntity.ContactStates.CONTACTED,
+                                                            userUuid = chatVerify.peerId
+                                                        )
+                                                    )
+                                                }
+                                                database.lastMessageDao().insert(
+                                                    LastMessageEntity.chatRequestMessage(
+                                                        chat.chatId,
+                                                        false,
+                                                        peerUser.name,
                                                         chatVerify.peerId
                                                     )
                                                 )
-                                            )
-                                            peerUser?.let {
-                                                database.userDao().update(
-                                                    it.copy(
-                                                        isContacted = UserEntity.ContactStates.CONTACTED,
-                                                        userUuid = chatVerify.peerId
-                                                    )
-                                                )
+                                                profile?.let {
+                                                    database.bitMapsDao()
+                                                        .insertSpec(it.copy(bitmapRelatedId = chatVerify.peerId))
+                                                }
+                                                scope.launch(Dispatchers.Main) {
+                                                    notificationHandler()
+                                                }
                                             }
-                                            database.lastMessageDao().insert(LastMessageEntity.chatRequestMessage(
-                                                chat.chatId ,
-                                                false ,
-                                                peerUser.name ,
-                                                chatVerify.peerId
-                                            ))
-                                            profile?.let {
-                                                database.bitMapsDao()
-                                                    .insertSpec(it.copy(bitmapRelatedId = chatVerify.peerId))
-                                            }
-                                            scope.launch(Dispatchers.Main) {
-                                                notificationHandler()
-                                            }
+                                        } else {
+                                            Logger.e(TAG , "update.chat.verify" , Exception("Peer is null in db ${chatVerify.peerId}"))
                                         }
                                     }
 
@@ -258,15 +272,40 @@ class WebSocketManager(
                                         val messageContent = gson.fromJson(
                                             newMessageRequest.content,
                                             when (newMessageRequest.messageType) {
-                                                0 -> { MessageContent.TextMessage::class.java }
-                                                1 -> { MessageContent.Photo::class.java }
-                                                2 -> { MessageContent.Voice::class.java }
-                                                3 -> { MessageContent.Music::class.java }
-                                                4 -> { MessageContent.Video::class.java }
-                                                5 -> { MessageContent.File::class.java }
-                                                6 -> { MessageContent.Call::class.java }
+                                                0 -> {
+                                                    MessageContent.TextMessage::class.java
+                                                }
+
+                                                1 -> {
+                                                    MessageContent.Photo::class.java
+                                                }
+
+                                                2 -> {
+                                                    MessageContent.Voice::class.java
+                                                }
+
+                                                3 -> {
+                                                    MessageContent.Music::class.java
+                                                }
+
+                                                4 -> {
+                                                    MessageContent.Video::class.java
+                                                }
+
+                                                5 -> {
+                                                    MessageContent.File::class.java
+                                                }
+
+                                                6 -> {
+                                                    MessageContent.Call::class.java
+                                                }
+
                                                 else -> {
-                                                    Logger.e(TAG , newMessageRequest.content.toString() , Exception("unknown messageType "))
+                                                    Logger.e(
+                                                        TAG,
+                                                        newMessageRequest.content.toString(),
+                                                        Exception("unknown messageType ")
+                                                    )
                                                     MessageContent.Error()::class.java
                                                 }
                                             }
@@ -298,6 +337,7 @@ class WebSocketManager(
                                                             localMessageId = "",
                                                         )
                                                     }
+
                                                     is MessageContent.Photo -> {
                                                         Logger.i(
                                                             TAG,
@@ -320,6 +360,7 @@ class WebSocketManager(
                                                             localMessageId = "",
                                                         )
                                                     }
+
                                                     else -> {
                                                         MessageEntity(
                                                             messageId = newMessageRequest.messageId,
@@ -344,12 +385,15 @@ class WebSocketManager(
                                                 }
                                                 if (database.messageDao().insert(message) > 0) {
                                                     database.lastMessageDao().insert(
-                                                        LastMessageEntity.convert(message))
+                                                        LastMessageEntity.convert(message)
+                                                    )
                                                     // send notification with the message content message
                                                     notificationHandler()
                                                 } else {
-                                                    Logger.e(TAG , "new message websocket",
-                                                        Exception("message failed to insert"))
+                                                    Logger.e(
+                                                        TAG, "new message websocket",
+                                                        Exception("message failed to insert")
+                                                    )
                                                 }
                                             }
                                     }

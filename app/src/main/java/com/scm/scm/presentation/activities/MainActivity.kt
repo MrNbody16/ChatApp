@@ -29,6 +29,7 @@ import com.scm.scm.broadcasts.connectivityObserver.NetworkConnectivityObserver
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.domain.model.Emoji
+import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.ECDSAUtils
 import com.scm.scm.encryption.sha256
@@ -93,6 +94,31 @@ class MainActivity : ComponentActivity() {
         }
             .onEach { _me.value = it }
             .launchIn(lifecycleScope)
+
+
+ /*       lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val txt = "DO4stG8WOqWNfbiw3r29JxmQjpr4jXlO08J5scS1NTL7xsaDso6d/itRiNHJjTxJ"
+                val db = AppDatabase.getInstance(this@MainActivity)
+                val chats = db.chatDao().getChatByIdSingle("fb60e437-80b6-4c19-a1fa-ca06cf4bdad2")
+                val txt1 = "hello fucker"
+//                val ec1 = AES256CBC.encrypt(txt1 , chats.psk)
+//                println("fuck you " + ec1)
+//                try {
+//                    println("fuck you " + AES256CBC.decrypt(ec1, chats.psk))
+//                } catch (e : Exception) {
+//                    e.printStackTrace()
+//                }
+                val x =AES256CBC.decrypt(
+                    "/Q0qH/wlyazg6+k9PuYC6AG8P3ug5y4aioZ0e6Eq3OPmLyqDj6fuYYLaEnF8cm9woI5ONc5oCfRIR6h2yF72wQCP8sv79XLV1TOgKFtwh2Q=",
+                    sha256("midas1234"))
+                val dc = AES256CBC.decrypt(txt, x)
+                println("fuck you " + dc)
+            } catch (e : Exception) {
+                e.printStackTrace()
+            }
+        }*/
+
 
         setContent {
             val status by NetworkConnectivityObserver(applicationContext).observe()

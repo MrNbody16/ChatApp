@@ -217,7 +217,7 @@ class ChatsViewModel(
             // we have to create a send service that only it sends the data to server because we can eliminate the extra spamming
             val sendNewMessageRequest = SendNewMessageRequest(
                 chatId = chatId,
-                content = MessageContent.TextMessage(if(newMessage.mode) AES256CBC.encrypt( content,chat.value.chat.psk) else content),
+                content = MessageContent.TextMessage(if(newMessage.mode) AES256CBC.encrypt( content, chat.value.chat.psk) else content),
                 reply = replyTo?.messageId,
                 encrypted = newMessage.mode,
                 messageType = MessageType.TEXT.type
@@ -320,8 +320,8 @@ class ChatsViewModel(
             if (chat.value.chat.type == ChatEntity.Type.PEER) {
                 try {
                     var psk = ""
-                    val user = chatParticipants
-                        .first()
+                    var user = chatParticipants.first()
+
                     if (user.isEmpty()) {
                         _uiEvents.send(UiState.Error("Something went wrong"))
                         Logger.e(
@@ -331,7 +331,7 @@ class ChatsViewModel(
                         )
                         return@launch
                     }
-                    val userItem = user.first()
+                    val userItem = user.find { it.user.userUuid != me.uuid }!!
                     val enkPsk = if(!state)null else{
                         val peerPublic = ECDHUtils.decodePublicKeyFromBase64(userItem.user.publicKey)
                         val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)

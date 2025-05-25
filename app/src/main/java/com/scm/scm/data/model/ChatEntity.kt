@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
+import com.scm.scm.network.model.MeModel
 
 @Entity(tableName = "chats")
 data class ChatEntity(
@@ -19,6 +20,14 @@ data class ChatEntity(
     var description : String = "",
     var psk : String = "",
 ) {
+
+    companion object {
+        fun List<UserEntity>.getPeer(me : MeModel , type : ChatEntity.Type = ChatEntity.Type.PEER) : UserEntity? {
+            return if(type == ChatEntity.Type.PEER) {
+                this.find { it.userUuid != me.uuid }
+            } else null
+        }
+    }
 
     @Ignore var participant: List<UserEntity> = emptyList<UserEntity>()
 
