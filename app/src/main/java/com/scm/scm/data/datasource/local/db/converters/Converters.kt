@@ -143,6 +143,7 @@ class Converters {
     fun toChatState(value : Int) = when(value) {
         0 -> ChatEntity.State.REQUESTED
         1 -> ChatEntity.State.APPROVED
+        3 -> ChatEntity.State.PENDING
         else -> ChatEntity.State.CLEARED_HISTORY
     } as ChatEntity.State
 

@@ -732,6 +732,7 @@ fun ChatScreen(
                             .wrapContentSize()
                             .padding(16.dp)
                     ) {
+                        if(chat.state != ChatEntity.State.PENDING)
                         FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.REQUESTED) {
                             Column(
                                 verticalArrangement = Arrangement.Center,
@@ -790,6 +791,7 @@ fun ChatScreen(
                                 }
                             }
                         }
+                        if(chat.state != ChatEntity.State.REQUESTED)
                         FadeInFadeoutAnimatedVisibility(chat.state == ChatEntity.State.PENDING) {
                             Column(
                                 verticalArrangement = Arrangement.Center,
@@ -802,9 +804,9 @@ fun ChatScreen(
                                     modifier = Modifier.width(266.dp),
                                     textAlign = TextAlign.Center
                                 )
-                                if(chat.type == ChatEntity.Type.PEER && participants.firstOrNull() != null) {
+                                if(chat.type == ChatEntity.Type.PEER) {
                                     Spacer(Modifier.height(8.dp))
-                                    Text(generateEmojis(sha256(participants.firstOrNull()?.user?.publicKey?:"")) ,  style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center )
+                                    Text(generateEmojis(sha256(participants.firstOrNull()?.user?.publicKey?:"N/A")) ,  style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center )
                                 }
                             }
                         }

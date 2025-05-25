@@ -65,6 +65,9 @@ class ChatsViewModel(
 
     val chat : StateFlow<ProfiledChat> = chatsRepo.chatInfo(chatId)
         .filterNotNull()
+        .onEach {
+            println("hellooooo   "+it)
+        }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ProfiledChat())
 
