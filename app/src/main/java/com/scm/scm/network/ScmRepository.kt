@@ -6,6 +6,7 @@ import com.scm.scm.network.model.ActivateResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
 import com.scm.scm.network.model.MeResponse
+import com.scm.scm.network.model.MessagesRequest
 import com.scm.scm.network.model.SendNewMessageRequest
 import com.scm.scm.network.model.SendNewMessageResponse
 import com.scm.scm.network.model.SessionListResponse
@@ -62,6 +63,25 @@ class ScmRepository(
 
     suspend fun sendMessage(sendNewMessageRequest: SendNewMessageRequest) : SendNewMessageResponse? {
         return with(apiService.sendNewMessage(sendNewMessageRequest)) {
+            if(isSuccessful)
+                body()
+            else
+                throw errorBody().exceptionResponse()
+        }
+    }
+
+
+    suspend fun chats() {
+        return with(apiService.chats()) {
+            if (isSuccessful)
+                body()
+            else
+                throw errorBody().exceptionResponse()
+        }
+    }
+
+    suspend fun messages(chatId : String ) {
+        return with(apiService.messages(MessagesRequest(chatId))) {
             if(isSuccessful)
                 body()
             else

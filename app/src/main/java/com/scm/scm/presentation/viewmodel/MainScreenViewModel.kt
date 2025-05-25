@@ -1,6 +1,7 @@
 package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
@@ -96,7 +97,9 @@ class MainScreenViewModel(
     val mainUser = (context as MainActivity).me
     val _mainUserProfile = MutableStateFlow<FileItemEntity?>(null)
     val mainUserProfile = combine(_mainUserProfile, _profileBitmapColors) { mup, pbc ->
-        ProfileModel(file = mup, bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.number })
+        ProfileModel(
+            file = mup,
+            bitSpecs = pbc.find { it.bitmapRelatedId == mainUser.value.number })
     }.distinctUntilChanged()
         .stateIn(
             viewModelScope,
@@ -154,9 +157,10 @@ class MainScreenViewModel(
                 }
             }
             launch {
-                dbRepo.getFileAsFlow(mainUser.value.number, FileItemEntity.Purpose.PROFILE).collect {
-                    _mainUserProfile.value = it
-                }
+                dbRepo.getFileAsFlow(mainUser.value.number, FileItemEntity.Purpose.PROFILE)
+                    .collect {
+                        _mainUserProfile.value = it
+                    }
             }
             launch {
                 dbRepo.profileBitmapColors().collect {
@@ -196,12 +200,30 @@ class MainScreenViewModel(
                     // maybe the response is null
                     return@launch
                 }
-                val private = AES256CBC.decrypt(reqRes.private , sha256("${meValue.username}${meValue.password}"))
-                DataStoreActions.saveMe(context, reqRes.copy(public = reqRes.public , private = private))
+                val private = AES256CBC.decrypt(
+                    reqRes.private,
+                    sha256("${meValue.username}${meValue.password}")
+                )
+                DataStoreActions.saveMe(
+                    context,
+                    reqRes.copy(public = reqRes.public, private = private)
+                )
             } catch (e: Exception) {
                 Logger.e("MainScreen", "While fetching /me", e)
             }
         }
     }
 
+    fun fetchAllData() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+                    .getBoolean("firstFetch", false)
+            ) {
+
+                val chats = remoteRepo.chats()
+
+            }
+        }
+    }
 }
+

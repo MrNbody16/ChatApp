@@ -323,9 +323,7 @@ fun ChatScreen(
         ?: throw IllegalStateException("No Scope found")
 
 
-    LaunchedEffect(profiledChat) {
-        println("new batch " + Gson().toJson(profiledChat.chat))
-    }
+
 
     LaunchedEffect(profiledChat) {
         Log.i(TAG, "ChatScreen: ${profiledChat.chat.chatId}")
@@ -747,9 +745,9 @@ fun ChatScreen(
                                     textAlign = TextAlign.Center
                                 )
 
-                                if(chat.type == ChatEntity.Type.PEER && participants.firstOrNull() != null) {
+                                if(chat.type == ChatEntity.Type.PEER) {
                                     Spacer(Modifier.height(8.dp))
-                                    Text(generateEmojis(sha256(participants.firstOrNull()?.user?.publicKey?:"")) ,  style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center )
+                                    Text(generateEmojis(sha256(participants.firstOrNull()?.user?.publicKey?:"N/A")) ,  style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center )
                                 }
                                 Spacer(Modifier.height(8.dp))
                                 Row(

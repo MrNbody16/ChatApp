@@ -8,6 +8,7 @@ import com.scm.scm.network.model.CreateNewSessionResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
 import com.scm.scm.network.model.MeResponse
+import com.scm.scm.network.model.MessagesRequest
 import com.scm.scm.network.model.MessagesResponse
 import com.scm.scm.network.model.RequestNewChatRequest
 import com.scm.scm.network.model.RequestNewChatResponse
@@ -48,7 +49,7 @@ interface ApiService {
     suspend fun sendNewMessage(@Body sendRequest: SendNewMessageRequest): Response<SendNewMessageResponse>
 
     @POST("message/list")
-    suspend fun messages() : Response<MessagesResponse>
+    suspend fun messages(@Body messages : MessagesRequest) : Response<MessagesResponse>
 
     @GET("me")
     suspend fun getUserData(): Response<MeResponse>

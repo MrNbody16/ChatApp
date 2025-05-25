@@ -164,7 +164,6 @@ class WebSocketManager(
                                             isContacted = UserEntity.ContactStates.PENDING,
                                             userUuid = chatRequest.peerId
                                         )
-
                                         val generatedColorUser =
                                             BitMapSpecsEntity.extractBitmapSpecs(
                                                 bitmap = generateColoredBitmap(

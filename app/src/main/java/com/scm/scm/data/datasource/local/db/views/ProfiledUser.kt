@@ -19,7 +19,7 @@ data class ProfiledUser(
     @Embedded var profileFile : FileItemEntity? = null ,
     @Embedded var profileBitmapColor : BitMapSpecsEntity? = null
 ) {
-    override fun equals(other: Any?): Boolean {
+    /*override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is ProfiledUser) return false
         return user.equals(other.user) &&
@@ -38,6 +38,26 @@ data class ProfiledUser(
     override fun hashCode(): Int {
         var result = super.hashCode()
         result = 31 * result + user.hashCode()
+        result = 31 * result + (profileFile?.hashCode() ?: 0)
+        result = 31 * result + (profileBitmapColor?.hashCode() ?: 0)
+        return result
+    }*/
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ProfiledUser
+
+        if (user != other.user) return false
+        if (profileFile != other.profileFile) return false
+        if (profileBitmapColor != other.profileBitmapColor) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = user.hashCode()
         result = 31 * result + (profileFile?.hashCode() ?: 0)
         result = 31 * result + (profileBitmapColor?.hashCode() ?: 0)
         return result

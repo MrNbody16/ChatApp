@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -75,10 +76,13 @@ class ChatsViewModel(
     // Participants
     @OptIn(ExperimentalCoroutinesApi::class)
     val chatParticipants: StateFlow<List<ProfiledUser>> = chat
-        .map { it.chat.participants + me.number }
+        .map { it.chat.participants }
         .flatMapLatest { ids ->
+            println("parti $ids")
             if (ids.isEmpty()) flowOf(emptyList())
             else chatsRepo.chatParticipants(ids)
+        }.onEach {
+            println("parti $it")
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

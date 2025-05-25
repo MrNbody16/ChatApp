@@ -140,7 +140,7 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.scmNumber = b.bitmapRelatedId
+        ON p.userUuid = b.bitmapRelatedId
     """)
     suspend fun getProfiledUser() : List<ProfiledUser>
 
@@ -151,7 +151,7 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.scmNumber = b.bitmapRelatedId
+        ON p.userUuid = b.bitmapRelatedId
     """)
     fun getProfiledUserAsFlow() : Flow<List<ProfiledUser>>
     /////////////////////////////////////////////////////////////
@@ -163,8 +163,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.scmNumber = b.bitmapRelatedId
-        WHERE p.scmNumber = :userId
+        ON p.userUuid = b.bitmapRelatedId
+        WHERE p.userUuid = :userId
         LIMIT 1
     """)
     suspend fun getProfiledUser(userId : String ) : ProfiledUser?
@@ -176,8 +176,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.scmNumber = b.bitmapRelatedId
-        WHERE p.scmNumber = :userId
+        ON p.userUuid = b.bitmapRelatedId
+        WHERE p.userUuid = :userId
         LIMIT 1
     """)
     fun getProfiledUserAsFlow(userId : String ) : Flow<ProfiledUser?>
@@ -190,8 +190,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.scmNumber = b.bitmapRelatedId
-        WHERE p.scmNumber IN (:userIds)
+        ON p.userUuid = b.bitmapRelatedId
+        WHERE p.userUuid IN (:userIds)
     """)
     fun getProfileUsersAsFlow(userIds : List<String>) : Flow<List<ProfiledUser>>
 
@@ -202,8 +202,8 @@ interface BitMapsDao {
     @Query("""
         SELECT * FROM ProfiledUser AS p
         LEFT JOIN bitmaps AS b 
-        ON p.scmNumber = b.bitmapRelatedId
-        WHERE p.scmNumber IN (:userIds)
+        ON p.userUuid = b.bitmapRelatedId
+        WHERE p.userUuid IN (:userIds)
     """)
     suspend fun getProfileUsers(userIds : List<String>) : List<ProfiledUser>
     /////////////////////////////////////////////////////////////
