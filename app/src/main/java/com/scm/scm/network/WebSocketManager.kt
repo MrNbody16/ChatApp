@@ -5,6 +5,7 @@ import com.google.gson.Gson
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
+import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.encryption.AES256CBC
@@ -176,6 +177,8 @@ class WebSocketManager(
 
                                         scope.launch(Dispatchers.IO) {
                                             database.chatDao().insert(newChat)
+                                            database.lastMessageDao().insert(LastMessageEntity.chatRequestMessage(newChat.chatId ,
+                                                false , user.name , chatRequest.peerId))
                                             database.userDao().insert(user)
                                             database.bitMapsDao().also {
                                                 it.insertSpec(generatedColorChat)
@@ -231,6 +234,12 @@ class WebSocketManager(
                                                     )
                                                 )
                                             }
+                                            database.lastMessageDao().insert(LastMessageEntity.chatRequestMessage(
+                                                chat.chatId ,
+                                                false ,
+                                                peerUser.name ,
+                                                chatVerify.peerId
+                                            ))
                                             profile?.let {
                                                 database.bitMapsDao()
                                                     .insertSpec(it.copy(bitmapRelatedId = chatVerify.peerId))
@@ -335,6 +344,8 @@ class WebSocketManager(
 //                                                    is MessageContent.Voice ->
                                                 }
                                                 if (database.messageDao().insert(message) > 0) {
+                                                    database.lastMessageDao().insert(
+                                                        LastMessageEntity.convert(message))
                                                     // send notification with the message content message
                                                     notificationHandler()
                                                 } else {

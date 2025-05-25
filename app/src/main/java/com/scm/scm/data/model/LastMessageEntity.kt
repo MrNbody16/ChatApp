@@ -1,5 +1,6 @@
 package com.scm.scm.data.model
 
+import android.icu.util.Calendar
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -46,6 +47,21 @@ data class LastMessageEntity (
                 )
             }
         }
+
+        fun chatRequestMessage(chatId : String , pending : Boolean , pendingName : String , sender : String) : LastMessageEntity {
+            return LastMessageEntity(
+                chatId = chatId ,
+                messageId = "" ,
+                messageEntityType = MessageEntity.Type.TEXT ,
+                content = if(pending) "Your request chat has been sent to $pendingName" else "New chat request from $pendingName" ,
+                state = if(pending) MessageEntity.State.SEEN else MessageEntity.State.RECEIVE ,
+                mode = false ,
+                sendTime = Calendar.getInstance().time,
+                sendTimeMillis = Calendar.getInstance().time.time ,
+                sender = sender
+            )
+        }
+
     }
 
     override fun equals(other: Any?): Boolean {

@@ -201,19 +201,17 @@ class ChatsViewModel(
                 messageType = MessageEntity.Type.TEXT,
                 content = content,
                 state = MessageEntity.State.SENDING,
-                mode = true,
+                mode = true, // for default we send encrypted messages
                 sendTime = sendTime,
                 sendTimeInMillis = sendTime.time,
                 chatId = chatId,
-                sender = (context as MainActivity).me.value.number,
+                sender = (context as MainActivity).me.value.uuid,
                 repliedToMessageId = replyTo?.messageId
             )
-
-            val encContent = AES256CBC.encrypt(content , chat.value.chat.psk)
             // we have to create a send service that only it sends the data to server because we can eliminate the extra spamming
             val sendNewMessageRequest = SendNewMessageRequest(
                 chatId = chatId,
-                content = MessageContent.TextMessage(encContent),
+                content = MessageContent.TextMessage(if(newMessage.mode) AES256CBC.encrypt(content , chat.value.chat.psk) else content),
                 reply = replyTo?.messageId,
                 encrypted = newMessage.mode,
                 messageType = MessageType.TEXT.type
