@@ -4,7 +4,7 @@ package com.scm.scm.network.model
 import com.google.gson.annotations.SerializedName
 
 data class VerifyNewChatRequest(
-    @SerializedName("random")
+    @SerializedName("psk")
     val random: String = "",
     @SerializedName("ok")
     val ok: Boolean = false,

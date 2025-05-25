@@ -2,7 +2,6 @@ package com.scm.scm.presentation.viewmodel
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.scm.scm.data.datasource.local.db.views.MessageModel
@@ -31,7 +30,6 @@ import com.scm.scm.utils.Consts
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
 import com.scm.scm.utils.extractFrameFromVideo
-import com.scm.scm.utils.generateRandomString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -65,9 +63,6 @@ class ChatsViewModel(
 
     val chat : StateFlow<ProfiledChat> = chatsRepo.chatInfo(chatId)
         .filterNotNull()
-        .onEach {
-            println("hellooooo   "+it)
-        }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ProfiledChat())
 
@@ -222,7 +217,7 @@ class ChatsViewModel(
             // we have to create a send service that only it sends the data to server because we can eliminate the extra spamming
             val sendNewMessageRequest = SendNewMessageRequest(
                 chatId = chatId,
-                content = MessageContent.TextMessage(if(newMessage.mode) AES256CBC.encrypt(content , chat.value.chat.psk) else content),
+                content = MessageContent.TextMessage(if(newMessage.mode) AES256CBC.encrypt( content,chat.value.chat.psk) else content),
                 reply = replyTo?.messageId,
                 encrypted = newMessage.mode,
                 messageType = MessageType.TEXT.type
@@ -339,13 +334,14 @@ class ChatsViewModel(
                         return@launch
                     }
                     val userItem = user.first()
-                    val newRandom = if(!state)null else{
+                    val enkPsk = if(!state)null else{
                         val peerPublic = ECDHUtils.decodePublicKeyFromBase64(userItem.user.publicKey)
                         val myPrivate = ECDHUtils.decodePrivateKeyFromBase64(me.private)
-                        val psk = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
-                        AES256CBC.encrypt(ECDHUtils.convertSharedSecretToBase64(psk), sha256("${me.username}${me.password}"))
+                        val pskSecret = ECDHUtils.generateSharedSecret(myPrivate , peerPublic)
+                        psk = ECDHUtils.convertSharedSecretToBase64(pskSecret)
+                        AES256CBC.encrypt(ECDHUtils.convertSharedSecretToBase64(pskSecret), sha256("${me.username}${me.password}"))
                     }
-                    val response = chatsRepo.verifyChat(state, chat.value.chat.chatId, newRandom)
+                    val response = chatsRepo.verifyChat(state, chat.value.chat.chatId, enkPsk)
                     if (response == null) {
                         _uiEvents.send(UiState.Error("Something went wrong"))
                         Logger.e(

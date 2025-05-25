@@ -234,7 +234,9 @@ class MainScreenViewModel(
                 }
                 val lcChats = mutableListOf<ChatEntity>()
                 val profiles = mutableListOf<BitMapSpecsEntity>()
+
                 chats.chats.forEach {
+                    val me = (context as MainActivity).me.value
                     val chat = ChatEntity(
                         chatId = it.chatId,
                         type = Converters().toChatType(it.chatType),
@@ -247,7 +249,7 @@ class MainScreenViewModel(
                         } else ChatEntity.State.APPROVED, // "pending|rejected|ban|accepted", other states should be handled
                         creator = it.creator,
                         description = it.description,
-                        psk = it.psk ?: "",
+                        psk = if(it.psk != null)AES256CBC.decrypt(it.psk , sha256("${me.username}${me.password}")) else  "",
                     )
                     lcChats.add(
                         chat
