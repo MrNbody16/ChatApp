@@ -81,9 +81,13 @@ class ChatsViewModel(
     val chatParticipants: StateFlow<List<ProfiledUser>> = chat
         .map { it.chat.participants }
         .flatMapLatest { ids ->
-            println("parti $ids")
             if (ids.isEmpty()) flowOf(emptyList())
-            else chatsRepo.chatParticipants(ids)
+            else {
+                if(chat.value.chat.state == ChatEntity.State.PENDING) {
+                    chatsRepo.getUserWithNumber(ids)
+                } else
+                    chatsRepo.chatParticipants(ids)
+            }
         }.onEach {
             println("parti $it")
         }

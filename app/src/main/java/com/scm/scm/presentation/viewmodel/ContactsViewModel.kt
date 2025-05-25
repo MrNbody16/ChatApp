@@ -92,7 +92,7 @@ class ContactsViewModel(
                     ChatEntity(
                         chatId = newChatRes.chatId,
                         chatName = name,
-                        participants = listOf((context as MainActivity).me.value.uuid), // we have to add the peer user id later on
+                        participants = listOf((context as MainActivity).me.value.uuid , newUserEntity.scmNumber), // we have to add the peer user id later on
                         type = ChatEntity.Type.PEER,
                         state = ChatEntity.State.PENDING,
                         creator = (context as MainActivity).me.value.uuid,

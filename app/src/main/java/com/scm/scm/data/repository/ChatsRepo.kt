@@ -32,6 +32,7 @@ class ChatsRepo(
     fun messages(chatId: String) = database.messageDao().getMessageModelsAsFlow(chatId)
     fun chatParticipants(participants: List<String>) =
         database.bitMapsDao().getProfileUsersAsFlow(participants)
+    fun getUserWithNumber(number : List<String> ) = database.userDao().getSingleUserWithNumber(number)
 
     fun userInfoFlow(userId: String) = database.bitMapsDao().getProfiledUserAsFlow(userId)
 

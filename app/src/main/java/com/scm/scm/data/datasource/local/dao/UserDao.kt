@@ -44,6 +44,9 @@ interface UserDao {
     @Query("SELECT * FROM ProfiledUser WHERE userUuid IN (:userIds)")
     fun getUsersWithProfileIds(userIds: List<String>): Flow<List<ProfiledUser>>
 
+    @Query("SELECT * FROM ProfiledUser WHERE scmNumber IN (:scmNumber)")
+     fun getSingleUserWithNumber(scmNumber : List<String> ) : Flow<List<ProfiledUser>>
+
     //    @Query("SELECT * FROM ProfiledUser WHERE isContacted = 1")
     @Query("SELECT * FROM ProfiledUser WHERE isContacted IN (1, 0, -1)")
     fun getAllContacts(): Flow<List<ProfiledUser>>
