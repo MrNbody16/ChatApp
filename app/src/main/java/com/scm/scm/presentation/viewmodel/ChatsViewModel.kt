@@ -308,7 +308,6 @@ class ChatsViewModel(
     }
 
     suspend fun getChatIdForUser(userUuid: String): String? {
-        Log.i("getChatForUser", "getChatIdForUser: " + chatsRepo.getChatIdByUser(userUuid))
         return chatsRepo.getChatIdByUser(userUuid)
     }
 

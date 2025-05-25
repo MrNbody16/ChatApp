@@ -76,14 +76,14 @@ class ChatsRepo(
         return database.chatDao().getChatIdByParticipants(userUuid)
     }
 
-    suspend fun createNewChatWithUser(userNumber: String, nameOfUser: String): String {
+    suspend fun createNewChatWithUser(userUuid: String, nameOfUser: String): String {
         val chatEntity = ChatEntity(
             chatId = UUID.randomUUID().toString(),
             chatName = nameOfUser,
             type = ChatEntity.Type.PEER,
-            participants = listOf(userNumber , (context as MainActivity).me.value.number),
+            participants = listOf(userUuid , (context as MainActivity).me.value.uuid),
             state = ChatEntity.State.REQUESTED,
-            creator = (context as MainActivity).me.value.number,
+            creator = (context as MainActivity).me.value.uuid,
         )
         database.chatDao().insert(chatEntity)
         return chatEntity.chatId

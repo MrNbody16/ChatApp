@@ -279,8 +279,7 @@ fun ContactItemModel(
 ) {
 
     Row(modifier = Modifier.safeClickable() {
-        Log.d("Navigation", "Navigating to chat with ID: ${uiUserModel.user.scmNumber}")
-        onItemClicked(uiUserModel.user.scmNumber)
+        onItemClicked(uiUserModel.user.userUuid)
     }) {
         Row(
             modifier = Modifier
