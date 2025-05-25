@@ -10,11 +10,14 @@ import com.scm.scm.utils.Logger
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 class Converters {
 
     private val dateFormat by lazy(mode = LazyThreadSafetyMode.SYNCHRONIZED) {
-        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
     }  // Define the date format
 
     @TypeConverter

@@ -66,6 +66,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import kotlin.random.Random
 
 
@@ -355,6 +356,7 @@ fun formatDateToTimeWithAMPM(date: Date): String {
     // Create a SimpleDateFormat instance with the desired format
     val dateFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
     // Format the date to a string
+    dateFormat.timeZone = TimeZone.getDefault()
     return dateFormat.format(date)
 }
 

@@ -26,7 +26,7 @@ interface MessageDao {
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun update(message: MessageEntity)
 
-    @Query("""
+    /*@Query("""
         UPDATE messages SET 
         messageId = :messageId,
         messageType = :messageType,
@@ -43,14 +43,58 @@ interface MessageDao {
     suspend fun updateBasedLocalMessageId(messageId :String , messageType : MessageEntity.Type , content : String ,
                        state : MessageEntity.State , mode : Boolean , sendTime : Date ,
                        sendTimeInMillis : Long , chatId : String , sender : String ,
-                       repliedToMessageId : String?=null , localMessageId : String )
+                       repliedToMessageId : String?=null , localMessageId : String )*/
+
+
+    @Query("""
+        UPDATE messages SET 
+            messageType = :messageType,
+            content = :content,
+            state = :state,
+            mode = :mode,
+            sendTime = :sendTime,
+            sendTimeInMillis = :sendTimeInMillis,
+            chatId = :chatId,
+            sender = :sender,
+            repliedToMessageId = :repliedToMessageId,
+            localMessageId = :localMessageId
+        WHERE localMessageId = :localMessageId
+    """)
+    suspend fun updateLocalMessageId(
+        messageId: String,
+        messageType: MessageEntity.Type,
+        content: String,
+        state: MessageEntity.State,
+        mode: Boolean,
+        sendTime: Date,
+        sendTimeInMillis: Long,
+        chatId: String,
+        sender: String,
+        repliedToMessageId: String?,
+        localMessageId: String
+    )
+
+
 
     @Transaction
     suspend fun updateBasedLocalMessageId(messageEntity: MessageEntity) {
-        updateBasedLocalMessageId(messageId = messageEntity.messageId , messageType = messageEntity.messageType , content = messageEntity.content,
+        /*updateBasedLocalMessageId(messageId = messageEntity.messageId , messageType = messageEntity.messageType , content = messageEntity.content,
             state = messageEntity.state , mode = messageEntity.mode , sendTime = messageEntity.sendTime ,
             sendTimeInMillis = messageEntity.sendTimeInMillis, chatId = messageEntity.chatId , sender = messageEntity.sender,
-            repliedToMessageId = messageEntity.repliedToMessageId , localMessageId = messageEntity.localMessageId)
+            repliedToMessageId = messageEntity.repliedToMessageId , localMessageId = messageEntity.localMessageId)*/
+        updateLocalMessageId(
+            messageId =  messageEntity.messageId,
+            messageType =  messageEntity.messageType,
+            content =  messageEntity.content,
+            state =  messageEntity.state,
+            mode =  messageEntity.mode,
+            sendTime = messageEntity.sendTime,
+            sendTimeInMillis = messageEntity.sendTimeInMillis,
+            chatId = messageEntity.chatId,
+            sender = messageEntity.sender,
+            repliedToMessageId = messageEntity.repliedToMessageId,
+            localMessageId = messageEntity.localMessageId
+        )
     }
 
     @Update(onConflict = OnConflictStrategy.REPLACE)

@@ -12,7 +12,7 @@ data class WsEventNewMessage(
     @SerializedName("content")
     val content: JsonObject,
     @SerializedName("created_at")
-    val createdAt: Int,
+    val createdAt: Long,
     @SerializedName("deleted_at")
     val deletedAt: Int,
     @SerializedName("editet_at")

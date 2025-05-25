@@ -306,8 +306,6 @@ class MainScreenViewModel(
                     val gson = Gson()
 
                     messagesResponse.messages?.forEach {
-
-
                         val messageContent = gson.fromJson(
                             it.content,
                             when (it.messageType) {
@@ -349,7 +347,6 @@ class MainScreenViewModel(
                                 }
                             }
                         )
-
                         val message = when (messageContent) {
                             is MessageContent.TextMessage -> {
                                 MessageEntity(
@@ -361,7 +358,7 @@ class MainScreenViewModel(
                                     ) else messageContent.text,
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true, //newMessageRequest.encrypted
-                                    sendTime = Date(it.createdAt.toLong()),
+                                    sendTime = Date(it.createdAt*1000),
                                     sendTimeInMillis = it.createdAt.toLong(),
                                     chatId = it.chatId,
                                     sender = it.author,
@@ -384,7 +381,7 @@ class MainScreenViewModel(
                                     ) else messageContent.text,
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true,
-                                    sendTime = Date(it.createdAt.toLong()),
+                                    sendTime = Date(it.createdAt*1000),
                                     sendTimeInMillis = it.createdAt.toLong(),
                                     chatId = it.chatId,
                                     sender = it.author,
@@ -400,7 +397,7 @@ class MainScreenViewModel(
                                     content = "Unsupported message type",
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true,
-                                    sendTime = Date(it.createdAt.toLong()),
+                                    sendTime = Date(it.createdAt*1000),
                                     sendTimeInMillis = it.createdAt.toLong(),
                                     chatId = it.chatId,
                                     sender = it.author,
