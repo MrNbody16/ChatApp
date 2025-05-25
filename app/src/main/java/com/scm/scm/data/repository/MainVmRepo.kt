@@ -30,4 +30,7 @@ class MainVmRepo(override val context: Context) : Repository {
     suspend fun addProfileBitmapColor(specs : BitMapSpecsEntity) = db.bitMapsDao().insertSpec(specs)
     suspend fun insertChats(vararg chats : ChatEntity) = db.chatDao().insert(*chats)
     suspend fun insertMessages(vararg messages : MessageEntity) = db.messageDao().insert(*messages)
+    suspend fun insertProfile(bitmap : BitMapSpecsEntity)= db.bitMapsDao().insertSpec(bitmap)
+    suspend fun getSingleSpecs(realtedId : String ) = db.bitMapsDao().getSingleSpecs(realtedId ,
+        BitMapSpecsEntity.Purpose.PROFILE)
 }

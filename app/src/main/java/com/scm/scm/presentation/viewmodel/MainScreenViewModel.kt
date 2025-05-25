@@ -30,6 +30,7 @@ import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
 import com.scm.scm.utils.Logger
 import com.scm.scm.utils.data
+import com.scm.scm.utils.generateColoredBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -232,23 +233,37 @@ class MainScreenViewModel(
                     return@launch
                 }
                 val lcChats = mutableListOf<ChatEntity>()
+                val profiles = mutableListOf<BitMapSpecsEntity>()
                 chats.chats.forEach {
-                    lcChats.add(
-                        ChatEntity(
-                            chatId = it.chatId,
-                            type = Converters().toChatType(it.chatType),
-                            chatName = it.chatName,
-                            participants = it.members,
-                            state = if (it.status == "pending") {
-                                if (it.creator == (context as MainActivity).me.value.uuid)
-                                    ChatEntity.State.PENDING
-                                else ChatEntity.State.REQUESTED
-                            } else ChatEntity.State.APPROVED, // "pending|rejected|ban|accepted", other states should be handled
-                            creator = it.creator,
-                            description = it.description,
-                            psk = it.psk ?: "",
-                        )
+                    val chat = ChatEntity(
+                        chatId = it.chatId,
+                        type = Converters().toChatType(it.chatType),
+                        chatName = it.chatName,
+                        participants = it.members,
+                        state = if (it.status == "pending") {
+                            if (it.creator == (context as MainActivity).me.value.uuid)
+                                ChatEntity.State.PENDING
+                            else ChatEntity.State.REQUESTED
+                        } else ChatEntity.State.APPROVED, // "pending|rejected|ban|accepted", other states should be handled
+                        creator = it.creator,
+                        description = it.description,
+                        psk = it.psk ?: "",
                     )
+                    lcChats.add(
+                        chat
+                    )
+                    if (dbRepo.getSingleSpecs(chat.chatId) == null) {
+                        dbRepo.insertProfile(
+                            BitMapSpecsEntity.extractBitmapSpecs(
+                                bitmap = generateColoredBitmap(
+                                    width = 240,
+                                    height = 240
+                                ),
+                                relatedId = chat.chatId,
+                                purpose = BitMapSpecsEntity.Purpose.PROFILE
+                            )
+                        )
+                    }
                 }
                 dbRepo.insertChats(*lcChats.toTypedArray())
                 val messages = mutableListOf<MessageEntity>()
