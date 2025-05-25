@@ -219,7 +219,7 @@ class MainScreenViewModel(
 
     fun fetchAllData() {
         viewModelScope.launch(Dispatchers.IO) {
-            if (context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+            if (!context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
                     .getBoolean("firstFetch", false)
             ) {
                 val chats = remoteRepo.chats()
