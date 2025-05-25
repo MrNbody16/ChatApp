@@ -5,7 +5,7 @@ import android.util.Log
 import com.scm.scm.network.ApiService
 import com.scm.scm.network.RetrofitClient
 import com.scm.scm.network.ScmRepository
-import com.scm.scm.network.model.AuthInterceptor
+import com.scm.scm.network.AuthInterceptor
 import okhttp3.OkHttpClient
 import java.security.SecureRandom
 import java.security.cert.X509Certificate

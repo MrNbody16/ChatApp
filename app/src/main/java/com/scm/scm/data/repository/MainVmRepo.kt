@@ -36,4 +36,5 @@ class MainVmRepo(override val context: Context) : Repository {
         BitMapSpecsEntity.Purpose.PROFILE)
     suspend fun insertMe(me : UserEntity) = db.userDao().insert(me)
     suspend fun getUserByIdUiUser(uuid : String) = db.userDao().getUserByIdUiUser(uuid)
+    suspend fun insertUser(user : UserEntity) = db.userDao().insert(user)
 }

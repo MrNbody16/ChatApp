@@ -210,12 +210,12 @@ class MainScreenViewModel(
                     reqRes.private,
                     sha256("${meValue.username}${meValue.password}")
                 )
-                if(dbRepo.getSingleSpecs(reqRes.uuid) == null) {
+                if (dbRepo.getSingleSpecs(reqRes.uuid) == null) {
                     val meUserEntity = UserEntity(
-                        userUuid = reqRes.uuid ,
-                        scmNumber = reqRes.number ,
-                        username = reqRes.username ,
-                        name = reqRes.name ,
+                        userUuid = reqRes.uuid,
+                        scmNumber = reqRes.number,
+                        username = reqRes.username,
+                        name = reqRes.name,
                         isContacted = UserEntity.ContactStates.SELF,
                         publicKey = reqRes.public,
                         status = ""
@@ -257,41 +257,70 @@ class MainScreenViewModel(
                     return@launch
                 }
                 val lcChats = mutableListOf<ChatEntity>()
+                val members = mutableListOf<UserEntity>()
                 val profiles = mutableListOf<BitMapSpecsEntity>()
-
-                chats.chats.forEach {
+                val me = (context as MainActivity).me.value
+                chats.chats?.forEach {
                     val me = (context as MainActivity).me.value
                     val chat = ChatEntity(
                         chatId = it.chatId,
                         type = Converters().toChatType(it.chatType),
                         chatName = it.chatName,
-                        participants = it.members,
+                        participants = it.members.let {
+                            it.forEach {
+                                if (it.userUuid != me.uuid) {
+                                    members.add(
+                                        UserEntity(
+                                            userUuid = it.userUuid,
+                                            scmNumber = it.number,
+                                            username = it.name,
+                                            name = it.name,
+                                            publicKey = it.public,
+                                            status = "",
+                                            isContacted = UserEntity.ContactStates.CONTACTED
+                                        )
+                                    )
+                                }
+                            }
+                            it.map {
+                                it.userUuid
+                            }
+                        },
                         state = if (it.status == "pending") {
-                            if (it.creator == (context as MainActivity).me.value.uuid)
+                            if (it.creator == me.uuid)
                                 ChatEntity.State.PENDING
                             else ChatEntity.State.REQUESTED
                         } else ChatEntity.State.APPROVED, // "pending|rejected|ban|accepted", other states should be handled
                         creator = it.creator,
                         description = it.description,
-                        psk = if(it.psk != null)AES256CBC.decrypt(it.psk , sha256("${me.username}${me.password}")) else  "",
+                        psk = if (it.psk != null) AES256CBC.decrypt(
+                            it.psk,
+                            sha256("${me.username}${me.password}")
+                        ) else "",
                     )
                     lcChats.add(
                         chat
                     )
-                    if (dbRepo.getSingleSpecs(chat.chatId) == null) {
-                        dbRepo.insertProfile(
-                            BitMapSpecsEntity.extractBitmapSpecs(
-                                bitmap = generateColoredBitmap(
-                                    width = 240,
-                                    height = 240
-                                ),
-                                relatedId = chat.chatId,
-                                purpose = BitMapSpecsEntity.Purpose.PROFILE
-                            )
+                    profiles.add(
+                        BitMapSpecsEntity.extractBitmapSpecs(
+                            bitmap = generateColoredBitmap(
+                                width = 240,
+                                height = 240
+                            ),
+                            relatedId = chat.chatId,
+                            purpose = BitMapSpecsEntity.Purpose.PROFILE
                         )
-                    }
+                    )
                 }
                 dbRepo.insertChats(*lcChats.toTypedArray())
+                profiles.forEach {
+                    if (dbRepo.getSingleSpecs(it.bitmapRelatedId) == null)
+                        dbRepo.insertProfile(it)
+                }
+                members.forEach {
+                    if (dbRepo.getUserByIdUiUser(it.userUuid) == null)
+                        dbRepo.insertUser(it)
+                }
                 val messages = mutableListOf<MessageEntity>()
                 lcChats.forEach { chat ->
                     val messagesResponse = remoteRepo.messages(chat.chatId)
@@ -358,7 +387,7 @@ class MainScreenViewModel(
                                     ) else messageContent.text,
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true, //newMessageRequest.encrypted
-                                    sendTime = Date(it.createdAt*1000),
+                                    sendTime = Date(it.createdAt * 1000),
                                     sendTimeInMillis = it.createdAt.toLong(),
                                     chatId = it.chatId,
                                     sender = it.author,
@@ -381,7 +410,7 @@ class MainScreenViewModel(
                                     ) else messageContent.text,
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true,
-                                    sendTime = Date(it.createdAt*1000),
+                                    sendTime = Date(it.createdAt * 1000),
                                     sendTimeInMillis = it.createdAt.toLong(),
                                     chatId = it.chatId,
                                     sender = it.author,
@@ -397,7 +426,7 @@ class MainScreenViewModel(
                                     content = "Unsupported message type",
                                     state = MessageEntity.State.RECEIVE,
                                     mode = true,
-                                    sendTime = Date(it.createdAt*1000),
+                                    sendTime = Date(it.createdAt * 1000),
                                     sendTimeInMillis = it.createdAt.toLong(),
                                     chatId = it.chatId,
                                     sender = it.author,

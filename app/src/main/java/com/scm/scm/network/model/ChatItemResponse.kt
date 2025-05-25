@@ -10,7 +10,7 @@ data class ChatListResponse(
     @SerializedName("status")
     val status : Int ,
     @SerializedName("chats")
-    val chats : List<ChatItemResponse>
+    val chats : List<ChatItemResponse>?
 )
 
 data class ChatItemResponse(
@@ -29,9 +29,20 @@ data class ChatItemResponse(
     @SerializedName("description")
     val description: String,
     @SerializedName("members")
-    val members: List<String>,
+    val members: List<ChatListUsers>,
     @SerializedName("psk")
     val psk: String?=null,
     @SerializedName("status")
     val status: String // "pending|rejected|ban|accepted"
+)
+
+data class ChatListUsers(
+    @SerializedName("member_id")
+    val userUuid : String ,
+    @SerializedName("name")
+    val name : String ,
+    @SerializedName("public")
+    val public : String ,
+    @SerializedName("number")
+    val number : String
 )

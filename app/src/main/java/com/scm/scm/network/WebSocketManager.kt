@@ -12,7 +12,7 @@ import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.encryption.stringToBase64UrlSafe
-import com.scm.scm.network.model.AuthInterceptor
+import com.scm.scm.network.AuthInterceptor
 import com.scm.scm.network.model.MeModel
 import com.scm.scm.network.model.MessageContent
 import com.scm.scm.network.model.WebSocketEvent

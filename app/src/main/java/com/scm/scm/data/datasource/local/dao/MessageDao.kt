@@ -48,6 +48,7 @@ interface MessageDao {
 
     @Query("""
         UPDATE messages SET 
+            messageId = :messageId,
             messageType = :messageType,
             content = :content,
             state = :state,
