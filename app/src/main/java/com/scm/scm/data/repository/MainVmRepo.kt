@@ -3,7 +3,9 @@ package com.scm.scm.data.repository
 import android.content.Context
 import com.scm.scm.data.datasource.local.db.AppDatabase
 import com.scm.scm.data.model.BitMapSpecsEntity
+import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
+import com.scm.scm.data.model.MessageEntity
 
 class MainVmRepo(override val context: Context) : Repository {
 
@@ -26,5 +28,6 @@ class MainVmRepo(override val context: Context) : Repository {
     suspend fun getFile(related : String , purpose: FileItemEntity.Purpose) = db.fileListDao().getFile(purpose , related)
     suspend fun messageCountFor(chatId : String) = db.messageDao().getNewMessageCount(chatId)
     suspend fun addProfileBitmapColor(specs : BitMapSpecsEntity) = db.bitMapsDao().insertSpec(specs)
-
+    suspend fun insertChats(vararg chats : ChatEntity) = db.chatDao().insert(*chats)
+    suspend fun insertMessages(vararg messages : MessageEntity) = db.messageDao().insert(*messages)
 }

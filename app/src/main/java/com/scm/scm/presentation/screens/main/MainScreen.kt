@@ -102,9 +102,10 @@ fun MainScreen(
     val context = LocalContext.current
 
 
-    /*LaunchedEffect(Unit) {
-        data.addMockData(context = context)
-    }*/
+    LaunchedEffect(Unit) {
+//        data.addMockData(context = context)
+        viewModel.fetchAllData()
+    }
 
     val navController = LocalNavController.current
     val lazyState = rememberLazyListState()
@@ -153,6 +154,8 @@ fun MainScreen(
             viewModel.closeSearchJob()
         }
     }
+
+
 
     // -------- search mode ----------
 

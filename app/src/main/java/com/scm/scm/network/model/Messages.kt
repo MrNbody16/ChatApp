@@ -14,5 +14,5 @@ data class MessagesResponse(
     @SerializedName("status")
     val status : Int ,
     @SerializedName("messages")
-    val messages : List<WsEventNewMessage>
+    val messages : List<WsEventNewMessage>?
 )

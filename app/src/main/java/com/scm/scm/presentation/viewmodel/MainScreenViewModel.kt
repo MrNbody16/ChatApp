@@ -4,12 +4,15 @@ import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
+import com.scm.scm.data.datasource.local.db.converters.Converters
 import com.scm.scm.data.datasource.local.db.views.ProfiledUser
 import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.FileItemEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageCountModel
+import com.scm.scm.data.model.MessageEntity
 import com.scm.scm.data.repository.MainVmRepo
 import com.scm.scm.data.repository.RemoteRepo
 import com.scm.scm.domain.model.ProfileModel
@@ -19,10 +22,9 @@ import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ApiService
 import com.scm.scm.network.ScmRepository
-import com.scm.scm.network.model.ActivateRequest
-import com.scm.scm.network.model.ExceptionResponse
-import com.scm.scm.network.model.LoginRequest
-import com.scm.scm.network.model.MeModel
+
+import com.scm.scm.network.model.MessageContent
+import com.scm.scm.network.model.WsEventNewMessage
 import com.scm.scm.presentation.activities.MainActivity
 import com.scm.scm.utils.DataStoreActions
 import com.scm.scm.utils.Initialize
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Date
 
 class MainScreenViewModel(
     private val context: Context,
@@ -219,9 +222,165 @@ class MainScreenViewModel(
             if (context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
                     .getBoolean("firstFetch", false)
             ) {
-
                 val chats = remoteRepo.chats()
+                if (chats == null) {
+                    Logger.e(
+                        "MainViewModel",
+                        "Fetching chats ",
+                        Exception("Chat response data is null")
+                    )
+                    return@launch
+                }
+                val lcChats = mutableListOf<ChatEntity>()
+                chats.chats.forEach {
+                    lcChats.add(
+                        ChatEntity(
+                            chatId = it.chatId,
+                            type = Converters().toChatType(it.chatType),
+                            chatName = it.chatName,
+                            participants = it.members,
+                            state = if (it.status == "pending") {
+                                if (it.creator == (context as MainActivity).me.value.uuid)
+                                    ChatEntity.State.PENDING
+                                else ChatEntity.State.REQUESTED
+                            } else ChatEntity.State.APPROVED, // "pending|rejected|ban|accepted", other states should be handled
+                            creator = it.creator,
+                            description = it.description,
+                            psk = it.psk ?: "",
+                        )
+                    )
+                }
+                dbRepo.insertChats(*lcChats.toTypedArray())
+                val messages = mutableListOf<MessageEntity>()
+                lcChats.forEach { chat ->
+                    val messagesResponse = remoteRepo.messages(chat.chatId)
+                    if (messagesResponse == null) {
+                        Logger.e(
+                            "MainViewModel",
+                            "Fetching messages for ${chat.chatId} ",
+                            Exception("Messages response data is null")
+                        )
+                        return@launch
+                    }
+                    val gson = Gson()
+                    messagesResponse.messages?.forEach {
+                        val newMessageRequest = gson.fromJson(
+                            it.content,
+                            WsEventNewMessage::class.java
+                        )
 
+                        val messageContent = gson.fromJson(
+                            newMessageRequest.content,
+                            when (newMessageRequest.messageType) {
+                                0 -> {
+                                    MessageContent.TextMessage::class.java
+                                }
+
+                                1 -> {
+                                    MessageContent.Photo::class.java
+                                }
+
+                                2 -> {
+                                    MessageContent.Voice::class.java
+                                }
+
+                                3 -> {
+                                    MessageContent.Music::class.java
+                                }
+
+                                4 -> {
+                                    MessageContent.Video::class.java
+                                }
+
+                                5 -> {
+                                    MessageContent.File::class.java
+                                }
+
+                                6 -> {
+                                    MessageContent.Call::class.java
+                                }
+
+                                else -> {
+                                    Logger.e(
+                                        "MainViewModel",
+                                        newMessageRequest.content.toString(),
+                                        Exception("unknown messageType ")
+                                    )
+                                    MessageContent.Error()::class.java
+                                }
+                            }
+                        )
+
+                        val message = when (messageContent) {
+                            is MessageContent.TextMessage -> {
+                                MessageEntity(
+                                    messageId = newMessageRequest.messageId,
+                                    messageType = MessageEntity.Type.TEXT,
+                                    content = if (newMessageRequest.encrypted) AES256CBC.decrypt(
+                                        messageContent.text,
+                                        chat.psk
+                                    ) else messageContent.text,
+                                    state = MessageEntity.State.RECEIVE,
+                                    mode = true,
+                                    sendTime = Date(newMessageRequest.createdAt.toLong()),
+                                    sendTimeInMillis = newMessageRequest.createdAt.toLong(),
+                                    chatId = newMessageRequest.chatId,
+                                    sender = newMessageRequest.author,
+                                    repliedToMessageId = newMessageRequest.reply,
+                                    localMessageId = "",
+                                )
+                            }
+
+                            is MessageContent.Photo -> {
+                                Logger.i(
+                                    "MainViewModel",
+                                    " MessageType.Photo : $newMessageRequest"
+                                )
+                                MessageEntity(
+                                    messageId = newMessageRequest.messageId,
+                                    messageType = MessageEntity.Type.TEXT,
+                                    content = if (newMessageRequest.encrypted) AES256CBC.decrypt(
+                                        messageContent.text,
+                                        chat.psk
+                                    ) else messageContent.text,
+                                    state = MessageEntity.State.RECEIVE,
+                                    mode = true,
+                                    sendTime = Date(newMessageRequest.createdAt.toLong()),
+                                    sendTimeInMillis = newMessageRequest.createdAt.toLong(),
+                                    chatId = newMessageRequest.chatId,
+                                    sender = newMessageRequest.author,
+                                    repliedToMessageId = newMessageRequest.reply,
+                                    localMessageId = "",
+                                )
+                            }
+
+                            else -> {
+                                MessageEntity(
+                                    messageId = newMessageRequest.messageId,
+                                    messageType = MessageEntity.Type.TEXT,
+                                    content = "Unsupported message type",
+                                    state = MessageEntity.State.RECEIVE,
+                                    mode = true,
+                                    sendTime = Date(newMessageRequest.createdAt.toLong()),
+                                    sendTimeInMillis = newMessageRequest.createdAt.toLong(),
+                                    chatId = newMessageRequest.chatId,
+                                    sender = newMessageRequest.author,
+                                    repliedToMessageId = newMessageRequest.reply,
+                                    localMessageId = "",
+                                )
+                            }
+//                                                    is MessageContent.Call ->
+//                                                    is MessageContent.Error ->
+//                                                    is MessageContent.File ->
+//                                                    is MessageContent.Music ->
+//                                                    is MessageContent.Video ->
+//                                                    is MessageContent.Voice ->
+                        }
+                        messages.add(message)
+                    }
+                    dbRepo.insertMessages(*messages.toTypedArray())
+                    messages.clear()
+                }
             }
         }
     }

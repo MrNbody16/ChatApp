@@ -3,10 +3,12 @@ package com.scm.scm.network
 import android.util.Log
 import com.scm.scm.network.model.ActivateRequest
 import com.scm.scm.network.model.ActivateResponse
+import com.scm.scm.network.model.ChatListResponse
 import com.scm.scm.network.model.LoginRequest
 import com.scm.scm.network.model.LoginResponse
 import com.scm.scm.network.model.MeResponse
 import com.scm.scm.network.model.MessagesRequest
+import com.scm.scm.network.model.MessagesResponse
 import com.scm.scm.network.model.SendNewMessageRequest
 import com.scm.scm.network.model.SendNewMessageResponse
 import com.scm.scm.network.model.SessionListResponse
@@ -71,7 +73,7 @@ class ScmRepository(
     }
 
 
-    suspend fun chats() {
+    suspend fun chats() : ChatListResponse? {
         return with(apiService.chats()) {
             if (isSuccessful)
                 body()
@@ -80,7 +82,7 @@ class ScmRepository(
         }
     }
 
-    suspend fun messages(chatId : String ) {
+    suspend fun messages(chatId : String ) : MessagesResponse? {
         return with(apiService.messages(MessagesRequest(chatId))) {
             if(isSuccessful)
                 body()
