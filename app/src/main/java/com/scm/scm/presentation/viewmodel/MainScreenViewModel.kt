@@ -23,6 +23,7 @@ import com.scm.scm.encryption.ECDHUtils
 import com.scm.scm.encryption.sha256
 import com.scm.scm.network.ApiService
 import com.scm.scm.network.ScmRepository
+import com.scm.scm.network.model.MeModel
 
 import com.scm.scm.network.model.MessageContent
 import com.scm.scm.network.model.WsEventNewMessage
@@ -243,7 +244,7 @@ class MainScreenViewModel(
         }
     }
 
-    fun fetchAllData() {
+    /*fun fetchAllData() {
         viewModelScope.launch(Dispatchers.IO) {
             if (!context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
                     .getBoolean("firstFetch", false)
@@ -449,6 +450,93 @@ class MainScreenViewModel(
                 }
             }
         }
+    }*/
+
+    fun fetchAllData() {
+        viewModelScope.launch(Dispatchers.IO) {
+            if (!context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
+                    .getBoolean("firstFetch", false)
+            ) {
+                fetchChatsAndUsers()
+            }
+        }
     }
+
+
+    private suspend fun fetchChatsAndUsers() {
+        val chats = remoteRepo.chats() ?: run {
+            Logger.e("MainViewModel", "Fetching chats", Exception("Chat response data is null"))
+            return
+        }
+
+        val lcChats = mutableListOf<ChatEntity>()
+        val members = mutableSetOf<UserEntity>() // use a Set to avoid duplicates
+        val profiles = mutableListOf<BitMapSpecsEntity>()
+        val me = (context as MainActivity).me.first()
+
+        for (remoteChat in chats.chats.orEmpty()) {
+            val chat = remoteChat.toChatEntity(me)
+            lcChats.add(chat)
+
+            profiles += BitMapSpecsEntity.extractBitmapSpecs(
+                bitmap = generateColoredBitmap(width = 240, height =  240),
+                relatedId = chat.chatId,
+                purpose = BitMapSpecsEntity.Purpose.PROFILE
+            )
+
+            members += remoteChat.members.filter { it.userUuid != me.uuid }.map {
+                UserEntity(
+                    userUuid = it.userUuid,
+                    scmNumber = it.number,
+                    username = it.name,
+                    name = it.name,
+                    publicKey = it.public,
+                    status = "",
+                    isContacted = UserEntity.ContactStates.CONTACTED
+                )
+            }
+        }
+
+        dbRepo.insertChats(*lcChats.toTypedArray())
+        insertUniqueProfiles(profiles)
+        insertUniqueUsers(members)
+
+        lcChats.forEach { fetchAndInsertMessages(it, me) }
+    }
+
+
+    private suspend fun insertUniqueProfiles(profiles: List<BitMapSpecsEntity>) {
+        for (profile in profiles) {
+            if (dbRepo.getSingleSpecs(profile.bitmapRelatedId) == null) {
+                dbRepo.insertProfile(profile)
+            }
+        }
+    }
+
+    private suspend fun insertUniqueUsers(users: Collection<UserEntity>) {
+        for (user in users) {
+            if (dbRepo.getUserByIdUiUser(user.userUuid) == null) {
+                dbRepo.insertUser(user)
+            }
+        }
+    }
+
+    private suspend fun fetchAndInsertMessages(chat: ChatEntity, me: MeModel) {
+        val messagesResponse = remoteRepo.messages(chat.chatId) ?: run {
+            Logger.e("MainViewModel", "Fetching messages for ${chat.chatId}", Exception("Messages response data is null"))
+            return
+        }
+
+        val gson = Gson()
+        val (noReply, withReply) = messagesResponse.messages.orEmpty().mapNotNull { rawMessage ->
+            val message = rawMessage.toMessageEntity(chat, gson) ?: return@mapNotNull null
+            message
+        }.partition { it.repliedToMessageId == null }
+
+        dbRepo.insertMessages(*noReply.toTypedArray())
+        dbRepo.insertMessages(*withReply.toTypedArray())
+    }
+
+
 }
 
