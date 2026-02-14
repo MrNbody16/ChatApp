@@ -183,11 +183,11 @@ fun Navigation() {
         )
     }
 
-    LaunchedEffect(userLoginState) {
+    /*LaunchedEffect(userLoginState) {
         if(userLoginState) {
             ((context as MainActivity).application as Application).initiateWebSocket()
         }
-    }
+    }*/
 
     CompositionLocalProvider(LocalNavController provides navController) {
         NavHost(

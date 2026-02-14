@@ -44,6 +44,20 @@ data class MessageEntity(
     var repliedToMessageId: String? = null , // the message that we replay to
     var localMessageId : String = UUID.randomUUID().toString()
 ) {
+
+    companion object {
+        fun MessageEntity.toBuffered(): BufferedMessageEntity = BufferedMessageEntity(
+            messageId = this.messageId,
+            chatId = this.chatId,
+            sender = this.sender,
+            content = this.content,
+            messageType = this.messageType.ordinal,
+            sendTimeInMillis = this.sendTimeInMillis,
+            repliedToMessageId = this.repliedToMessageId,
+            encrypted = this.mode
+        )
+    }
+
     enum class Type(val value: Int) {
         TEXT(0), PHOTO(1), MUSIC(2), FILE(3), VIDEO(4), VOICE(5) , CALL(6)
     }

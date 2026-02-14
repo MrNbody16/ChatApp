@@ -153,7 +153,8 @@ interface MessageDao {
     @Query("DELETE FROM last_messages WHERE last_msg_chat_id = :chatId ")
     suspend fun deleteLastMassageByChatId(chatId: String)
 
-
+    @Query("SELECT COUNT(*) > 0 FROM messages WHERE messageId = :id")
+    suspend fun messageExists(id: String): Boolean
 
 
 }

@@ -103,8 +103,9 @@ fun MainScreen(
 
 
     LaunchedEffect(Unit) {
-//        data.addMockData(context = context)
-        viewModel.fetchAllData()
+        viewModel.fetchAllData {
+            ((context as MainActivity).application as Application).initiateWebSocket()
+        }
     }
 
     val navController = LocalNavController.current

@@ -43,7 +43,14 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Date
+import androidx.core.content.edit
+
+
+object SyncState {
+    var isFetching: Boolean = false
+}
 
 class MainScreenViewModel(
     private val context: Context,
@@ -452,13 +459,16 @@ class MainScreenViewModel(
         }
     }*/
 
-    fun fetchAllData() {
+    fun fetchAllData(onComplete : () -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (!context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)
-                    .getBoolean("firstFetch", false)
-            ) {
+            val prefs = context.getSharedPreferences(context.packageName , Context.MODE_PRIVATE)
+            if(!prefs.getBoolean("firstFetch" , false)) {
+                SyncState.isFetching = true
                 fetchChatsAndUsers()
+                prefs.edit() { putBoolean("firstFetch", true) }
+                SyncState.isFetching = false
             }
+            withContext(Dispatchers.Main) { onComplete() }
         }
     }
 
@@ -500,7 +510,6 @@ class MainScreenViewModel(
         dbRepo.insertChats(*lcChats.toTypedArray())
         insertUniqueProfiles(profiles)
         insertUniqueUsers(members)
-
         lcChats.forEach { fetchAndInsertMessages(it, me) }
     }
 
@@ -521,7 +530,7 @@ class MainScreenViewModel(
         }
     }
 
-    private suspend fun fetchAndInsertMessages(chat: ChatEntity, me: MeModel) {
+   /* private suspend fun fetchAndInsertMessages(chat: ChatEntity, me: MeModel) {
         val messagesResponse = remoteRepo.messages(chat.chatId) ?: run {
             Logger.e("MainViewModel", "Fetching messages for ${chat.chatId}", Exception("Messages response data is null"))
             return
@@ -532,9 +541,39 @@ class MainScreenViewModel(
             val message = rawMessage.toMessageEntity(chat, gson) ?: return@mapNotNull null
             message
         }.partition { it.repliedToMessageId == null }
+        val x = noReply.toTypedArray()
+        val y =withReply.toTypedArray()
+        dbRepo.insertMessages(*x)
+        dbRepo.insertMessages(*y)
+    }*/
 
-        dbRepo.insertMessages(*noReply.toTypedArray())
-        dbRepo.insertMessages(*withReply.toTypedArray())
+    private suspend fun fetchAndInsertMessages(chat: ChatEntity, me: MeModel) {
+        val messagesResponse = remoteRepo.messages(chat.chatId) ?: run {
+            Logger.e("MainViewModel", "Fetching messages for ${chat.chatId}", Exception("Messages response data is null"))
+            return
+        }
+
+        val gson = Gson()
+        val rawMessages = messagesResponse.messages.orEmpty().mapNotNull { it.toMessageEntity(chat, gson) }
+
+        val messageMap = rawMessages.associateBy { it.messageId }.toMutableMap()
+        val inserted = mutableSetOf<String>()
+
+        while (messageMap.isNotEmpty()) {
+            val batch = messageMap.values.filter { msg ->
+                msg.repliedToMessageId == null || inserted.contains(msg.repliedToMessageId)
+            }
+
+            if (batch.isEmpty()) {
+                // There’s a cycle or unresolved FK reference
+                Logger.e("MainViewModel", "fetchAndInsertMessages" ,Exception("Unresolvable FK dependency in messages: ${messageMap.keys}"))
+                break
+            }
+
+            dbRepo.insertMessages(*batch.toTypedArray())
+            batch.forEach { inserted.add(it.messageId) }
+            batch.forEach { messageMap.remove(it.messageId) }
+        }
     }
 
 

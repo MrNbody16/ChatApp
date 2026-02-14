@@ -7,12 +7,11 @@ import com.scm.scm.data.model.BitMapSpecsEntity
 import com.scm.scm.data.model.ChatEntity
 import com.scm.scm.data.model.LastMessageEntity
 import com.scm.scm.data.model.MessageEntity
+import com.scm.scm.data.model.MessageEntity.Companion.toBuffered
 import com.scm.scm.data.model.UserEntity
 import com.scm.scm.encryption.AES256CBC
 import com.scm.scm.encryption.ECDHUtils
-import com.scm.scm.encryption.sha256
 import com.scm.scm.encryption.stringToBase64UrlSafe
-import com.scm.scm.network.AuthInterceptor
 import com.scm.scm.network.model.MeModel
 import com.scm.scm.network.model.MessageContent
 import com.scm.scm.network.model.WebSocketEvent
@@ -283,6 +282,8 @@ class WebSocketManager(
                                         database.chatDao()
                                             .getChatByIdSingle(newMessageRequest.chatId)
                                             ?.let { chat ->
+
+
                                                 val message = when (messageContent) {
                                                     is MessageContent.TextMessage -> {
                                                         Logger.i(
@@ -350,14 +351,22 @@ class WebSocketManager(
 //                                                    is MessageContent.Video ->
 //                                                    is MessageContent.Voice ->
                                                 }
-                                                if (database.messageDao().insert(message) > 0) {
-                                                    database.lastMessageDao().insert(
-                                                        LastMessageEntity.convert(message))
-                                                    // send notification with the message content message
-                                                    notificationHandler()
+
+                                                val replyID = message.repliedToMessageId
+                                                val repliedToExists = replyID == null || database.messageDao().messageExists(replyID)
+                                                if(repliedToExists) {
+                                                    if (database.messageDao().insert(message) > 0) {
+                                                        database.lastMessageDao().insert(
+                                                            LastMessageEntity.convert(message))
+                                                        // send notification with the message content message
+                                                        notificationHandler()
+                                                    } else {
+                                                        Logger.e(TAG , "new message websocket",
+                                                            Exception("message failed to insert"))
+                                                    }
                                                 } else {
-                                                    Logger.e(TAG , "new message websocket",
-                                                        Exception("message failed to insert"))
+                                                    database.bufferedMessagesDao().insertBufferedMessage(message.toBuffered())
+                                                    Logger.w(TAG, "Buffered message ${message.messageId} waiting for reply ${replyID}")
                                                 }
                                             }
                                     }
